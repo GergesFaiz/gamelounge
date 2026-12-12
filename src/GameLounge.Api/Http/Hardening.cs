@@ -1,0 +1,74 @@
+using System.Globalization;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.EntityFrameworkCore;
+
+namespace GameLounge.Api.Http;
+
+public static class Hardening
+{
+    public const string AuthPolicy = "auth";
+    public const string CorsPolicy = "apps";
+
+    public static IServiceCollection AddGameLoungeHardening(this IServiceCollection services, IConfiguration config)
+    {
+        var permits = config.GetValue("RateLimiting:AuthPermitsPerMinute", 10);
+        services.AddRateLimiter(o =>
+        {
+            o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+            o.OnRejected = (ctx, _) =>
+            {
+                ctx.HttpContext.Response.Headers.RetryAfter = "60";
+                return ValueTask.CompletedTask;
+            };
+            // Per client IP. Behind a reverse proxy, configure ForwardedHeaders with the proxy's address
+            // first, or every client shares the proxy's IP (see docs/security.md).
+            o.AddPolicy(AuthPolicy, ctx => RateLimitPartition.GetFixedWindowLimiter(
+                ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = permits, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+        });
+
+        var origins = config.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+        services.AddCors(o => o.AddPolicy(CorsPolicy, p => p.WithOrigins(origins).AllowAnyHeader().AllowAnyMethod()));
+
+        services.AddExceptionHandler<ConcurrencyExceptionHandler>();
+        return services;
+    }
+
+    public static WebApplication UseGameLoungeHardening(this WebApplication app)
+    {
+        app.UseExceptionHandler();
+        app.Use((ctx, next) =>
+        {
+            ctx.Response.OnStarting(() =>
+            {
+                var h = ctx.Response.Headers;
+                h.XContentTypeOptions = "nosniff";
+                h.XFrameOptions = "DENY";
+                h["Referrer-Policy"] = "no-referrer";
+                // API answers carry tokens and money: never cache them.
+                if (ctx.Request.Path.StartsWithSegments("/api")) h.CacheControl = "no-store";
+                return Task.CompletedTask;
+            });
+            return next(ctx);
+        });
+        app.UseCors(CorsPolicy);
+        app.UseRateLimiter();
+        return app;
+    }
+
+    /// <summary>A row changed under us (optimistic concurrency): the client should reload and retry.</summary>
+    private sealed class ConcurrencyExceptionHandler(IProblemDetailsService problems) : IExceptionHandler
+    {
+        public async ValueTask<bool> TryHandleAsync(HttpContext ctx, Exception exception, CancellationToken ct)
+        {
+            if (exception is not DbUpdateConcurrencyException) return false;
+            ctx.Response.StatusCode = StatusCodes.Status409Conflict;
+            return await problems.TryWriteAsync(new ProblemDetailsContext
+            {
+                HttpContext = ctx,
+                ProblemDetails = { Status = 409, Title = "Conflict", Detail = "The record changed meanwhile; reload and try again." },
+            });
+        }
+    }
+}
