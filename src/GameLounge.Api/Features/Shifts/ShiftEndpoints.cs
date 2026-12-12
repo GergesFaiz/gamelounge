@@ -1,3 +1,5 @@
+using GameLounge.Api.Features.Floor;
+using GameLounge.Api.Realtime;
 using System.Security.Claims;
 using GameLounge.Api.Auth;
 using GameLounge.Api.Data;
@@ -24,7 +26,7 @@ public static class ShiftEndpoints
 
     private static Guid UserId(ClaimsPrincipal u) => Guid.Parse(u.FindFirstValue("sub")!);
 
-    private static async Task<IResult> Open(Guid branchId, OpenShiftRequest req, AppDbContext db, ClaimsPrincipal user)
+    private static async Task<IResult> Open(Guid branchId, OpenShiftRequest req, AppDbContext db, ClaimsPrincipal user, IFloorNotifier notifier)
     {
         if (!await db.Branches.AnyAsync(b => b.Id == branchId)) return ApiResults.NotFound();
         if (req.OpeningCash < 0) return ApiResults.Invalid("openingCash", "Must be zero or more.");
@@ -40,6 +42,7 @@ public static class ShiftEndpoints
         {
             return ApiResults.Conflict("A shift is already open.");
         }
+        await FloorService.PublishShiftAsync(db, notifier, branchId);
         return Results.Created($"/api/v1/shifts/{shift.Id}", await ShiftService.ToDtoAsync(db, shift));
     }
 
@@ -50,7 +53,7 @@ public static class ShiftEndpoints
         return shift is null ? Results.NoContent() : Results.Ok(await ShiftService.ToDtoAsync(db, shift));
     }
 
-    private static async Task<IResult> AddEntry(Guid id, DrawerEntryRequest req, AppDbContext db, ClaimsPrincipal user)
+    private static async Task<IResult> AddEntry(Guid id, DrawerEntryRequest req, AppDbContext db, ClaimsPrincipal user, IFloorNotifier notifier)
     {
         var shift = await db.Shifts.SingleOrDefaultAsync(s => s.Id == id);
         if (shift is null) return ApiResults.NotFound();
@@ -62,10 +65,11 @@ public static class ShiftEndpoints
 
         ShiftService.AddEntry(db, shift, DrawerEntryKind.Expense, req.Amount, UserId(user), req.Note.Trim());
         await db.SaveChangesAsync();
+        await FloorService.PublishShiftAsync(db, notifier, shift.BranchId);
         return Results.Created($"/api/v1/shifts/{id}", await ShiftService.ToDtoAsync(db, shift));
     }
 
-    private static async Task<IResult> Close(Guid id, CloseShiftRequest req, AppDbContext db, ClaimsPrincipal user)
+    private static async Task<IResult> Close(Guid id, CloseShiftRequest req, AppDbContext db, ClaimsPrincipal user, IFloorNotifier notifier)
     {
         var shift = await db.Shifts.SingleOrDefaultAsync(s => s.Id == id);
         if (shift is null) return ApiResults.NotFound();
@@ -80,6 +84,7 @@ public static class ShiftEndpoints
         shift.ClosedAtUtc = db.Clock.GetUtcNow();
         shift.ClosedByUserId = UserId(user);
         await db.SaveChangesAsync();
+        await FloorService.PublishShiftAsync(db, notifier, shift.BranchId);
         return Results.Ok(await ShiftService.SummaryAsync(db, shift));
     }
 }

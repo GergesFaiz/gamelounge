@@ -1,3 +1,5 @@
+using GameLounge.Api.Features.Floor;
+using GameLounge.Api.Realtime;
 using System.Security.Claims;
 using GameLounge.Api.Auth;
 using GameLounge.Api.Data;
@@ -18,7 +20,7 @@ public static class CheckoutEndpoint
     public static void MapCheckoutEndpoint(this IEndpointRouteBuilder app) =>
         app.MapPost("/api/v1/sessions/{id:guid}/checkout", Checkout).RequireAuthorization(Policies.AnyStaff);
 
-    private static async Task<IResult> Checkout(Guid id, CheckoutRequest req, AppDbContext db, ClaimsPrincipal user)
+    private static async Task<IResult> Checkout(Guid id, CheckoutRequest req, AppDbContext db, ClaimsPrincipal user, IFloorNotifier notifier)
     {
         var s = await db.Sessions.Include(x => x.Segments).SingleOrDefaultAsync(x => x.Id == id);
         if (s is null) return ApiResults.NotFound();
@@ -78,6 +80,8 @@ public static class CheckoutEndpoint
         {
             return ApiResults.Conflict("Session changed during checkout; try again.");
         }
+        await FloorService.PublishDevicesAsync(db, notifier, s.DeviceId);
+        await FloorService.PublishShiftAsync(db, notifier, s.BranchId);
         return Results.Ok(new ReceiptDto(s.Id, total, nonCash + cash, change, now));
     }
 }

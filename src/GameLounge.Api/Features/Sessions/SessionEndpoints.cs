@@ -1,3 +1,5 @@
+using GameLounge.Api.Features.Floor;
+using GameLounge.Api.Realtime;
 using System.Security.Claims;
 using GameLounge.Api.Auth;
 using GameLounge.Api.Data;
@@ -31,7 +33,7 @@ public static class SessionEndpoints
     private static bool TryMode(string? value, out DeviceMode mode) =>
         Enum.TryParse(value, ignoreCase: true, out mode) && Enum.IsDefined(mode);
 
-    private static async Task<IResult> Start(Guid deviceId, StartSessionRequest req, AppDbContext db, ClaimsPrincipal user)
+    private static async Task<IResult> Start(Guid deviceId, StartSessionRequest req, AppDbContext db, ClaimsPrincipal user, IFloorNotifier notifier)
     {
         var device = await db.Devices.SingleOrDefaultAsync(d => d.Id == deviceId);
         if (device is null) return ApiResults.NotFound();
@@ -67,6 +69,7 @@ public static class SessionEndpoints
         db.Sessions.Add(session);
 
         if (await SaveOrConflictAsync(db) is { } conflict) return conflict;
+        await FloorService.PublishDevicesAsync(db, notifier, deviceId);
         return Results.Created($"/api/v1/sessions/{session.Id}", SessionService.ToDto(session));
     }
 
@@ -78,7 +81,7 @@ public static class SessionEndpoints
         return Results.Ok(SessionService.ComputeBill(s, items, s.Discount, db.Clock.GetUtcNow()));
     }
 
-    private static async Task<IResult> Pause(Guid id, AppDbContext db)
+    private static async Task<IResult> Pause(Guid id, AppDbContext db, IFloorNotifier notifier)
     {
         var s = await LoadAsync(db, id);
         if (s is null) return ApiResults.NotFound();
@@ -87,10 +90,11 @@ public static class SessionEndpoints
         SessionService.CloseOpenSegment(s, db.Clock.GetUtcNow());
         s.Status = SessionStatus.Paused;
         await db.SaveChangesAsync();
+        await FloorService.PublishDevicesAsync(db, notifier, s.DeviceId);
         return Results.Ok(SessionService.ToDto(s));
     }
 
-    private static async Task<IResult> Resume(Guid id, AppDbContext db)
+    private static async Task<IResult> Resume(Guid id, AppDbContext db, IFloorNotifier notifier)
     {
         var s = await LoadAsync(db, id);
         if (s is null) return ApiResults.NotFound();
@@ -112,10 +116,11 @@ public static class SessionEndpoints
         SessionService.AddSegment(db, s, s.DeviceId, rate, db.Clock.GetUtcNow());
         s.Status = SessionStatus.Running;
         await db.SaveChangesAsync();
+        await FloorService.PublishDevicesAsync(db, notifier, s.DeviceId);
         return Results.Ok(SessionService.ToDto(s));
     }
 
-    private static async Task<IResult> ChangeMode(Guid id, ChangeModeRequest req, AppDbContext db)
+    private static async Task<IResult> ChangeMode(Guid id, ChangeModeRequest req, AppDbContext db, IFloorNotifier notifier)
     {
         var s = await LoadAsync(db, id);
         if (s is null) return ApiResults.NotFound();
@@ -132,10 +137,11 @@ public static class SessionEndpoints
             SessionService.AddSegment(db, s, s.DeviceId, SessionService.RateFor(device, mode), now);
         }
         await db.SaveChangesAsync();
+        await FloorService.PublishDevicesAsync(db, notifier, s.DeviceId);
         return Results.Ok(SessionService.ToDto(s));
     }
 
-    private static async Task<IResult> Move(Guid id, MoveSessionRequest req, AppDbContext db)
+    private static async Task<IResult> Move(Guid id, MoveSessionRequest req, AppDbContext db, IFloorNotifier notifier)
     {
         var s = await LoadAsync(db, id);
         if (s is null) return ApiResults.NotFound();
@@ -149,6 +155,7 @@ public static class SessionEndpoints
         if (await db.Sessions.AnyAsync(x => x.DeviceId == target.Id && x.Status != SessionStatus.Closed))
             return ApiResults.Conflict("Target device already has an active session.");
 
+        var fromDevice = s.DeviceId;
         s.DeviceId = target.Id;
         if (s.Status == SessionStatus.Running)
         {
@@ -158,6 +165,7 @@ public static class SessionEndpoints
         }
 
         if (await SaveOrConflictAsync(db) is { } conflict) return conflict;
+        await FloorService.PublishDevicesAsync(db, notifier, fromDevice, target.Id);
         return Results.Ok(SessionService.ToDto(s));
     }
 

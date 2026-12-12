@@ -1,3 +1,5 @@
+using GameLounge.Api.Features.Floor;
+using GameLounge.Api.Realtime;
 using GameLounge.Api.Auth;
 using GameLounge.Api.Data;
 using GameLounge.Api.Data.Entities;
@@ -33,7 +35,7 @@ public static class DeviceEndpoints
         return Results.Ok(devices.Select(ToDto));
     }
 
-    private static async Task<IResult> Create(Guid branchId, CreateDeviceRequest req, AppDbContext db)
+    private static async Task<IResult> Create(Guid branchId, CreateDeviceRequest req, AppDbContext db, IFloorNotifier notifier)
     {
         if (!await db.Branches.AnyAsync(b => b.Id == branchId)) return ApiResults.NotFound();
         if (string.IsNullOrWhiteSpace(req.Name)) return ApiResults.Invalid("name", "Required.");
@@ -47,10 +49,11 @@ public static class DeviceEndpoints
         var device = new Device { BranchId = branchId, Name = name, Kind = kind };
         db.Devices.Add(device);
         await db.SaveChangesAsync();
+        await FloorService.PublishDevicesAsync(db, notifier, device.Id);
         return Results.Created($"/api/v1/devices/{device.Id}", ToDto(device));
     }
 
-    private static async Task<IResult> Patch(Guid id, PatchDeviceRequest req, AppDbContext db)
+    private static async Task<IResult> Patch(Guid id, PatchDeviceRequest req, AppDbContext db, IFloorNotifier notifier)
     {
         var device = await db.Devices.SingleOrDefaultAsync(d => d.Id == id);
         if (device is null) return ApiResults.NotFound();
@@ -66,10 +69,11 @@ public static class DeviceEndpoints
         if (req.IsActive is { } active) device.IsActive = active;
 
         await db.SaveChangesAsync();
+        await FloorService.PublishDevicesAsync(db, notifier, device.Id);
         return Results.Ok(ToDto(device));
     }
 
-    private static async Task<IResult> SetRates(Guid id, DeviceRatesRequest req, AppDbContext db)
+    private static async Task<IResult> SetRates(Guid id, DeviceRatesRequest req, AppDbContext db, IFloorNotifier notifier)
     {
         var device = await db.Devices.SingleOrDefaultAsync(d => d.Id == id);
         if (device is null) return ApiResults.NotFound();
@@ -79,6 +83,7 @@ public static class DeviceEndpoints
         device.SingleRatePerHour = req.Single;
         device.MultiRatePerHour = req.Multi;
         await db.SaveChangesAsync();
+        await FloorService.PublishDevicesAsync(db, notifier, device.Id);
         return Results.Ok(ToDto(device));
     }
 }

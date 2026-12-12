@@ -3,7 +3,9 @@ using System.Security.Claims;
 using GameLounge.Api.Auth;
 using GameLounge.Api.Data;
 using GameLounge.Api.Data.Entities;
+using GameLounge.Api.Features.Floor;
 using GameLounge.Api.Features.Shifts;
+using GameLounge.Api.Realtime;
 using GameLounge.Api.Http;
 using GameLounge.Api.Tenancy;
 using GameLounge.Domain.Drawer;
@@ -74,7 +76,7 @@ public static class StaffMoneyEndpoints
         return Results.Ok(ToDto(record));
     }
 
-    private static async Task<IResult> GiveAdvance(Guid id, AdvanceRequest req, AppDbContext db, ClaimsPrincipal user)
+    private static async Task<IResult> GiveAdvance(Guid id, AdvanceRequest req, AppDbContext db, ClaimsPrincipal user, IFloorNotifier notifier)
     {
         if (!await db.Users.AnyAsync(u => u.Id == id)) return ApiResults.NotFound();
         if (req.Amount <= 0 || req.Amount > MaxAdvance) return ApiResults.Invalid("amount", "Must be more than zero.");
@@ -100,6 +102,7 @@ public static class StaffMoneyEndpoints
 
         db.Advances.Add(advance);
         await db.SaveChangesAsync();
+        if (req.PayFromDrawer) await FloorService.PublishShiftAsync(db, notifier, req.BranchId!.Value);
         return Results.Created($"/api/v1/staff/{id}/advances/{advance.Id}", ToDto(advance));
     }
 

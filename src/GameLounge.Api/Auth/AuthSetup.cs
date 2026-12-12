@@ -22,6 +22,18 @@ public static class AuthSetup
                     throw new InvalidOperationException("Jwt:SigningKey must be at least 32 characters.");
 
                 o.MapInboundClaims = false;
+                // Browsers cannot set headers on WebSocket/SSE requests, so SignalR sends the token as a query
+                // parameter. Accept it there only for hub paths; everything else must use the Authorization header.
+                o.Events = new JwtBearerEvents
+                {
+                    OnMessageReceived = ctx =>
+                    {
+                        if (ctx.HttpContext.Request.Path.StartsWithSegments("/hubs")
+                            && ctx.Request.Query.TryGetValue("access_token", out var token) && !string.IsNullOrEmpty(token))
+                            ctx.Token = token;
+                        return Task.CompletedTask;
+                    },
+                };
                 o.TokenValidationParameters = new TokenValidationParameters
                 {
                     ValidIssuer = s.Issuer,
