@@ -6,6 +6,7 @@ using GameLounge.Api.Features.Products;
 using GameLounge.Api.Features.Sessions;
 using GameLounge.Api.Features.Shifts;
 using GameLounge.Api.Features.Staff;
+using GameLounge.Api.Features.StaffMoney;
 using GameLounge.Api.Tenancy;
 using Microsoft.EntityFrameworkCore;
 
@@ -34,6 +35,7 @@ app.MapSessionEndpoints();
 app.MapCheckoutEndpoint();
 app.MapProductEndpoints();
 app.MapShiftEndpoints();
+app.MapStaffMoneyEndpoints();
 
 app.Run();
 

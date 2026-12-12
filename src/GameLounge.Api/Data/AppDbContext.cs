@@ -24,6 +24,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
     public DbSet<Shift> Shifts => Set<Shift>();
     public DbSet<DrawerEntryRow> DrawerEntries => Set<DrawerEntryRow>();
     public DbSet<Payment> Payments => Set<Payment>();
+    public DbSet<AttendanceRecord> Attendance => Set<AttendanceRecord>();
+    public DbSet<Advance> Advances => Set<Advance>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder builder)
     {
@@ -100,6 +102,19 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
             e.HasIndex(x => x.ShiftId);
             e.HasIndex(x => x.SessionId);
             e.HasOne<Session>().WithMany().HasForeignKey(x => x.SessionId).OnDelete(DeleteBehavior.Restrict);
+        });
+        modelBuilder.Entity<AttendanceRecord>(e =>
+        {
+            e.ToTable("Attendance");
+            e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
+            e.HasIndex(x => new { x.UserId, x.Date }).IsUnique();
+            e.HasOne<AppUser>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
+        });
+        modelBuilder.Entity<Advance>(e =>
+        {
+            e.Property(x => x.Note).HasMaxLength(200);
+            e.HasIndex(x => new { x.UserId, x.Date });
+            e.HasOne<AppUser>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
         });
         modelBuilder.Entity<RefreshToken>(e =>
         {
