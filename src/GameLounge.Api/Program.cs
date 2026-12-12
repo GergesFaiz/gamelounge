@@ -4,6 +4,7 @@ using GameLounge.Api.Features.Branches;
 using GameLounge.Api.Features.Devices;
 using GameLounge.Api.Features.Products;
 using GameLounge.Api.Features.Sessions;
+using GameLounge.Api.Features.Shifts;
 using GameLounge.Api.Features.Staff;
 using GameLounge.Api.Tenancy;
 using Microsoft.EntityFrameworkCore;
@@ -31,6 +32,7 @@ app.MapStaffEndpoints();
 app.MapDeviceEndpoints();
 app.MapSessionEndpoints();
 app.MapProductEndpoints();
+app.MapShiftEndpoints();
 
 app.Run();
 

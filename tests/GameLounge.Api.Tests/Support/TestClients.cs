@@ -70,6 +70,13 @@ public static class TestClients
     public static async Task<BillDto> BillAsync(HttpClient client, Guid sessionId) =>
         (await client.GetFromJsonAsync<BillDto>($"/api/v1/sessions/{sessionId}/bill"))!;
 
+    public static async Task<ShiftDto> OpenShiftAsync(HttpClient client, Guid branchId, decimal openingCash = 200m)
+    {
+        var r = await client.PostAsJsonAsync($"/api/v1/branches/{branchId}/shifts/open", new { openingCash });
+        r.EnsureSuccessStatusCode();
+        return (await r.Content.ReadFromJsonAsync<ShiftDto>())!;
+    }
+
     private sealed record StaffRef(Guid Id);
     private sealed record IdRef(Guid Id);
 

@@ -21,6 +21,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
     public DbSet<SessionSegment> SessionSegments => Set<SessionSegment>();
     public DbSet<Product> Products => Set<Product>();
     public DbSet<SessionItem> SessionItems => Set<SessionItem>();
+    public DbSet<Shift> Shifts => Set<Shift>();
+    public DbSet<DrawerEntryRow> DrawerEntries => Set<DrawerEntryRow>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder builder)
     {
@@ -73,6 +75,22 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
             e.Property(x => x.Name).HasMaxLength(80);
             e.HasIndex(x => x.SessionId);
             e.HasOne<Session>().WithMany().HasForeignKey(x => x.SessionId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<Shift>(e =>
+        {
+            e.HasIndex(x => x.BranchId).IsUnique()
+                .HasFilter("\"ClosedAtUtc\" IS NULL")
+                .HasDatabaseName("ux_shift_open_per_branch");
+            e.HasIndex(x => new { x.BranchId, x.OpenedAtUtc });
+            e.HasOne<Branch>().WithMany().HasForeignKey(x => x.BranchId).OnDelete(DeleteBehavior.Restrict);
+        });
+        modelBuilder.Entity<DrawerEntryRow>(e =>
+        {
+            e.ToTable("DrawerEntries");
+            e.Property(x => x.Kind).HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.Note).HasMaxLength(200);
+            e.HasIndex(x => x.ShiftId);
+            e.HasOne<Shift>().WithMany().HasForeignKey(x => x.ShiftId).OnDelete(DeleteBehavior.Cascade);
         });
         modelBuilder.Entity<RefreshToken>(e =>
         {
