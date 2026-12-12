@@ -1,0 +1,95 @@
+using System.Globalization;
+using GameLounge.Api.Auth;
+using GameLounge.Api.Data;
+using GameLounge.Api.Data.Entities;
+using GameLounge.Api.Features.Shifts;
+using GameLounge.Api.Http;
+using GameLounge.Api.Tenancy;
+using Microsoft.EntityFrameworkCore;
+
+namespace GameLounge.Api.Features.Reports;
+
+public sealed record RevenueRow(string Key, decimal Total, int Sessions);
+public sealed record RevenueReport(IReadOnlyList<RevenueRow> Rows, decimal GrandTotal);
+
+public static class ReportEndpoints
+{
+    public const int MaxRangeDays = 366;
+    private static readonly string[] GroupBys = ["day", "deviceKind", "paymentMethod"];
+
+    public static void MapReportEndpoints(this IEndpointRouteBuilder app)
+    {
+        var g = app.MapGroup("/api/v1/reports").RequireAuthorization(Policies.ManagerUp);
+        g.MapGet("/revenue", Revenue);
+        g.MapGet("/shifts", Shifts);
+    }
+
+    /// <summary>Parses an inclusive local-date range; returns null and an error result when invalid.</summary>
+    private static (DateOnly From, DateOnly To)? ParseRange(string? from, string? to, out IResult? error)
+    {
+        error = null;
+        if (!DateOnly.TryParseExact(from, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var f))
+            error = ApiResults.Invalid("from", "Use YYYY-MM-DD.");
+        else if (!DateOnly.TryParseExact(to, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var t))
+            error = ApiResults.Invalid("to", "Use YYYY-MM-DD.");
+        else if (t < f) error = ApiResults.Invalid("to", "Must be on or after 'from'.");
+        else if (t.DayNumber - f.DayNumber + 1 > MaxRangeDays) error = ApiResults.Invalid("to", $"Range is at most {MaxRangeDays} days.");
+        else return (f, t);
+        return null;
+    }
+
+    private static async Task<(TimeZoneInfo Zone, DateTimeOffset StartUtc, DateTimeOffset EndUtc)> BoundsAsync(AppDbContext db, DateOnly from, DateOnly to)
+    {
+        var zone = await ShopTime.ZoneAsync(db);
+        return (zone, ShopTime.StartOfDayUtc(from, zone), ShopTime.StartOfDayUtc(to.AddDays(1), zone));
+    }
+
+    private static async Task<IResult> Revenue(string? from, string? to, string? groupBy, AppDbContext db)
+    {
+        if (ParseRange(from, to, out var error) is not { } range) return error!;
+        groupBy ??= "day";
+        if (!GroupBys.Contains(groupBy)) return ApiResults.Invalid("groupBy", "Must be day, deviceKind or paymentMethod.");
+
+        var (zone, startUtc, endUtc) = await BoundsAsync(db, range.From, range.To);
+
+        // Filter in SQL on the UTC bounds of the local range; bucket by local date in memory (DST-safe).
+        var closed = db.Sessions.Where(s => s.Status == SessionStatus.Closed && s.ClosedAtUtc >= startUtc && s.ClosedAtUtc < endUtc);
+
+        List<RevenueRow> rows;
+        if (groupBy == "paymentMethod")
+        {
+            rows = (await db.Payments.Where(p => closed.Any(s => s.Id == p.SessionId))
+                    .GroupBy(p => p.Method)
+                    .Select(g => new { g.Key, Total = g.Sum(p => p.Amount), Sessions = g.Select(p => p.SessionId).Distinct().Count() })
+                    .ToListAsync())
+                .Select(x => new RevenueRow(x.Key.ToString(), x.Total, x.Sessions)).ToList();
+        }
+        else
+        {
+            var sessions = await closed
+                .Join(db.Devices, s => s.DeviceId, d => d.Id, (s, d) => new { s.ClosedAtUtc, Total = s.TotalAtClose ?? 0m, d.Kind })
+                .ToListAsync();
+            rows = sessions
+                .GroupBy(s => groupBy == "day"
+                    ? ShopTime.LocalDate(s.ClosedAtUtc!.Value, zone).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
+                    : s.Kind.ToString())
+                .Select(g => new RevenueRow(g.Key, g.Sum(s => s.Total), g.Count()))
+                .ToList();
+        }
+
+        rows = rows.OrderBy(r => r.Key, StringComparer.Ordinal).ToList();
+        return Results.Ok(new RevenueReport(rows, rows.Sum(r => r.Total)));
+    }
+
+    private static async Task<IResult> Shifts(string? from, string? to, AppDbContext db)
+    {
+        if (ParseRange(from, to, out var error) is not { } range) return error!;
+        var (_, startUtc, endUtc) = await BoundsAsync(db, range.From, range.To);
+
+        var shifts = await db.Shifts.Where(s => s.OpenedAtUtc >= startUtc && s.OpenedAtUtc < endUtc)
+            .OrderBy(s => s.OpenedAtUtc).ToListAsync();
+        var list = new List<ShiftSummaryDto>(shifts.Count);
+        foreach (var s in shifts) list.Add(await ShiftService.SummaryAsync(db, s));
+        return Results.Ok(list);
+    }
+}
