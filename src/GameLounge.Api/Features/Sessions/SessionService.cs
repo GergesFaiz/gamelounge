@@ -41,6 +41,14 @@ public static class SessionService
         return seg;
     }
 
+    /// <summary>Bill as of <paramref name="now"/>; a closed session is measured to its close time.</summary>
+    public static BillDto ComputeBill(Session s, IEnumerable<SessionItem> items, decimal discount, DateTimeOffset now)
+    {
+        var time = TimeCost(s, s.ClosedAtUtc ?? now);
+        var itemsTotal = items.Sum(i => i.UnitPrice * i.Quantity);
+        return new BillDto(s.Id, time, itemsTotal, discount, time + itemsTotal - discount, now);
+    }
+
     public static decimal TimeCost(Session s, DateTimeOffset now) =>
         BillingCalculator.TimeCost(s.Segments.Select(ToDomain).ToList(), now);
 

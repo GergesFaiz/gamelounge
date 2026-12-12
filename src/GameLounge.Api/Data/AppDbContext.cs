@@ -19,6 +19,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
     public DbSet<Device> Devices => Set<Device>();
     public DbSet<Session> Sessions => Set<Session>();
     public DbSet<SessionSegment> SessionSegments => Set<SessionSegment>();
+    public DbSet<Product> Products => Set<Product>();
+    public DbSet<SessionItem> SessionItems => Set<SessionItem>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder builder)
     {
@@ -60,6 +62,17 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
         modelBuilder.Entity<SessionSegment>(e =>
         {
             e.Property(x => x.Mode).HasConversion<string>().HasMaxLength(20);
+        });
+        modelBuilder.Entity<Product>(e =>
+        {
+            e.Property(x => x.Name).HasMaxLength(80);
+            e.Property(x => x.Category).HasMaxLength(40);
+        });
+        modelBuilder.Entity<SessionItem>(e =>
+        {
+            e.Property(x => x.Name).HasMaxLength(80);
+            e.HasIndex(x => x.SessionId);
+            e.HasOne<Session>().WithMany().HasForeignKey(x => x.SessionId).OnDelete(DeleteBehavior.Cascade);
         });
         modelBuilder.Entity<RefreshToken>(e =>
         {

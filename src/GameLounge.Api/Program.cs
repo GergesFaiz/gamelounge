@@ -2,6 +2,7 @@ using GameLounge.Api.Auth;
 using GameLounge.Api.Data;
 using GameLounge.Api.Features.Branches;
 using GameLounge.Api.Features.Devices;
+using GameLounge.Api.Features.Products;
 using GameLounge.Api.Features.Sessions;
 using GameLounge.Api.Features.Staff;
 using GameLounge.Api.Tenancy;
@@ -29,6 +30,7 @@ app.MapBranchEndpoints();
 app.MapStaffEndpoints();
 app.MapDeviceEndpoints();
 app.MapSessionEndpoints();
+app.MapProductEndpoints();
 
 app.Run();
 
