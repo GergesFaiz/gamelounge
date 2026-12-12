@@ -17,6 +17,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
     public DbSet<AppUser> Users => Set<AppUser>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     public DbSet<Device> Devices => Set<Device>();
+    public DbSet<Session> Sessions => Set<Session>();
+    public DbSet<SessionSegment> SessionSegments => Set<SessionSegment>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder builder)
     {
@@ -42,6 +44,22 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
             e.Property(x => x.Kind).HasConversion<string>().HasMaxLength(20);
             e.HasIndex(x => new { x.BranchId, x.Name }).IsUnique();
             e.HasOne<Branch>().WithMany().HasForeignKey(x => x.BranchId).OnDelete(DeleteBehavior.Restrict);
+        });
+        modelBuilder.Entity<Session>(e =>
+        {
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.Mode).HasConversion<string>().HasMaxLength(20);
+            e.HasIndex(x => x.DeviceId).IsUnique()
+                .HasFilter("\"Status\" <> 'Closed'")
+                .HasDatabaseName("ux_session_active_per_device");
+            e.HasIndex(x => new { x.BranchId, x.ClosedAtUtc });
+            e.HasOne<Device>().WithMany().HasForeignKey(x => x.DeviceId).OnDelete(DeleteBehavior.Restrict);
+            e.HasMany(x => x.Segments).WithOne().HasForeignKey(x => x.SessionId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<SessionSegment>(e =>
+        {
+            e.Property(x => x.Mode).HasConversion<string>().HasMaxLength(20);
         });
         modelBuilder.Entity<RefreshToken>(e =>
         {

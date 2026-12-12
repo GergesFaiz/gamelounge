@@ -20,7 +20,7 @@ public static class TestClients
             new { shopName, ownerName = "Owner", phone, password = Password });
         response.EnsureSuccessStatusCode();
         var tokens = (await response.Content.ReadFromJsonAsync<AuthTokens>())!;
-        return (Authed(factory, tokens.AccessToken), ShopIdOf(tokens.AccessToken), phone);
+        return (Staying(factory, phone, tokens.AccessToken), ShopIdOf(tokens.AccessToken), phone);
     }
 
     /// <summary>Owner creates a staff account with <paramref name="role"/>; returns a client logged in as that staff member.</summary>
@@ -38,7 +38,7 @@ public static class TestClients
     {
         var login = await factory.CreateClient().PostAsJsonAsync("/api/v1/auth/login", new { phone, password = Password });
         login.EnsureSuccessStatusCode();
-        return Authed(factory, (await login.Content.ReadFromJsonAsync<AuthTokens>())!.AccessToken);
+        return Staying(factory, phone, (await login.Content.ReadFromJsonAsync<AuthTokens>())!.AccessToken);
     }
 
     public static async Task<Guid> CreateBranchAsync(HttpClient owner, string name = "Main")
@@ -59,9 +59,25 @@ public static class TestClients
         return (await rates.Content.ReadFromJsonAsync<DeviceDto>())!;
     }
 
+    public static async Task<SessionDto> StartSessionAsync(HttpClient client, Guid deviceId, string mode = "single", int controllers = 2)
+    {
+        var r = await client.PostAsJsonAsync($"/api/v1/devices/{deviceId}/sessions",
+            new { sessionId = Guid.NewGuid(), mode, controllers });
+        r.EnsureSuccessStatusCode();
+        return (await r.Content.ReadFromJsonAsync<SessionDto>())!;
+    }
+
+    public static async Task<BillDto> BillAsync(HttpClient client, Guid sessionId) =>
+        (await client.GetFromJsonAsync<BillDto>($"/api/v1/sessions/{sessionId}/bill"))!;
+
     private sealed record StaffRef(Guid Id);
     private sealed record IdRef(Guid Id);
 
+    /// <summary>A client that logs in again when its token expires (see <see cref="ReloginHandler"/>).</summary>
+    public static HttpClient Staying(ApiFactory factory, string phone, string accessToken) =>
+        factory.CreateDefaultClient(new ReloginHandler(factory, phone, accessToken));
+
+    /// <summary>A client bound to one token; it expires with the token.</summary>
     public static HttpClient Authed(ApiFactory factory, string accessToken)
     {
         var client = factory.CreateClient();
