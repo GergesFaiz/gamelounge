@@ -18,6 +18,11 @@ String normalizeDigits(String s) {
   return out.toString();
 }
 
+/// Writes ASCII digits in the locale's script: Arabic-Indic for `ar`, unchanged otherwise.
+String localizeDigits(String s, String languageCode) => languageCode != 'ar'
+    ? s
+    : String.fromCharCodes(s.codeUnits.map((c) => c >= 0x30 && c <= 0x39 ? _arabicIndicZero + c - 0x30 : c));
+
 final _amount = RegExp(r'^(\d+)(?:[.,٫](\d{1,2}))?$');
 
 /// Parses a non-negative EGP amount typed by a person: any digit script, and `.`, `,` or `٫` as the

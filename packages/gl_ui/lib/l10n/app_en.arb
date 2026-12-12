@@ -1,0 +1,15 @@
+{
+  "@@locale": "en",
+  "deviceAvailable": "Available",
+  "deviceRunning": "Running",
+  "devicePaused": "Paused",
+  "deviceDisabled": "Disabled",
+  "kindPs3": "PS3",
+  "kindPs4": "PS4",
+  "kindPs5": "PS5",
+  "kindPc": "PC",
+  "kindBilliard": "Billiard",
+  "kindRoom": "Room",
+  "amountPadDelete": "Delete",
+  "amountHint": "Amount"
+}

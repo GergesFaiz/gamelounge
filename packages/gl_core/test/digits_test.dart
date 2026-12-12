@@ -4,6 +4,8 @@ import 'package:test/test.dart';
 void main() {
   test('arabic_indic_digits_normalize', () => expect(normalizeDigits('٠١٠١٢٣٤٥٦٧٨'), '01012345678'));
   test('persian_digits_normalize', () => expect(normalizeDigits('۱۲۳'), '123'));
+  test('localize_digits_ar', () => expect(localizeDigits('01:02:03', 'ar'), '٠١:٠٢:٠٣'));
+  test('localize_digits_en_unchanged', () => expect(localizeDigits('01:02', 'en'), '01:02'));
   test('other_text_is_kept', () => expect(normalizeDigits('PS5-٣'), 'PS5-3'));
 
   group('parseMoney', () {

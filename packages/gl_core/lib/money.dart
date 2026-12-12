@@ -1,3 +1,5 @@
+import 'digits.dart' show localizeDigits;
+
 /// An amount of Egyptian pounds held as whole piasters (1 EGP = 100 piasters). Never a double.
 class Money implements Comparable<Money> {
   const Money(this.piasters);
@@ -33,11 +35,8 @@ class Money implements Comparable<Money> {
     }
     final number = '$grouped${ar ? '٫' : '.'}${(abs % 100).toString().padLeft(2, '0')}';
     final sign = piasters < 0 ? '-' : '';
-    return ar ? '$sign${_toArabicIndic(number)} ج.م' : '$sign$number EGP';
+    return ar ? '$sign${localizeDigits(number, 'ar')} ج.م' : '$sign$number EGP';
   }
-
-  static String _toArabicIndic(String s) =>
-      String.fromCharCodes(s.codeUnits.map((c) => c >= 0x30 && c <= 0x39 ? 0x0660 + c - 0x30 : c));
 
   @override
   int compareTo(Money other) => piasters.compareTo(other.piasters);

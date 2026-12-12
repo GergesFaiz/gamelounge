@@ -1,0 +1,15 @@
+{
+  "@@locale": "ar",
+  "deviceAvailable": "متاح",
+  "deviceRunning": "شغّال",
+  "devicePaused": "متوقف مؤقتًا",
+  "deviceDisabled": "معطّل",
+  "kindPs3": "PS3",
+  "kindPs4": "PS4",
+  "kindPs5": "PS5",
+  "kindPc": "كمبيوتر",
+  "kindBilliard": "بلياردو",
+  "kindRoom": "غرفة",
+  "amountPadDelete": "مسح",
+  "amountHint": "المبلغ"
+}
