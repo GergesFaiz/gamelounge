@@ -33,8 +33,12 @@ public static class ShiftService
             s.ExpectedCashAtClose ?? await ExpectedCashAsync(db, s), s.ClosedAtUtc);
 
     /// <summary>Payment totals per method for the shift. Empty until checkout records payments.</summary>
-    public static Task<Dictionary<string, decimal>> PaymentsByMethodAsync(AppDbContext db, Shift shift) =>
-        Task.FromResult(new Dictionary<string, decimal>());
+    public static async Task<Dictionary<string, decimal>> PaymentsByMethodAsync(AppDbContext db, Shift shift) =>
+        (await db.Payments.Where(p => p.ShiftId == shift.Id)
+            .GroupBy(p => p.Method)
+            .Select(g => new { g.Key, Total = g.Sum(p => p.Amount) })
+            .ToListAsync())
+        .ToDictionary(x => x.Key.ToString(), x => x.Total);
 
     public static async Task<ShiftSummaryDto> SummaryAsync(AppDbContext db, Shift s)
     {

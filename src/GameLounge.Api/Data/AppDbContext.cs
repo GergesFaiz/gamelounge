@@ -23,6 +23,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
     public DbSet<SessionItem> SessionItems => Set<SessionItem>();
     public DbSet<Shift> Shifts => Set<Shift>();
     public DbSet<DrawerEntryRow> DrawerEntries => Set<DrawerEntryRow>();
+    public DbSet<Payment> Payments => Set<Payment>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder builder)
     {
@@ -52,6 +53,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
         modelBuilder.Entity<Session>(e =>
         {
             e.Property(x => x.Id).ValueGeneratedNever();
+            e.Property(x => x.Version).IsRowVersion();
             e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
             e.Property(x => x.Mode).HasConversion<string>().HasMaxLength(20);
             e.HasIndex(x => x.DeviceId).IsUnique()
@@ -91,6 +93,13 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
             e.Property(x => x.Note).HasMaxLength(200);
             e.HasIndex(x => x.ShiftId);
             e.HasOne<Shift>().WithMany().HasForeignKey(x => x.ShiftId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<Payment>(e =>
+        {
+            e.Property(x => x.Method).HasConversion<string>().HasMaxLength(20);
+            e.HasIndex(x => x.ShiftId);
+            e.HasIndex(x => x.SessionId);
+            e.HasOne<Session>().WithMany().HasForeignKey(x => x.SessionId).OnDelete(DeleteBehavior.Restrict);
         });
         modelBuilder.Entity<RefreshToken>(e =>
         {

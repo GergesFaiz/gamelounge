@@ -31,6 +31,7 @@ app.MapBranchEndpoints();
 app.MapStaffEndpoints();
 app.MapDeviceEndpoints();
 app.MapSessionEndpoints();
+app.MapCheckoutEndpoint();
 app.MapProductEndpoints();
 app.MapShiftEndpoints();
 

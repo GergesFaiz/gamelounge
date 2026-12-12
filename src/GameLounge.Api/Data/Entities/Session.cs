@@ -19,7 +19,14 @@ public class Session : TenantEntity
     public Guid StartedByUserId { get; set; }
     public DateTimeOffset StartedAtUtc { get; set; }
     public DateTimeOffset? ClosedAtUtc { get; set; }
+    public Guid? ClosedByUserId { get; set; }
+    public Guid? ShiftId { get; set; }
+    public decimal Discount { get; set; }
+    public decimal? TotalAtClose { get; set; }
     public List<SessionSegment> Segments { get; set; } = [];
+
+    /// <summary>PostgreSQL xmin; makes concurrent writes to one session fail instead of both succeeding.</summary>
+    public uint Version { get; set; }
 }
 
 public class SessionSegment : TenantEntity

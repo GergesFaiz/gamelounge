@@ -75,7 +75,7 @@ public static class SessionEndpoints
         var s = await LoadAsync(db, id);
         if (s is null) return ApiResults.NotFound();
         var items = await db.SessionItems.Where(i => i.SessionId == id).ToListAsync();
-        return Results.Ok(SessionService.ComputeBill(s, items, 0m, db.Clock.GetUtcNow()));
+        return Results.Ok(SessionService.ComputeBill(s, items, s.Discount, db.Clock.GetUtcNow()));
     }
 
     private static async Task<IResult> Pause(Guid id, AppDbContext db)
