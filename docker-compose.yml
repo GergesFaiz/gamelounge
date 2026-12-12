@@ -1,12 +1,39 @@
+# Local stack: PostgreSQL + API.
+#   export GL_JWT_SIGNING_KEY="$(openssl rand -base64 48)"
+#   docker compose up -d --build
+# API on http://localhost:8080 (health: /health). Dev/staging only: change the database password for anything shared.
 services:
   db:
     image: postgres:16
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: gamelounge
     ports:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d gamelounge"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build:
+      context: .
+      dockerfile: src/GameLounge.Api/Dockerfile
+    image: gamelounge-api:dev
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ConnectionStrings__Default: "Host=db;Database=gamelounge;Username=postgres;Password=postgres"
+      Jwt__SigningKey: "${GL_JWT_SIGNING_KEY:?set GL_JWT_SIGNING_KEY (32+ chars)}"
+      Database__MigrateOnStartup: "true"
+      Cors__AllowedOrigins__0: "${GL_CORS_ORIGIN:-http://localhost:3000}"
+    ports:
+      - "8080:8080"
+
 volumes:
   pgdata:

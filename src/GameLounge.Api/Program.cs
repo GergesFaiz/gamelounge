@@ -9,6 +9,7 @@ using GameLounge.Api.Features.Sessions;
 using GameLounge.Api.Features.Shifts;
 using GameLounge.Api.Features.Staff;
 using GameLounge.Api.Features.StaffMoney;
+using GameLounge.Api.Http;
 using GameLounge.Api.Realtime;
 using GameLounge.Api.Tenancy;
 using Microsoft.EntityFrameworkCore;
@@ -22,12 +23,23 @@ builder.Services.AddDbContext<AppDbContext>(o =>
     o.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
 builder.Services.AddGameLoungeAuth(builder.Configuration);
 builder.Services.AddProblemDetails();
+builder.Services.AddGameLoungeHardening(builder.Configuration);
+if (!builder.Environment.IsDevelopment()) builder.Logging.AddJsonConsole();
 builder.Services.AddSignalR();
 builder.Services.AddOpenApi();
 builder.Services.AddSingleton<IFloorNotifier, FloorNotifier>();
 builder.Services.AddHealthChecks();
 
 var app = builder.Build();
+
+// Opt-in (docker-compose sets it). Production deployments should run migrations as a separate release step.
+if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
+{
+    using var scope = app.Services.CreateScope();
+    scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.Migrate();
+}
+
+app.UseGameLoungeHardening();
 
 app.UseAuthentication();
 app.UseAuthorization();

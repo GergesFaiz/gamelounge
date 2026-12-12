@@ -19,7 +19,7 @@ public static class AuthEndpoints
 
     public static void MapAuthEndpoints(this IEndpointRouteBuilder app)
     {
-        var auth = app.MapGroup("/api/v1/auth");
+        var auth = app.MapGroup("/api/v1/auth").RequireRateLimiting(Hardening.AuthPolicy);
         auth.MapPost("/register-shop", RegisterShop).Returns<AuthResponse>(201, authenticated: false);
         auth.MapPost("/login", Login).Returns<AuthResponse>(authenticated: false).Produces(401);
         auth.MapPost("/refresh", Refresh).Returns<AuthResponse>(authenticated: false).Produces(401);

@@ -5,9 +5,16 @@ using Npgsql;
 
 namespace GameLounge.Api.Tests.Support;
 
-/// <summary>A throwaway PostgreSQL database with all migrations applied. Dropped on dispose.</summary>
+/// <summary>A throwaway PostgreSQL database, migrated unless <paramref name="migrate"/> is false. Dropped on dispose.</summary>
 public sealed class TestDatabase : IAsyncLifetime
 {
+    private readonly bool migrate;
+
+    /// <summary>xUnit class fixtures need a single public, parameterless constructor.</summary>
+    public TestDatabase() : this(migrate: true) { }
+
+    internal TestDatabase(bool migrate) => this.migrate = migrate;
+
     private static string ServerConnectionString =>
         Environment.GetEnvironmentVariable("GL_TEST_PG")
         ?? "Host=localhost;Username=postgres;Password=postgres";
@@ -26,6 +33,7 @@ public sealed class TestDatabase : IAsyncLifetime
             await cmd.ExecuteNonQueryAsync();
         }
 
+        if (!migrate) return;
         await using var db = CreateContext(new FixedTenant(null));
         await db.Database.MigrateAsync();
     }
