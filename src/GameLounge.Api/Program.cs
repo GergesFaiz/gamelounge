@@ -1,3 +1,4 @@
+using GameLounge.Api.Auth;
 using GameLounge.Api.Data;
 using GameLounge.Api.Tenancy;
 using Microsoft.EntityFrameworkCore;
@@ -9,11 +10,17 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<ITenantContext, TenantContext>();
 builder.Services.AddDbContext<AppDbContext>(o =>
     o.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
+builder.Services.AddGameLoungeAuth(builder.Configuration);
+builder.Services.AddProblemDetails();
 builder.Services.AddHealthChecks();
 
 var app = builder.Build();
 
+app.UseAuthentication();
+app.UseAuthorization();
+
 app.MapHealthChecks("/health");
+app.MapAuthEndpoints();
 
 app.Run();
 

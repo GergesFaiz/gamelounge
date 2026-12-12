@@ -15,6 +15,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
     public DbSet<Shop> Shops => Set<Shop>();
     public DbSet<Branch> Branches => Set<Branch>();
     public DbSet<AppUser> Users => Set<AppUser>();
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder builder)
     {
@@ -32,6 +33,13 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
             e.Property(x => x.Name).HasMaxLength(120);
             e.Property(x => x.Phone).HasMaxLength(20);
             e.Property(x => x.Role).HasConversion<string>().HasMaxLength(20);
+            e.HasIndex(x => x.Phone).IsUnique();
+        });
+        modelBuilder.Entity<RefreshToken>(e =>
+        {
+            e.Property(x => x.TokenHash).HasMaxLength(64);
+            e.HasIndex(x => x.TokenHash).IsUnique();
+            e.HasIndex(x => x.FamilyId);
         });
 
         foreach (var type in modelBuilder.Model.GetEntityTypes()

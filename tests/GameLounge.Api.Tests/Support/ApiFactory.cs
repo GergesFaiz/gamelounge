@@ -17,6 +17,7 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseSetting("ConnectionStrings:Default", Database.ConnectionString);
+        builder.UseSetting("Jwt:SigningKey", "test-signing-key-test-signing-key-0123456789");
         builder.ConfigureTestServices(services =>
         {
             services.RemoveAll<TimeProvider>();
