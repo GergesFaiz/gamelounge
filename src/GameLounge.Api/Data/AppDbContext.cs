@@ -1,0 +1,85 @@
+using GameLounge.Api.Data.Entities;
+using GameLounge.Api.Tenancy;
+using Microsoft.EntityFrameworkCore;
+
+namespace GameLounge.Api.Data;
+
+public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext tenant, TimeProvider clock)
+    : DbContext(options)
+{
+    /// <summary>Referenced by the tenant query filters; EF re-evaluates it per context instance.</summary>
+    public Guid? CurrentShopId => tenant.ShopId;
+
+    public TimeProvider Clock => clock;
+
+    public DbSet<Shop> Shops => Set<Shop>();
+    public DbSet<Branch> Branches => Set<Branch>();
+    public DbSet<AppUser> Users => Set<AppUser>();
+
+    protected override void ConfigureConventions(ModelConfigurationBuilder builder)
+    {
+        builder.Properties<decimal>().HavePrecision(12, 2);
+    }
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+
+        modelBuilder.Entity<Shop>().Property(x => x.Name).HasMaxLength(120);
+        modelBuilder.Entity<Branch>().Property(x => x.Name).HasMaxLength(120);
+        modelBuilder.Entity<AppUser>(e =>
+        {
+            e.Property(x => x.Name).HasMaxLength(120);
+            e.Property(x => x.Phone).HasMaxLength(20);
+            e.Property(x => x.Role).HasConversion<string>().HasMaxLength(20);
+        });
+
+        foreach (var type in modelBuilder.Model.GetEntityTypes()
+                     .Where(t => typeof(TenantEntity).IsAssignableFrom(t.ClrType) && t.BaseType is null))
+        {
+            typeof(AppDbContext)
+                .GetMethod(nameof(ApplyTenantFilter), System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
+                .MakeGenericMethod(type.ClrType)
+                .Invoke(this, [modelBuilder]);
+        }
+    }
+
+    private void ApplyTenantFilter<T>(ModelBuilder modelBuilder) where T : TenantEntity
+    {
+        modelBuilder.Entity<T>().HasIndex(e => e.ShopId);
+        modelBuilder.Entity<T>().HasQueryFilter(e => e.ShopId == CurrentShopId);
+    }
+
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    {
+        StampTenant();
+        return base.SaveChanges(acceptAllChangesOnSuccess);
+    }
+
+    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    {
+        StampTenant();
+        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
+
+    private void StampTenant()
+    {
+        foreach (var entry in ChangeTracker.Entries<TenantEntity>())
+        {
+            if (entry.State is not (EntityState.Added or EntityState.Modified)) continue;
+
+            var current = tenant.ShopId;
+            var entity = entry.Entity;
+
+            if (entity.ShopId == Guid.Empty)
+            {
+                entity.ShopId = current
+                    ?? throw new InvalidOperationException($"Cannot save {entry.Metadata.ClrType.Name} without a shop.");
+            }
+            else if (current is { } shop && entity.ShopId != shop)
+            {
+                throw new InvalidOperationException($"{entry.Metadata.ClrType.Name} belongs to another shop.");
+            }
+        }
+    }
+}

@@ -1,5 +1,14 @@
+using GameLounge.Api.Data;
+using GameLounge.Api.Tenancy;
+using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<ITenantContext, TenantContext>();
+builder.Services.AddDbContext<AppDbContext>(o =>
+    o.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
 builder.Services.AddHealthChecks();
 
 var app = builder.Build();
