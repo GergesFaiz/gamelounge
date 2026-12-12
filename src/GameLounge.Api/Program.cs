@@ -23,6 +23,7 @@ builder.Services.AddDbContext<AppDbContext>(o =>
 builder.Services.AddGameLoungeAuth(builder.Configuration);
 builder.Services.AddProblemDetails();
 builder.Services.AddSignalR();
+builder.Services.AddOpenApi();
 builder.Services.AddSingleton<IFloorNotifier, FloorNotifier>();
 builder.Services.AddHealthChecks();
 
@@ -44,6 +45,9 @@ app.MapStaffMoneyEndpoints();
 app.MapReportEndpoints();
 app.MapFloorEndpoints();
 app.MapHub<FloorHub>(FloorHub.Path);
+
+// The contract is served in Development only; contracts/openapi.v1.json is the published copy.
+if (app.Environment.IsDevelopment()) app.MapOpenApi();
 
 app.Run();
 

@@ -14,8 +14,8 @@ public static class BranchEndpoints
     public static void MapBranchEndpoints(this IEndpointRouteBuilder app)
     {
         var g = app.MapGroup("/api/v1/branches");
-        g.MapGet("/", List).RequireAuthorization(Policies.AnyStaff);
-        g.MapPost("/", Create).RequireAuthorization(Policies.OwnerOnly);
+        g.MapGet("/", List).Returns<BranchDto[]>().RequireAuthorization(Policies.AnyStaff);
+        g.MapPost("/", Create).Returns<BranchDto>(201).RequireAuthorization(Policies.OwnerOnly);
     }
 
     private static async Task<IResult> List(AppDbContext db) =>

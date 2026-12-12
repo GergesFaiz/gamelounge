@@ -20,10 +20,10 @@ public static class ProductEndpoints
     public static void MapProductEndpoints(this IEndpointRouteBuilder app)
     {
         var g = app.MapGroup("/api/v1/products");
-        g.MapGet("/", List).RequireAuthorization(Policies.AnyStaff);
-        g.MapPost("/", Create).RequireAuthorization(Policies.ManagerUp);
-        g.MapPatch("/{id:guid}", Patch).RequireAuthorization(Policies.ManagerUp);
-        app.MapPost("/api/v1/sessions/{id:guid}/items", AddItem).RequireAuthorization(Policies.AnyStaff);
+        g.MapGet("/", List).Returns<ProductDto[]>().RequireAuthorization(Policies.AnyStaff);
+        g.MapPost("/", Create).Returns<ProductDto>(201).RequireAuthorization(Policies.ManagerUp);
+        g.MapPatch("/{id:guid}", Patch).Returns<ProductDto>().RequireAuthorization(Policies.ManagerUp);
+        app.MapPost("/api/v1/sessions/{id:guid}/items", AddItem).Returns<SessionItemDto[]>().RequireAuthorization(Policies.AnyStaff);
     }
 
     private static ProductDto ToDto(Product p) => new(p.Id, p.Name, p.Price, p.Category, p.IsActive);

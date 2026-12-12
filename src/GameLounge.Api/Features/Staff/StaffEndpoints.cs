@@ -17,9 +17,9 @@ public static class StaffEndpoints
     public static void MapStaffEndpoints(this IEndpointRouteBuilder app)
     {
         var g = app.MapGroup("/api/v1/staff");
-        g.MapGet("/", List).RequireAuthorization(Policies.ManagerUp);
-        g.MapPost("/", Create).RequireAuthorization(Policies.OwnerOnly);
-        g.MapPatch("/{id:guid}", Patch).RequireAuthorization(Policies.OwnerOnly);
+        g.MapGet("/", List).Returns<StaffDto[]>().RequireAuthorization(Policies.ManagerUp);
+        g.MapPost("/", Create).Returns<StaffDto>(201).RequireAuthorization(Policies.OwnerOnly);
+        g.MapPatch("/{id:guid}", Patch).Returns<StaffDto>().RequireAuthorization(Policies.OwnerOnly);
     }
 
     private static StaffDto ToDto(AppUser u) => new(u.Id, u.Name, u.Phone, u.Role.ToString(), u.MonthlySalary, u.IsActive);

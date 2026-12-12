@@ -18,13 +18,13 @@ public static class SessionEndpoints
 {
     public static void MapSessionEndpoints(this IEndpointRouteBuilder app)
     {
-        app.MapPost("/api/v1/devices/{deviceId:guid}/sessions", Start).RequireAuthorization(Policies.AnyStaff);
+        app.MapPost("/api/v1/devices/{deviceId:guid}/sessions", Start).Returns<SessionDto>(201).Produces<SessionDto>(200).RequireAuthorization(Policies.AnyStaff);
         var g = app.MapGroup("/api/v1/sessions/{id:guid}").RequireAuthorization(Policies.AnyStaff);
-        g.MapGet("/bill", Bill);
-        g.MapPost("/pause", Pause);
-        g.MapPost("/resume", Resume);
-        g.MapPost("/mode", ChangeMode);
-        g.MapPost("/move", Move);
+        g.MapGet("/bill", Bill).Returns<BillDto>();
+        g.MapPost("/pause", Pause).Returns<SessionDto>();
+        g.MapPost("/resume", Resume).Returns<SessionDto>();
+        g.MapPost("/mode", ChangeMode).Returns<SessionDto>();
+        g.MapPost("/move", Move).Returns<SessionDto>();
     }
 
     private static Task<Session?> LoadAsync(AppDbContext db, Guid id) =>

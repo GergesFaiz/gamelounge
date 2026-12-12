@@ -18,10 +18,10 @@ public static class ShiftEndpoints
 {
     public static void MapShiftEndpoints(this IEndpointRouteBuilder app)
     {
-        app.MapPost("/api/v1/branches/{branchId:guid}/shifts/open", Open).RequireAuthorization(Policies.AnyStaff);
-        app.MapGet("/api/v1/branches/{branchId:guid}/shifts/current", Current).RequireAuthorization(Policies.AnyStaff);
-        app.MapPost("/api/v1/shifts/{id:guid}/drawer-entries", AddEntry).RequireAuthorization(Policies.AnyStaff);
-        app.MapPost("/api/v1/shifts/{id:guid}/close", Close).RequireAuthorization(Policies.AnyStaff);
+        app.MapPost("/api/v1/branches/{branchId:guid}/shifts/open", Open).Returns<ShiftDto>(201).RequireAuthorization(Policies.AnyStaff);
+        app.MapGet("/api/v1/branches/{branchId:guid}/shifts/current", Current).Returns<ShiftDto>().Produces(204).RequireAuthorization(Policies.AnyStaff);
+        app.MapPost("/api/v1/shifts/{id:guid}/drawer-entries", AddEntry).Returns<ShiftDto>(201).RequireAuthorization(Policies.AnyStaff);
+        app.MapPost("/api/v1/shifts/{id:guid}/close", Close).Returns<ShiftSummaryDto>().RequireAuthorization(Policies.AnyStaff);
     }
 
     private static Guid UserId(ClaimsPrincipal u) => Guid.Parse(u.FindFirstValue("sub")!);

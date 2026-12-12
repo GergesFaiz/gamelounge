@@ -20,8 +20,8 @@ public static class ReportEndpoints
     public static void MapReportEndpoints(this IEndpointRouteBuilder app)
     {
         var g = app.MapGroup("/api/v1/reports").RequireAuthorization(Policies.ManagerUp);
-        g.MapGet("/revenue", Revenue);
-        g.MapGet("/shifts", Shifts);
+        g.MapGet("/revenue", Revenue).Returns<RevenueReport>();
+        g.MapGet("/shifts", Shifts).Returns<ShiftSummaryDto[]>();
     }
 
     /// <summary>Parses an inclusive local-date range; returns null and an error result when invalid.</summary>

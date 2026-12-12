@@ -18,7 +18,7 @@ public sealed record ReceiptDto(Guid SessionId, decimal Total, decimal Paid, dec
 public static class CheckoutEndpoint
 {
     public static void MapCheckoutEndpoint(this IEndpointRouteBuilder app) =>
-        app.MapPost("/api/v1/sessions/{id:guid}/checkout", Checkout).RequireAuthorization(Policies.AnyStaff);
+        app.MapPost("/api/v1/sessions/{id:guid}/checkout", Checkout).Returns<ReceiptDto>().RequireAuthorization(Policies.AnyStaff);
 
     private static async Task<IResult> Checkout(Guid id, CheckoutRequest req, AppDbContext db, ClaimsPrincipal user, IFloorNotifier notifier)
     {

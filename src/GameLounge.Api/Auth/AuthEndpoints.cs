@@ -20,12 +20,12 @@ public static class AuthEndpoints
     public static void MapAuthEndpoints(this IEndpointRouteBuilder app)
     {
         var auth = app.MapGroup("/api/v1/auth");
-        auth.MapPost("/register-shop", RegisterShop);
-        auth.MapPost("/login", Login);
-        auth.MapPost("/refresh", Refresh);
-        auth.MapPost("/logout", Logout);
+        auth.MapPost("/register-shop", RegisterShop).Returns<AuthResponse>(201, authenticated: false);
+        auth.MapPost("/login", Login).Returns<AuthResponse>(authenticated: false).Produces(401);
+        auth.MapPost("/refresh", Refresh).Returns<AuthResponse>(authenticated: false).Produces(401);
+        auth.MapPost("/logout", Logout).ReturnsNoContent();
 
-        app.MapGet("/api/v1/me", Me).RequireAuthorization();
+        app.MapGet("/api/v1/me", Me).Returns<MeResponse>().RequireAuthorization();
     }
 
     private static async Task<IResult> RegisterShop(RegisterShopRequest req, AppDbContext db, TokenService tokens,

@@ -28,9 +28,9 @@ public static class StaffMoneyEndpoints
     public static void MapStaffMoneyEndpoints(this IEndpointRouteBuilder app)
     {
         var g = app.MapGroup("/api/v1/staff/{id:guid}").RequireAuthorization(Policies.ManagerUp);
-        g.MapPost("/attendance", RecordAttendance);
-        g.MapPost("/advances", GiveAdvance);
-        g.MapGet("/payroll", Payroll);
+        g.MapPost("/attendance", RecordAttendance).Returns<AttendanceDto>();
+        g.MapPost("/advances", GiveAdvance).Returns<AdvanceDto>(201);
+        g.MapGet("/payroll", Payroll).Returns<PayrollDto>();
     }
 
     private static Guid UserId(ClaimsPrincipal user) => Guid.Parse(user.FindFirstValue("sub")!);

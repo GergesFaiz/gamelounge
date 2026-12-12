@@ -19,10 +19,10 @@ public static class DeviceEndpoints
 
     public static void MapDeviceEndpoints(this IEndpointRouteBuilder app)
     {
-        app.MapGet("/api/v1/branches/{branchId:guid}/devices", List).RequireAuthorization(Policies.AnyStaff);
-        app.MapPost("/api/v1/branches/{branchId:guid}/devices", Create).RequireAuthorization(Policies.ManagerUp);
-        app.MapPatch("/api/v1/devices/{id:guid}", Patch).RequireAuthorization(Policies.ManagerUp);
-        app.MapPut("/api/v1/devices/{id:guid}/rates", SetRates).RequireAuthorization(Policies.ManagerUp);
+        app.MapGet("/api/v1/branches/{branchId:guid}/devices", List).Returns<DeviceDto[]>().RequireAuthorization(Policies.AnyStaff);
+        app.MapPost("/api/v1/branches/{branchId:guid}/devices", Create).Returns<DeviceDto>(201).RequireAuthorization(Policies.ManagerUp);
+        app.MapPatch("/api/v1/devices/{id:guid}", Patch).Returns<DeviceDto>().RequireAuthorization(Policies.ManagerUp);
+        app.MapPut("/api/v1/devices/{id:guid}/rates", SetRates).Returns<DeviceDto>().RequireAuthorization(Policies.ManagerUp);
     }
 
     public static DeviceDto ToDto(Device d) =>
