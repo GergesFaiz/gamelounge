@@ -30,6 +30,9 @@ public static class SessionEndpoints
     private static Task<Session?> LoadAsync(AppDbContext db, Guid id) =>
         db.Sessions.Include(s => s.Segments).SingleOrDefaultAsync(s => s.Id == id);
 
+    private static Task<Session?> LoadActiveOnDeviceAsync(AppDbContext db, Guid deviceId) =>
+        db.Sessions.Include(s => s.Segments).SingleOrDefaultAsync(s => s.DeviceId == deviceId && s.Status != SessionStatus.Closed);
+
     private static bool TryMode(string? value, out DeviceMode mode) =>
         Enum.TryParse(value, ignoreCase: true, out mode) && Enum.IsDefined(mode);
 
@@ -49,8 +52,14 @@ public static class SessionEndpoints
                 : ApiResults.Conflict("This session id is already used.");
 
         if (!device.IsActive) return ApiResults.Invalid("deviceId", "Device is disabled.");
-        if (await db.Sessions.AnyAsync(s => s.DeviceId == deviceId && s.Status != SessionStatus.Closed))
-            return ApiResults.Conflict("Device already has an active session.");
+        var active = await LoadActiveOnDeviceAsync(db, deviceId);
+        if (active is not null)
+            // The active session may be this very request's, started by a parallel retry a moment ago.
+            return active.Id == req.SessionId
+                ? Results.Ok(SessionService.ToDto(active))
+                : ApiResults.Conflict("Device already has an active session.");
+
+        if (SessionService.RateFor(device, mode) <= 0) return ApiResults.Invalid("mode", SessionService.UnpricedMessage);
 
         var now = db.Clock.GetUtcNow();
         var session = new Session
@@ -68,7 +77,15 @@ public static class SessionEndpoints
         SessionService.AddSegment(db, session, deviceId, SessionService.RateFor(device, mode), now);
         db.Sessions.Add(session);
 
-        if (await SaveOrConflictAsync(db) is { } conflict) return conflict;
+        if (await SaveOrConflictAsync(db) is { } conflict)
+        {
+            // A parallel retry with the same id may have won the race: answer it like a sequential retry.
+            db.ChangeTracker.Clear();
+            var winner = await LoadAsync(db, req.SessionId);
+            return winner is not null && winner.DeviceId == deviceId && winner.Status != SessionStatus.Closed
+                ? Results.Ok(SessionService.ToDto(winner))
+                : conflict;
+        }
         await FloorService.PublishDevicesAsync(db, notifier, deviceId);
         return Results.Created($"/api/v1/sessions/{session.Id}", SessionService.ToDto(session));
     }
@@ -127,12 +144,13 @@ public static class SessionEndpoints
         if (!TryMode(req.Mode, out var mode)) return ApiResults.Invalid("mode", "Must be single or multi.");
         if (s.Status == SessionStatus.Closed) return ApiResults.Conflict("Session is closed.");
         if (s.Mode == mode) return Results.Ok(SessionService.ToDto(s));
+        var device = await db.Devices.SingleAsync(d => d.Id == s.DeviceId);
+        if (SessionService.RateFor(device, mode) <= 0) return ApiResults.Invalid("mode", SessionService.UnpricedMessage);
 
         s.Mode = mode;
         if (s.Status == SessionStatus.Running)
         {
             var now = db.Clock.GetUtcNow();
-            var device = await db.Devices.SingleAsync(d => d.Id == s.DeviceId);
             SessionService.CloseOpenSegment(s, now);
             SessionService.AddSegment(db, s, s.DeviceId, SessionService.RateFor(device, mode), now);
         }
@@ -152,6 +170,7 @@ public static class SessionEndpoints
         if (target is null) return ApiResults.Invalid("deviceId", "Unknown device.");
         if (target.BranchId != s.BranchId) return ApiResults.Invalid("deviceId", "Device is in another branch.");
         if (!target.IsActive) return ApiResults.Invalid("deviceId", "Device is disabled.");
+        if (SessionService.RateFor(target, s.Mode) <= 0) return ApiResults.Invalid("deviceId", SessionService.UnpricedMessage);
         if (await db.Sessions.AnyAsync(x => x.DeviceId == target.Id && x.Status != SessionStatus.Closed))
             return ApiResults.Conflict("Target device already has an active session.");
 

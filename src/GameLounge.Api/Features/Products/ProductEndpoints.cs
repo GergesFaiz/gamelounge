@@ -105,6 +105,9 @@ public static class ProductEndpoints
             }
         }
 
+        // Touch the session so the save carries its xmin check: parallel adds and a racing checkout
+        // then fail with DbUpdateConcurrencyException (→ 409) instead of losing units or billing a closed session.
+        db.Entry(session).Property(x => x.Status).IsModified = true;
         await db.SaveChangesAsync();
         var items = await db.SessionItems.Where(i => i.SessionId == id).OrderBy(i => i.Name).ToListAsync();
         return Results.Ok(items.Select(ToDto));

@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 namespace GameLounge.Api.Features.Shifts;
 
 public sealed record ShiftDto(Guid Id, Guid BranchId, Guid OpenedByUserId, DateTimeOffset OpenedAtUtc, decimal OpeningCash, decimal ExpectedCash, DateTimeOffset? ClosedAtUtc);
-public sealed record ShiftSummaryDto(Guid ShiftId, decimal OpeningCash, decimal ExpectedCash, decimal CountedCash, decimal Difference, Dictionary<string, decimal> PaymentsByMethod);
+public sealed record ShiftSummaryDto(Guid ShiftId, decimal OpeningCash, decimal ExpectedCash, decimal? CountedCash, decimal? Difference, Dictionary<string, decimal> PaymentsByMethod);
 
 public static class ShiftService
 {
@@ -43,7 +43,7 @@ public static class ShiftService
     public static async Task<ShiftSummaryDto> SummaryAsync(AppDbContext db, Shift s)
     {
         var expected = s.ExpectedCashAtClose ?? await ExpectedCashAsync(db, s);
-        var counted = s.CountedCash ?? 0m;
-        return new ShiftSummaryDto(s.Id, s.OpeningCash, expected, counted, counted - expected, await PaymentsByMethodAsync(db, s));
+        // While the shift is open nothing has been counted yet: no count and no difference, not a fake shortfall.
+        return new ShiftSummaryDto(s.Id, s.OpeningCash, expected, s.CountedCash, s.CountedCash - expected, await PaymentsByMethodAsync(db, s));
     }
 }

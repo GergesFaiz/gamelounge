@@ -12,6 +12,9 @@ public sealed record BillDto(Guid SessionId, decimal TimeCost, decimal ItemsTota
 /// <summary>Segment bookkeeping and mapping shared by session endpoints, checkout and the floor.</summary>
 public static class SessionService
 {
+    /// <summary>A zero rate would bill nothing for any amount of play, so sessions refuse it.</summary>
+    public const string UnpricedMessage = "Set this device's rate for this mode first.";
+
     public const int MaxControllers = 8;
 
     public static decimal RateFor(Device device, DeviceMode mode) =>
