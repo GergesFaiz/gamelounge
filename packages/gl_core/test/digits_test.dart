@@ -1,0 +1,20 @@
+import 'package:gl_core/gl_core.dart';
+import 'package:test/test.dart';
+
+void main() {
+  test('arabic_indic_digits_normalize', () => expect(normalizeDigits('٠١٠١٢٣٤٥٦٧٨'), '01012345678'));
+  test('persian_digits_normalize', () => expect(normalizeDigits('۱۲۳'), '123'));
+  test('other_text_is_kept', () => expect(normalizeDigits('PS5-٣'), 'PS5-3'));
+
+  group('parseMoney', () {
+    test('arabic digits with arabic decimal separator', () => expect(parseMoney('٣٥٫٥'), const Money(3550)));
+    test('comma decimal', () => expect(parseMoney('35,5'), const Money(3550)));
+    test('dot decimal', () => expect(parseMoney('35.5'), const Money(3550)));
+    test('integer', () => expect(parseMoney('120'), const Money(12000)));
+    test('two decimals', () => expect(parseMoney(' 0.05 '), const Money(5)));
+    test('persian digits', () => expect(parseMoney('۱۰'), const Money(1000)));
+    for (final bad in ['', '   ', 'abc', '1.2.3', '1.234', '-5', '٣٥ ج', '.', '5.']) {
+      test('rejects "$bad"', () => expect(parseMoney(bad), isNull));
+    }
+  });
+}
