@@ -1,5 +1,7 @@
 using GameLounge.Api.Auth;
 using GameLounge.Api.Data;
+using GameLounge.Api.Features.Branches;
+using GameLounge.Api.Features.Staff;
 using GameLounge.Api.Tenancy;
 using Microsoft.EntityFrameworkCore;
 
@@ -21,6 +23,8 @@ app.UseAuthorization();
 
 app.MapHealthChecks("/health");
 app.MapAuthEndpoints();
+app.MapBranchEndpoints();
+app.MapStaffEndpoints();
 
 app.Run();
 

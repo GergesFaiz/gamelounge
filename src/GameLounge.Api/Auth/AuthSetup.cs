@@ -37,7 +37,7 @@ public static class AuthSetup
                     },
                 };
             });
-        services.AddAuthorization();
+        services.AddAuthorization(Policies.Add);
         return services;
     }
 }

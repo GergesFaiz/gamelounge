@@ -23,6 +23,34 @@ public static class TestClients
         return (Authed(factory, tokens.AccessToken), ShopIdOf(tokens.AccessToken), phone);
     }
 
+    /// <summary>Owner creates a staff account with <paramref name="role"/>; returns a client logged in as that staff member.</summary>
+    public static async Task<(HttpClient Client, Guid UserId, string Phone)> AsRole(ApiFactory factory, HttpClient owner, string role)
+    {
+        var phone = NewPhone();
+        var created = await owner.PostAsJsonAsync("/api/v1/staff",
+            new { name = role + " user", phone, password = Password, role, monthlySalary = 3000m });
+        created.EnsureSuccessStatusCode();
+        var staff = (await created.Content.ReadFromJsonAsync<StaffRef>())!;
+        return (await LoginAsync(factory, phone), staff.Id, phone);
+    }
+
+    public static async Task<HttpClient> LoginAsync(ApiFactory factory, string phone)
+    {
+        var login = await factory.CreateClient().PostAsJsonAsync("/api/v1/auth/login", new { phone, password = Password });
+        login.EnsureSuccessStatusCode();
+        return Authed(factory, (await login.Content.ReadFromJsonAsync<AuthTokens>())!.AccessToken);
+    }
+
+    public static async Task<Guid> CreateBranchAsync(HttpClient owner, string name = "Main")
+    {
+        var r = await owner.PostAsJsonAsync("/api/v1/branches", new { name });
+        r.EnsureSuccessStatusCode();
+        return (await r.Content.ReadFromJsonAsync<IdRef>())!.Id;
+    }
+
+    private sealed record StaffRef(Guid Id);
+    private sealed record IdRef(Guid Id);
+
     public static HttpClient Authed(ApiFactory factory, string accessToken)
     {
         var client = factory.CreateClient();
