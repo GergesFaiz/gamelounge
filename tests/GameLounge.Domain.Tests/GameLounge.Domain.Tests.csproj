@@ -22,4 +22,8 @@
     <ProjectReference Include="..\..\src\GameLounge.Domain\GameLounge.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="..\..\contracts\billing-vectors.json" Link="billing-vectors.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

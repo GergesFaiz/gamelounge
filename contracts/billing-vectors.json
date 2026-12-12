@@ -1,0 +1,26 @@
+[
+  { "name": "zero_length", "nowUtc": "2027-01-15T10:00:00Z", "expectedTimeCost": 0,
+    "segments": [ { "deviceId": "a", "mode": "single", "ratePerHour": 20, "startedAtUtc": "2027-01-15T10:00:00Z", "endedAtUtc": "2027-01-15T10:00:00Z" } ] },
+  { "name": "one_second_rate20", "nowUtc": "2027-01-15T11:00:00Z", "expectedTimeCost": 1,
+    "segments": [ { "deviceId": "a", "mode": "single", "ratePerHour": 20, "startedAtUtc": "2027-01-15T10:00:00Z", "endedAtUtc": "2027-01-15T10:00:01Z" } ] },
+  { "name": "thirty_min_rate20", "nowUtc": "2027-01-15T11:00:00Z", "expectedTimeCost": 10,
+    "segments": [ { "deviceId": "a", "mode": "single", "ratePerHour": 20, "startedAtUtc": "2027-01-15T10:00:00Z", "endedAtUtc": "2027-01-15T10:30:00Z" } ] },
+  { "name": "thirty_one_min_rate20", "nowUtc": "2027-01-15T11:00:00Z", "expectedTimeCost": 11,
+    "segments": [ { "deviceId": "a", "mode": "single", "ratePerHour": 20, "startedAtUtc": "2027-01-15T10:00:00Z", "endedAtUtc": "2027-01-15T10:31:00Z" } ] },
+  { "name": "pause_gap", "nowUtc": "2027-01-15T11:00:00Z", "expectedTimeCost": 7,
+    "segments": [
+      { "deviceId": "a", "mode": "single", "ratePerHour": 20, "startedAtUtc": "2027-01-15T10:00:00Z", "endedAtUtc": "2027-01-15T10:10:00Z" },
+      { "deviceId": "a", "mode": "single", "ratePerHour": 20, "startedAtUtc": "2027-01-15T10:20:00Z", "endedAtUtc": "2027-01-15T10:30:00Z" } ] },
+  { "name": "mode_change", "nowUtc": "2027-01-15T11:00:00Z", "expectedTimeCost": 25,
+    "segments": [
+      { "deviceId": "a", "mode": "single", "ratePerHour": 20, "startedAtUtc": "2027-01-15T10:00:00Z", "endedAtUtc": "2027-01-15T10:30:00Z" },
+      { "deviceId": "a", "mode": "multi", "ratePerHour": 30, "startedAtUtc": "2027-01-15T10:30:00Z", "endedAtUtc": "2027-01-15T11:00:00Z" } ] },
+  { "name": "move_device", "nowUtc": "2027-01-15T11:00:00Z", "expectedTimeCost": 30,
+    "segments": [
+      { "deviceId": "ps4", "mode": "single", "ratePerHour": 20, "startedAtUtc": "2027-01-15T10:00:00Z", "endedAtUtc": "2027-01-15T10:30:00Z" },
+      { "deviceId": "ps5", "mode": "single", "ratePerHour": 40, "startedAtUtc": "2027-01-15T10:30:00Z", "endedAtUtc": "2027-01-15T11:00:00Z" } ] },
+  { "name": "open_segment_uses_now", "nowUtc": "2027-01-15T11:00:00Z", "expectedTimeCost": 20,
+    "segments": [ { "deviceId": "a", "mode": "single", "ratePerHour": 20, "startedAtUtc": "2027-01-15T10:00:00Z", "endedAtUtc": null } ] },
+  { "name": "now_before_start_clamps", "nowUtc": "2027-01-15T09:00:00Z", "expectedTimeCost": 0,
+    "segments": [ { "deviceId": "a", "mode": "single", "ratePerHour": 20, "startedAtUtc": "2027-01-15T10:00:00Z", "endedAtUtc": null } ] }
+]
