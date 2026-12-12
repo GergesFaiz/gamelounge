@@ -48,6 +48,17 @@ public static class TestClients
         return (await r.Content.ReadFromJsonAsync<IdRef>())!.Id;
     }
 
+    public static async Task<DeviceDto> CreateDeviceAsync(HttpClient manager, Guid branchId, string name = "PS5-1",
+        string kind = "Ps5", decimal single = 20m, decimal multi = 30m)
+    {
+        var r = await manager.PostAsJsonAsync($"/api/v1/branches/{branchId}/devices", new { name, kind });
+        r.EnsureSuccessStatusCode();
+        var device = (await r.Content.ReadFromJsonAsync<DeviceDto>())!;
+        var rates = await manager.PutAsJsonAsync($"/api/v1/devices/{device.Id}/rates", new { single, multi });
+        rates.EnsureSuccessStatusCode();
+        return (await rates.Content.ReadFromJsonAsync<DeviceDto>())!;
+    }
+
     private sealed record StaffRef(Guid Id);
     private sealed record IdRef(Guid Id);
 
