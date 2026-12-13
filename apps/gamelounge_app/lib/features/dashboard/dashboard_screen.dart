@@ -34,6 +34,12 @@ class DashboardScreen extends ConsumerWidget {
               },
             ),
           IconButton(
+            key: const Key('nav-reports'),
+            tooltip: t.navReports,
+            icon: const Icon(Icons.bar_chart_rounded),
+            onPressed: () => context.push('/reports'),
+          ),
+          IconButton(
             key: const Key('nav-staff'),
             tooltip: t.navStaff,
             icon: const Icon(Icons.people_alt_outlined),

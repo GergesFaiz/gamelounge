@@ -380,4 +380,50 @@ class GlLocalizationsAr extends GlLocalizations {
 
   @override
   String get passwordMin => '٨ حروف على الأقل';
+
+  @override
+  String get reportsTitle => 'التقارير';
+
+  @override
+  String get navReports => 'التقارير';
+
+  @override
+  String get rangeToday => 'النهارده';
+
+  @override
+  String get range7 => 'آخر ٧ أيام';
+
+  @override
+  String get rangeMonth => 'الشهر ده';
+
+  @override
+  String get rangeCustom => 'فترة تانية';
+
+  @override
+  String get tabByDay => 'باليوم';
+
+  @override
+  String get tabByKind => 'بنوع الجهاز';
+
+  @override
+  String get tabByMethod => 'بطريقة الدفع';
+
+  @override
+  String get tabShifts => 'الورديات';
+
+  @override
+  String get reportsEmpty => 'مفيش مبيعات في الفترة دي';
+
+  @override
+  String reportsSessions(String count) {
+    return '$count جلسة';
+  }
+
+  @override
+  String get shiftsEmpty => 'مفيش ورديات مقفولة في الفترة دي';
+
+  @override
+  String shiftLabel(String n) {
+    return 'وردية $n';
+  }
 }

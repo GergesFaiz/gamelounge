@@ -814,6 +814,90 @@ abstract class GlLocalizations {
   /// In ar, this message translates to:
   /// **'٨ حروف على الأقل'**
   String get passwordMin;
+
+  /// No description provided for @reportsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التقارير'**
+  String get reportsTitle;
+
+  /// No description provided for @navReports.
+  ///
+  /// In ar, this message translates to:
+  /// **'التقارير'**
+  String get navReports;
+
+  /// No description provided for @rangeToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'النهارده'**
+  String get rangeToday;
+
+  /// No description provided for @range7.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر ٧ أيام'**
+  String get range7;
+
+  /// No description provided for @rangeMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشهر ده'**
+  String get rangeMonth;
+
+  /// No description provided for @rangeCustom.
+  ///
+  /// In ar, this message translates to:
+  /// **'فترة تانية'**
+  String get rangeCustom;
+
+  /// No description provided for @tabByDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'باليوم'**
+  String get tabByDay;
+
+  /// No description provided for @tabByKind.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنوع الجهاز'**
+  String get tabByKind;
+
+  /// No description provided for @tabByMethod.
+  ///
+  /// In ar, this message translates to:
+  /// **'بطريقة الدفع'**
+  String get tabByMethod;
+
+  /// No description provided for @tabShifts.
+  ///
+  /// In ar, this message translates to:
+  /// **'الورديات'**
+  String get tabShifts;
+
+  /// No description provided for @reportsEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش مبيعات في الفترة دي'**
+  String get reportsEmpty;
+
+  /// No description provided for @reportsSessions.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} جلسة'**
+  String reportsSessions(String count);
+
+  /// No description provided for @shiftsEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش ورديات مقفولة في الفترة دي'**
+  String get shiftsEmpty;
+
+  /// No description provided for @shiftLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'وردية {n}'**
+  String shiftLabel(String n);
 }
 
 class _GlLocalizationsDelegate extends LocalizationsDelegate<GlLocalizations> {

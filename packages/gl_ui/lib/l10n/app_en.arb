@@ -147,5 +147,33 @@
   "advanceSubmit": "Record advance",
   "advanceNoShift": "No open shift in this branch. Open one or pay the advance outside the drawer",
   "staffNone": "No staff yet",
-  "passwordMin": "At least 8 characters"
+  "passwordMin": "At least 8 characters",
+  "reportsTitle": "Reports",
+  "navReports": "Reports",
+  "rangeToday": "Today",
+  "range7": "Last 7 days",
+  "rangeMonth": "This month",
+  "rangeCustom": "Other range",
+  "tabByDay": "By day",
+  "tabByKind": "By device",
+  "tabByMethod": "By payment",
+  "tabShifts": "Shifts",
+  "reportsEmpty": "No sales in this range",
+  "reportsSessions": "{count} sessions",
+  "@reportsSessions": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "shiftsEmpty": "No closed shifts in this range",
+  "shiftLabel": "Shift {n}",
+  "@shiftLabel": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  }
 }

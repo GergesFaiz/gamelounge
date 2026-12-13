@@ -7,6 +7,7 @@ import '../features/checkout/checkout_screen.dart';
 import '../features/auth/login_screen.dart';
 import '../features/dashboard/dashboard_screen.dart';
 import '../features/floor/floor_screen.dart';
+import '../features/reports/reports_screen.dart';
 import '../features/shift/shift_screen.dart';
 import '../features/staff/staff_detail_screen.dart';
 import '../features/staff/staff_list_screen.dart';
@@ -45,6 +46,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
       GoRoute(path: '/floor', builder: (context, state) => const FloorScreen()),
       GoRoute(path: '/dashboard', builder: (context, state) => const DashboardScreen()),
+      GoRoute(path: '/reports', builder: (context, state) => const ReportsScreen()),
       GoRoute(path: '/staff', builder: (context, state) => const StaffListScreen()),
       GoRoute(path: '/staff/:id', builder: (context, state) => StaffDetailScreen(staffId: state.pathParameters['id']!)),
       GoRoute(path: '/shift', builder: (context, state) => const ShiftScreen()),

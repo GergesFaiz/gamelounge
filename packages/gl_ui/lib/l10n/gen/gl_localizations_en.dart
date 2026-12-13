@@ -381,4 +381,50 @@ class GlLocalizationsEn extends GlLocalizations {
 
   @override
   String get passwordMin => 'At least 8 characters';
+
+  @override
+  String get reportsTitle => 'Reports';
+
+  @override
+  String get navReports => 'Reports';
+
+  @override
+  String get rangeToday => 'Today';
+
+  @override
+  String get range7 => 'Last 7 days';
+
+  @override
+  String get rangeMonth => 'This month';
+
+  @override
+  String get rangeCustom => 'Other range';
+
+  @override
+  String get tabByDay => 'By day';
+
+  @override
+  String get tabByKind => 'By device';
+
+  @override
+  String get tabByMethod => 'By payment';
+
+  @override
+  String get tabShifts => 'Shifts';
+
+  @override
+  String get reportsEmpty => 'No sales in this range';
+
+  @override
+  String reportsSessions(String count) {
+    return '$count sessions';
+  }
+
+  @override
+  String get shiftsEmpty => 'No closed shifts in this range';
+
+  @override
+  String shiftLabel(String n) {
+    return 'Shift $n';
+  }
 }

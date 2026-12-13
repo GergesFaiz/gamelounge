@@ -147,5 +147,33 @@
   "advanceSubmit": "سجّل السلفة",
   "advanceNoShift": "مفيش وردية مفتوحة في الفرع. افتح وردية أو ادفع السلفة من برّه الدرج",
   "staffNone": "مفيش موظفين لسه",
-  "passwordMin": "٨ حروف على الأقل"
+  "passwordMin": "٨ حروف على الأقل",
+  "reportsTitle": "التقارير",
+  "navReports": "التقارير",
+  "rangeToday": "النهارده",
+  "range7": "آخر ٧ أيام",
+  "rangeMonth": "الشهر ده",
+  "rangeCustom": "فترة تانية",
+  "tabByDay": "باليوم",
+  "tabByKind": "بنوع الجهاز",
+  "tabByMethod": "بطريقة الدفع",
+  "tabShifts": "الورديات",
+  "reportsEmpty": "مفيش مبيعات في الفترة دي",
+  "reportsSessions": "{count} جلسة",
+  "@reportsSessions": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "shiftsEmpty": "مفيش ورديات مقفولة في الفترة دي",
+  "shiftLabel": "وردية {n}",
+  "@shiftLabel": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  }
 }
