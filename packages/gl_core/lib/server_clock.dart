@@ -1,15 +1,24 @@
-/// Server time as seen from this device: `serverNow = deviceNow + offset`, with the offset measured
-/// from a snapshot's `serverNowUtc`. Timers and bills use this, never the raw device clock.
+/// Monotonic time since an arbitrary origin. Unlike the wall clock it never jumps when NTP or a
+/// person corrects the device time.
+typedef MonotonicClock = Duration Function();
+
+final Stopwatch _sinceStart = Stopwatch()..start();
+
+/// The process's monotonic clock.
+Duration monotonicNow() => _sinceStart.elapsed;
+
+/// Server time as seen from this device: the snapshot's `serverNowUtc` plus the monotonic time
+/// since the snapshot arrived. The device's wall clock plays no part, so a wrong or corrected
+/// device clock never moves timers or bills.
 class ServerClock {
-  ServerClock.fromSnapshot({
-    required DateTime serverNowUtc,
-    required DateTime deviceNowUtc,
-    DateTime Function()? deviceClock,
-  })  : offset = serverNowUtc.difference(deviceNowUtc),
-        _deviceClock = deviceClock ?? DateTime.now;
+  ServerClock.fromSnapshot({required DateTime serverNowUtc, MonotonicClock monotonic = monotonicNow})
+      : _anchor = serverNowUtc.toUtc(),
+        _monotonic = monotonic,
+        _anchorMonotonic = monotonic();
 
-  final Duration offset;
-  final DateTime Function() _deviceClock;
+  final DateTime _anchor;
+  final MonotonicClock _monotonic;
+  final Duration _anchorMonotonic;
 
-  DateTime nowUtc() => _deviceClock().toUtc().add(offset);
+  DateTime nowUtc() => _anchor.add(_monotonic() - _anchorMonotonic);
 }

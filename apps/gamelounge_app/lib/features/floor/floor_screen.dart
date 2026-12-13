@@ -19,11 +19,19 @@ class FloorScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = GlLocalizations.of(context);
     final branchId = ref.watch(authControllerProvider.select((a) => a.value?.branchId));
+    final canManage = ref.watch(authControllerProvider.select((a) => a.value?.role.canManage ?? false));
     return Scaffold(
       key: const Key('floor-screen'),
       appBar: AppBar(
         title: Text(t.floorTitle),
         actions: [
+          if (canManage)
+            IconButton(
+              key: const Key('nav-dashboard'),
+              tooltip: t.dashboardTitle,
+              icon: const Icon(Icons.dashboard_rounded),
+              onPressed: () => context.go('/dashboard'),
+            ),
           IconButton(
             key: const Key('nav-shift'),
             tooltip: t.shiftTitle,

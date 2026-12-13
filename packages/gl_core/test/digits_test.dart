@@ -15,6 +15,10 @@ void main() {
     test('integer', () => expect(parseMoney('120'), const Money(12000)));
     test('two decimals', () => expect(parseMoney(' 0.05 '), const Money(5)));
     test('persian digits', () => expect(parseMoney('۱۰'), const Money(1000)));
+    test('nine digit pounds is the largest accepted amount', () => expect(parseMoney('999999999'), const Money(99999999900)));
+    for (final long in ['9999999999', '99999999999999999', '99999999999999999999']) {
+      test('rejects overlong "$long" instead of wrapping or throwing', () => expect(parseMoney(long), isNull));
+    }
     for (final bad in ['', '   ', 'abc', '1.2.3', '1.234', '-5', '٣٥ ج', '.', '5.']) {
       test('rejects "$bad"', () => expect(parseMoney(bad), isNull));
     }

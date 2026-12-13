@@ -89,6 +89,24 @@ void main() {
     expect(adapter.count('POST', '/api/v1/auth/refresh'), 1);
   });
 
+  test('refresh_lost_to_the_network_keeps_the_session', () async {
+    await tokens.write(const AuthTokens(accessToken: 'old', refreshToken: 'r1'));
+    adapter.handler = (r) => r.path.endsWith('/auth/refresh')
+        ? throw DioException.connectionError(requestOptions: r, reason: 'wifi blip')
+        : FakeResponse(401);
+
+    await expectLater(api.me(), throwsA(isA<ApiUnreachable>()));
+    expect(await tokens.read(), isNotNull, reason: 'a blip is not a rejected refresh token');
+  });
+
+  test('refresh_hitting_a_server_error_keeps_the_session', () async {
+    await tokens.write(const AuthTokens(accessToken: 'old', refreshToken: 'r1'));
+    adapter.handler = (r) => r.path.endsWith('/auth/refresh') ? FakeResponse(503) : FakeResponse(401);
+
+    await expectLater(api.me(), throwsA(isNot(isA<SessionExpired>())));
+    expect(await tokens.read(), isNotNull);
+  });
+
   test('wrong_password_on_login_is_ApiError_401_not_SessionExpired', () async {
     adapter.handler = (r) => FakeResponse(401);
 

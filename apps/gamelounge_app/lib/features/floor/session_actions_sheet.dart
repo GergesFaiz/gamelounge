@@ -39,6 +39,8 @@ class _SessionActionsSheetState extends ConsumerState<SessionActionsSheet> {
   var _busy = false;
   String? _error;
   String? _notice;
+  // Units of each product on the session, known once an add or remove has answered.
+  Map<String, int> _itemCounts = const {};
 
   /// Runs [call], reloads the floor, and closes the sheet unless [stay].
   Future<void> _act(Future<void> Function(GlApi api) call, {bool stay = false, String? notice}) async {
@@ -191,6 +193,17 @@ class _SessionActionsSheetState extends ConsumerState<SessionActionsSheet> {
     );
   }
 
+  /// Adds ([delta] > 0) or removes units; the server never goes below zero, so removing an item
+  /// that is not on the session changes nothing.
+  Future<void> _changeItem(ActiveSession s, Product p, int delta, String notice) => _act((api) async {
+        final items = await api.addItem(s.sessionId, productId: p.id, quantity: delta);
+        final counts = <String, int>{};
+        for (final i in items) {
+          counts[i.productId] = (counts[i.productId] ?? 0) + i.quantity;
+        }
+        _itemCounts = counts;
+      }, stay: true, notice: notice);
+
   Widget _items(GlLocalizations t, ActiveSession s) => switch (ref.watch(activeProductsProvider)) {
         AsyncValue(:final List<Product> value) when value.isEmpty => Padding(padding: const EdgeInsets.all(16), child: Text(t.noProducts)),
         AsyncValue(:final List<Product> value) => ListView(
@@ -200,9 +213,26 @@ class _SessionActionsSheetState extends ConsumerState<SessionActionsSheet> {
                 ListTile(
                   key: Key('product-${p.id}'),
                   title: Text(p.name),
-                  trailing: MoneyText(p.price),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if ((_itemCounts[p.id] ?? 0) > 0)
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(end: 8),
+                          child: Text('×${localizeDigits('${_itemCounts[p.id]}', Localizations.localeOf(context).languageCode)}',
+                              style: const TextStyle(color: GlColors.teal, fontWeight: FontWeight.w600)),
+                        ),
+                      MoneyText(p.price),
+                      IconButton(
+                        key: Key('product-remove-${p.id}'),
+                        tooltip: t.removeOneItem,
+                        icon: const Icon(Icons.remove_circle_outline_rounded),
+                        onPressed: _busy ? null : () => _changeItem(s, p, -1, t.itemRemoved(p.name)),
+                      ),
+                    ],
+                  ),
                   enabled: !_busy,
-                  onTap: () => _act((api) => api.addItem(s.sessionId, productId: p.id, quantity: 1), stay: true, notice: t.itemAdded(p.name)),
+                  onTap: () => _changeItem(s, p, 1, t.itemAdded(p.name)),
                 ),
             ],
           ),

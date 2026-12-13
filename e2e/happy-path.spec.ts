@@ -105,7 +105,8 @@ test('happy_path', async ({ page }, info) => {
   await snap('reports');
   await page.getByRole('button', { name: t.back }).first().click();
   await page.getByRole('button', { name: t.staff }).click();
-  await expect(page.getByText('Cashier').first()).toBeVisible();
+  // Flutter may merge the row into one button label; match the name inside it.
+  await expect(page.getByText('Cashier').or(page.getByRole('button', { name: /Cashier/ })).first()).toBeVisible();
   await snap('staff');
 });
 

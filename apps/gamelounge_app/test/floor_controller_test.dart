@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,6 +19,7 @@ void main() {
   late FakeRealtime rt;
   late ProviderContainer container;
   late DateTime deviceNow;
+  late Duration mono;
 
   void boot(FakeAsync async, {List<Json>? devices}) {
     backend = FakeBackend()
@@ -28,6 +31,7 @@ void main() {
       dioProvider.overrideWithValue(dio),
       floorRealtimeFactoryProvider.overrideWithValue(() => rt),
       deviceClockProvider.overrideWithValue(() => deviceNow),
+      monotonicClockProvider.overrideWithValue(() => mono),
     ]);
     container.listen(floorControllerProvider('b1'), (_, _) {});
     async.elapse(const Duration(milliseconds: 10));
@@ -35,7 +39,10 @@ void main() {
 
   FloorState state() => container.read(floorControllerProvider('b1')).requireValue;
 
-  setUp(() => deviceNow = serverNow);
+  setUp(() {
+    deviceNow = serverNow;
+    mono = Duration.zero;
+  });
 
   test('snapshot_then_push_updates_one_device', () {
     fakeAsync((async) {
@@ -60,8 +67,20 @@ void main() {
       expect(s.clock.nowUtc(), serverNow);
       expect(s.devices.single.session!.elapsed(s.clock.nowUtc()), const Duration(hours: 1));
 
-      deviceNow = deviceNow.add(const Duration(seconds: 5));
+      mono += const Duration(seconds: 5);
       expect(s.devices.single.session!.elapsed(s.clock.nowUtc()), const Duration(hours: 1, seconds: 5));
+      container.dispose();
+    });
+  });
+
+  test('wall_clock_correction_while_connected_does_not_move_timers', () {
+    fakeAsync((async) {
+      boot(async, devices: [deviceJson('d1', status: 'Running', startedAt: serverNow)]);
+      final s = state();
+
+      deviceNow = deviceNow.add(const Duration(minutes: 10)); // NTP or the cashier fixes the clock
+
+      expect(s.clock.nowUtc(), serverNow);
       container.dispose();
     });
   });
@@ -78,6 +97,54 @@ void main() {
       async.elapse(const Duration(milliseconds: 10));
 
       expect(backend.count('GET', floorPath), before + 1);
+      container.dispose();
+    });
+  });
+
+  test('reconnect_during_a_hung_poll_still_reloads_afterwards', () {
+    fakeAsync((async) {
+      boot(async);
+      rt.set(ConnectionStatus.connected);
+      async.elapse(const Duration(milliseconds: 10));
+      final gate = Completer<void>();
+      backend.on('GET', floorPath, (r) async {
+        await gate.future;
+        throw DioException.connectionError(requestOptions: r, reason: 'offline');
+      });
+
+      rt.set(ConnectionStatus.reconnecting);
+      async.elapse(const Duration(seconds: 5)); // a poll starts and hangs
+      backend.on('GET', floorPath, (_) => FakeResponse(200, {
+            'serverNowUtc': serverNow.toIso8601String(),
+            'devices': [deviceJson('d1', status: 'Running', startedAt: serverNow), deviceJson('d2')],
+          }));
+      rt.set(ConnectionStatus.connected); // its reload must not be lost
+      async.elapse(const Duration(milliseconds: 10));
+      gate.complete();
+      async.elapse(const Duration(milliseconds: 10));
+
+      expect(state().devices.first.status, DeviceStatus.running);
+      container.dispose();
+    });
+  });
+
+  test('push_arriving_during_a_reload_survives_the_older_snapshot', () {
+    fakeAsync((async) {
+      boot(async);
+      final gate = Completer<void>();
+      backend.on('GET', floorPath, (_) async {
+        await gate.future; // the snapshot was read before the push below
+        return FakeResponse(200, {'serverNowUtc': serverNow.toIso8601String(), 'devices': [deviceJson('d1'), deviceJson('d2')]});
+      });
+
+      rt.set(ConnectionStatus.connected);
+      async.elapse(const Duration(milliseconds: 10));
+      rt.changes.add(DeviceStateDto.fromJson(deviceJson('d2', status: 'Running', startedAt: serverNow)));
+      async.elapse(const Duration(milliseconds: 10));
+      gate.complete();
+      async.elapse(const Duration(milliseconds: 10));
+
+      expect(state().devices.map((d) => d.status), [DeviceStatus.available, DeviceStatus.running]);
       container.dispose();
     });
   });

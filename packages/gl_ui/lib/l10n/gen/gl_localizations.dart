@@ -341,6 +341,18 @@ abstract class GlLocalizations {
   /// **'اتضاف {name}'**
   String itemAdded(String name);
 
+  /// No description provided for @itemRemoved.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتشال {name}'**
+  String itemRemoved(String name);
+
+  /// No description provided for @removeOneItem.
+  ///
+  /// In ar, this message translates to:
+  /// **'شيل واحد'**
+  String get removeOneItem;
+
   /// No description provided for @noProducts.
   ///
   /// In ar, this message translates to:
@@ -358,6 +370,108 @@ abstract class GlLocalizations {
   /// In ar, this message translates to:
   /// **'حصل خطأ، حاول تاني'**
   String get errorGeneric;
+
+  /// No description provided for @errorDeviceBusy.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجهاز ده عليه جلسة شغالة'**
+  String get errorDeviceBusy;
+
+  /// No description provided for @errorTargetBusy.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجهاز اللي اخترته عليه جلسة شغالة'**
+  String get errorTargetBusy;
+
+  /// No description provided for @errorSessionClosed.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجلسة دي اتحاسبت خلاص'**
+  String get errorSessionClosed;
+
+  /// No description provided for @errorNoOpenShift.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح وردية الأول'**
+  String get errorNoOpenShift;
+
+  /// No description provided for @errorShiftClosed.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوردية دي اتقفلت'**
+  String get errorShiftClosed;
+
+  /// No description provided for @errorShiftAlreadyOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'فيه وردية مفتوحة بالفعل'**
+  String get errorShiftAlreadyOpen;
+
+  /// No description provided for @errorPaidLess.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدفوع أقل من الإجمالي'**
+  String get errorPaidLess;
+
+  /// No description provided for @errorNonCashOver.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع بغير الكاش أكبر من الإجمالي'**
+  String get errorNonCashOver;
+
+  /// No description provided for @errorDiscountTooBig.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخصم أكبر من الحساب'**
+  String get errorDiscountTooBig;
+
+  /// No description provided for @errorPhoneTaken.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم ده متسجل قبل كده'**
+  String get errorPhoneTaken;
+
+  /// No description provided for @errorPhoneInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم موبايل مصري غير صحيح'**
+  String get errorPhoneInvalid;
+
+  /// No description provided for @errorUnpriced.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدد سعر الجهاز للنظام ده الأول'**
+  String get errorUnpriced;
+
+  /// No description provided for @errorConflict.
+  ///
+  /// In ar, this message translates to:
+  /// **'البيانات اتغيرت، حدّث وحاول تاني'**
+  String get errorConflict;
+
+  /// No description provided for @errorInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'في بيانات مش صحيحة، راجعها وحاول تاني'**
+  String get errorInvalid;
+
+  /// No description provided for @errorForbidden.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش مسموح لك تعمل ده'**
+  String get errorForbidden;
+
+  /// No description provided for @errorNotFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'العنصر ده مش موجود أو اتشال'**
+  String get errorNotFound;
+
+  /// No description provided for @errorTooMany.
+  ///
+  /// In ar, this message translates to:
+  /// **'محاولات كتير، استنى دقيقة وحاول تاني'**
+  String get errorTooMany;
 
   /// No description provided for @checkoutTitle.
   ///

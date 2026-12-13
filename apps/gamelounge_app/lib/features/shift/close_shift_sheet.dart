@@ -50,6 +50,8 @@ class _CloseShiftSheetState extends ConsumerState<CloseShiftSheet> {
     String? error;
     try {
       final summary = await ref.read(apiProvider).closeShift(widget.shift.id, parseMoney(_counted.text)!);
+      // The shift is closed now, however the summary is dismissed.
+      ref.invalidate(currentShiftProvider(widget.shift.branchId));
       if (!mounted) return;
       setState(() => _summary = summary);
     } on ApiError catch (e) {
@@ -101,10 +103,7 @@ class _CloseShiftSheetState extends ConsumerState<CloseShiftSheet> {
           PrimaryButton(
             key: const Key('shift-summary-done'),
             label: t.done,
-            onPressed: () {
-              ref.invalidate(currentShiftProvider(widget.shift.branchId));
-              Navigator.of(context).pop();
-            },
+            onPressed: () => Navigator.of(context).pop(),
           ),
         ],
       );

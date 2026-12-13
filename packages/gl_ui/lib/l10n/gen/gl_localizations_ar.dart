@@ -139,6 +139,14 @@ class GlLocalizationsAr extends GlLocalizations {
   }
 
   @override
+  String itemRemoved(String name) {
+    return 'اتشال $name';
+  }
+
+  @override
+  String get removeOneItem => 'شيل واحد';
+
+  @override
   String get noProducts => 'مفيش منتجات. المالك يقدر يضيفها.';
 
   @override
@@ -146,6 +154,57 @@ class GlLocalizationsAr extends GlLocalizations {
 
   @override
   String get errorGeneric => 'حصل خطأ، حاول تاني';
+
+  @override
+  String get errorDeviceBusy => 'الجهاز ده عليه جلسة شغالة';
+
+  @override
+  String get errorTargetBusy => 'الجهاز اللي اخترته عليه جلسة شغالة';
+
+  @override
+  String get errorSessionClosed => 'الجلسة دي اتحاسبت خلاص';
+
+  @override
+  String get errorNoOpenShift => 'افتح وردية الأول';
+
+  @override
+  String get errorShiftClosed => 'الوردية دي اتقفلت';
+
+  @override
+  String get errorShiftAlreadyOpen => 'فيه وردية مفتوحة بالفعل';
+
+  @override
+  String get errorPaidLess => 'المدفوع أقل من الإجمالي';
+
+  @override
+  String get errorNonCashOver => 'الدفع بغير الكاش أكبر من الإجمالي';
+
+  @override
+  String get errorDiscountTooBig => 'الخصم أكبر من الحساب';
+
+  @override
+  String get errorPhoneTaken => 'الرقم ده متسجل قبل كده';
+
+  @override
+  String get errorPhoneInvalid => 'رقم موبايل مصري غير صحيح';
+
+  @override
+  String get errorUnpriced => 'حدد سعر الجهاز للنظام ده الأول';
+
+  @override
+  String get errorConflict => 'البيانات اتغيرت، حدّث وحاول تاني';
+
+  @override
+  String get errorInvalid => 'في بيانات مش صحيحة، راجعها وحاول تاني';
+
+  @override
+  String get errorForbidden => 'مش مسموح لك تعمل ده';
+
+  @override
+  String get errorNotFound => 'العنصر ده مش موجود أو اتشال';
+
+  @override
+  String get errorTooMany => 'محاولات كتير، استنى دقيقة وحاول تاني';
 
   @override
   String get checkoutTitle => 'الحساب';

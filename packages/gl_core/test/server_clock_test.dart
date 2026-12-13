@@ -2,23 +2,21 @@ import 'package:gl_core/gl_core.dart';
 import 'package:test/test.dart';
 
 void main() {
-  test('device_clock_10_minutes_fast_reads_server_time', () {
-    final server = DateTime.utc(2027, 1, 15, 10);
-    var device = server.add(const Duration(minutes: 10));
-    final clock = ServerClock.fromSnapshot(serverNowUtc: server, deviceNowUtc: device, deviceClock: () => device);
+  final server = DateTime.utc(2027, 1, 15, 10);
+
+  test('reads_server_time_and_advances_with_monotonic_time', () {
+    var mono = const Duration(hours: 5); // arbitrary origin
+    final clock = ServerClock.fromSnapshot(serverNowUtc: server, monotonic: () => mono);
 
     expect(clock.nowUtc(), server);
-
-    device = device.add(const Duration(seconds: 61));
+    mono += const Duration(seconds: 61);
     expect(clock.nowUtc(), server.add(const Duration(seconds: 61)));
+    expect(clock.nowUtc().isUtc, isTrue);
   });
 
-  test('device_clock_behind_reads_server_time', () {
-    final server = DateTime.utc(2027, 1, 15, 10);
-    final device = server.subtract(const Duration(hours: 3));
-    final clock = ServerClock.fromSnapshot(serverNowUtc: server, deviceNowUtc: device, deviceClock: () => device);
-
-    expect(clock.nowUtc(), server);
-    expect(clock.nowUtc().isUtc, isTrue);
+  test('default_monotonic_clock_moves_forward', () async {
+    final clock = ServerClock.fromSnapshot(serverNowUtc: server);
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(clock.nowUtc().isAfter(server), isTrue);
   });
 }

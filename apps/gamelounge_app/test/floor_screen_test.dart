@@ -13,6 +13,8 @@ import 'support/floor_harness.dart';
 final guidRe = RegExp(r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$');
 
 void main() {
+  itemTests();
+
   testWidgets('tapping_available_device_opens_start_sheet', (tester) async {
     await pumpFloor(tester, [deviceJson('d1')]);
 
@@ -77,7 +79,7 @@ void main() {
     await pumpFloor(tester, [deviceJson('d1', status: 'Running', startedAt: serverNow)]);
     expect(find.descendant(of: card('d1'), matching: find.text(formatElapsed(Duration.zero, 'ar'))), findsOneWidget);
 
-    deviceNow = deviceNow.add(const Duration(seconds: 61));
+    mono += const Duration(seconds: 61);
     await tester.pump(const Duration(seconds: 1));
 
     expect(find.descendant(of: card('d1'), matching: find.text('٠٠:٠١:٠١')), findsOneWidget);
@@ -146,5 +148,46 @@ void main() {
     await tester.pump();
 
     expect(find.byKey(const Key('reconnecting-banner')), findsOneWidget);
+  });
+}
+
+const _itemsPath = '/api/v1/sessions/s-d1/items';
+
+Future<void> _openItems(WidgetTester tester, {required List<Json> Function(Json body) answer}) async {
+  await pumpFloor(tester, [deviceJson('d1', status: 'Running', startedAt: serverNow)], routes: (b) => b
+    ..on('GET', '/api/v1/products', (_) => FakeResponse(200, [
+          {'id': 'p1', 'name': 'Pepsi', 'price': 15, 'category': null, 'isActive': true},
+        ]))
+    ..on('POST', _itemsPath, (r) => FakeResponse(200, answer(r.data as Json))));
+  await tester.tap(card('d1'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(const Key('action-items')));
+  await tester.pumpAndSettle();
+}
+
+Json _pepsi(int quantity) => {'productId': 'p1', 'name': 'Pepsi', 'unitPrice': 15, 'quantity': quantity};
+
+void itemTests() {
+  testWidgets('adding_an_item_shows_its_count', (tester) async {
+    await _openItems(tester, answer: (_) => [_pepsi(1)]);
+
+    await tester.tap(find.byKey(const Key('product-p1')));
+    await tester.pumpAndSettle();
+
+    expect(backend.lastBody('POST', _itemsPath), {'productId': 'p1', 'quantity': 1});
+    expect(find.descendant(of: find.byKey(const Key('product-p1')), matching: find.text('×١')), findsOneWidget);
+  });
+
+  testWidgets('a_mistaken_item_can_be_removed', (tester) async {
+    await _openItems(tester, answer: (b) => b['quantity'] == 1 ? [_pepsi(1)] : []);
+    await tester.tap(find.byKey(const Key('product-p1')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('product-remove-p1')));
+    await tester.pumpAndSettle();
+
+    expect(backend.lastBody('POST', _itemsPath), {'productId': 'p1', 'quantity': -1});
+    expect(find.text('×١'), findsNothing);
+    expect(find.byKey(const Key('session-action-notice')), findsOneWidget);
   });
 }

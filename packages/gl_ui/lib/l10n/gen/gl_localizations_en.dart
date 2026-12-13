@@ -139,6 +139,14 @@ class GlLocalizationsEn extends GlLocalizations {
   }
 
   @override
+  String itemRemoved(String name) {
+    return 'Removed $name';
+  }
+
+  @override
+  String get removeOneItem => 'Remove one';
+
+  @override
   String get noProducts => 'No products yet. The owner can add them.';
 
   @override
@@ -146,6 +154,59 @@ class GlLocalizationsEn extends GlLocalizations {
 
   @override
   String get errorGeneric => 'Something went wrong. Try again';
+
+  @override
+  String get errorDeviceBusy => 'This device already has a running session';
+
+  @override
+  String get errorTargetBusy =>
+      'The device you picked already has a running session';
+
+  @override
+  String get errorSessionClosed => 'This session is already checked out';
+
+  @override
+  String get errorNoOpenShift => 'Open a shift first';
+
+  @override
+  String get errorShiftClosed => 'This shift is closed';
+
+  @override
+  String get errorShiftAlreadyOpen => 'A shift is already open';
+
+  @override
+  String get errorPaidLess => 'The amount paid is less than the total';
+
+  @override
+  String get errorNonCashOver => 'Non-cash payments are more than the total';
+
+  @override
+  String get errorDiscountTooBig => 'The discount is larger than the bill';
+
+  @override
+  String get errorPhoneTaken => 'This phone number is already registered';
+
+  @override
+  String get errorPhoneInvalid => 'Not a valid Egyptian mobile number';
+
+  @override
+  String get errorUnpriced => 'Set this device\'s rate for this mode first';
+
+  @override
+  String get errorConflict => 'Something changed; refresh and try again';
+
+  @override
+  String get errorInvalid =>
+      'Some details are not valid; check them and try again';
+
+  @override
+  String get errorForbidden => 'You are not allowed to do this';
+
+  @override
+  String get errorNotFound => 'This item no longer exists';
+
+  @override
+  String get errorTooMany => 'Too many attempts; wait a minute and try again';
 
   @override
   String get checkoutTitle => 'Checkout';

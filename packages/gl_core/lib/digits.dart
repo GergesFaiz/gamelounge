@@ -23,10 +23,12 @@ String localizeDigits(String s, String languageCode) => languageCode != 'ar'
     ? s
     : String.fromCharCodes(s.codeUnits.map((c) => c >= 0x30 && c <= 0x39 ? _arabicIndicZero + c - 0x30 : c));
 
-final _amount = RegExp(r'^(\d+)(?:[.,٫](\d{1,2}))?$');
+// At most nine digits of pounds: far above any café bill, and the piaster value stays exact in an int
+// (a longer run of digits from a stuck key or a paste is rejected, never wrapped or thrown).
+final _amount = RegExp(r'^(\d{1,9})(?:[.,٫](\d{1,2}))?$');
 
 /// Parses a non-negative EGP amount typed by a person: any digit script, and `.`, `,` or `٫` as the
-/// decimal separator, at most two decimals. Anything else is `null` — never a silent zero.
+/// decimal separator, at most two decimals and nine digits of pounds. Anything else is `null` — never a silent zero.
 Money? parseMoney(String s) {
   final m = _amount.firstMatch(normalizeDigits(s.trim()));
   if (m == null) return null;

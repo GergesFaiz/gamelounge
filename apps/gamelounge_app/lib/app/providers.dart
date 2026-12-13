@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gl_api/gl_api.dart';
+import 'package:gl_core/gl_core.dart';
 import 'package:material_ui/material_ui.dart' show Locale;
 
 import '../features/auth/secure_token_store.dart';
@@ -26,8 +27,11 @@ final dioProvider = Provider<Dio>((ref) {
 
 final apiProvider = Provider<GlApi>((ref) => GlApi(dio: ref.watch(dioProvider), tokens: ref.watch(tokenStoreProvider)));
 
-/// Device wall clock; overridden in tests. Timers never use it directly, only through a ServerClock.
+/// Device wall clock, for calendar dates only (the shop's "today"); overridden in tests. Timers use a ServerClock.
 final deviceClockProvider = Provider<DateTime Function()>((ref) => () => DateTime.now().toUtc());
+
+/// Monotonic clock behind every ServerClock; overridden in tests.
+final monotonicClockProvider = Provider<MonotonicClock>((ref) => monotonicNow);
 
 /// Opens a fresh realtime connection; the floor controller owns and closes it.
 final floorRealtimeFactoryProvider = Provider<FloorRealtime Function()>((ref) {

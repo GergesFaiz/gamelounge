@@ -294,8 +294,14 @@ class _AuthInterceptor extends Interceptor {
     }
 
     final current = await _tokens.read();
-    // Another request may already have refreshed while this one was in flight.
-    final fresh = current != null && current.accessToken != req.extra[_sentToken] ? current : await _refreshOnce();
+    final AuthTokens? fresh;
+    try {
+      // Another request may already have refreshed while this one was in flight.
+      fresh = current != null && current.accessToken != req.extra[_sentToken] ? current : await _refreshOnce();
+    } on DioException catch (e) {
+      // The refresh never got a verdict (offline, timeout, 5xx): keep the session, report the failure.
+      return handler.reject(e);
+    }
     if (fresh == null) {
       await _tokens.clear();
       return handler.reject(DioException(requestOptions: req, error: const SessionExpired(), response: err.response));
@@ -322,8 +328,10 @@ class _AuthInterceptor extends Interceptor {
       final fresh = AuthTokens.fromJson((res.data! as Map).cast<String, dynamic>());
       await _tokens.write(fresh);
       return fresh;
-    } on DioException {
-      return null;
+    } on DioException catch (e) {
+      // Only the server saying no ends the session; a network or server failure is rethrown.
+      if (const {400, 401, 403}.contains(e.response?.statusCode)) return null;
+      rethrow;
     }
   }
 }

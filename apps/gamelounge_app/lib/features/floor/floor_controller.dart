@@ -33,6 +33,9 @@ class FloorController extends AsyncNotifier<FloorState> {
   final String branchId;
   Timer? _poll;
   bool _loading = false;
+  bool _reloadAgain = false;
+  // Pushes that arrived while a snapshot was in flight; they may be newer than it.
+  final List<DeviceStateDto> _pushedDuringLoad = [];
 
   @override
   Future<FloorState> build() async {
@@ -57,43 +60,62 @@ class FloorController extends AsyncNotifier<FloorState> {
 
   Future<FloorState> _snapshot(ConnectionStatus connection) async {
     final snap = await ref.read(apiProvider).floor(branchId);
-    final deviceClock = ref.read(deviceClockProvider);
     return FloorState(
       devices: snap.devices,
-      clock: ServerClock.fromSnapshot(serverNowUtc: snap.serverNowUtc, deviceNowUtc: deviceClock(), deviceClock: deviceClock),
+      clock: ServerClock.fromSnapshot(serverNowUtc: snap.serverNowUtc, monotonic: ref.read(monotonicClockProvider)),
       connection: connection,
     );
   }
 
-  /// Reloads the snapshot; on failure the last known floor stays on screen.
+  /// Reloads the snapshot; on failure the last known floor stays on screen. A reload asked for while
+  /// one is in flight (a reconnect during a hung poll) runs again once it ends, so it is never lost.
   Future<void> reload() async {
     final current = state.value;
-    if (_loading || current == null) return;
+    if (current == null) return;
+    if (_loading) {
+      _reloadAgain = true;
+      return;
+    }
     _loading = true;
+    _pushedDuringLoad.clear();
     try {
       final fresh = await _snapshot(current.connection);
       final now = state.value;
-      if (now != null) state = AsyncData(fresh.copyWith(connection: now.connection));
+      if (now != null) {
+        state = AsyncData(_withDevices(fresh.copyWith(connection: now.connection), _pushedDuringLoad));
+      }
     } on SessionExpired {
       ref.read(authControllerProvider.notifier).sessionExpired();
     } on Exception {
       // Offline or server error: keep showing the last floor; the next poll or reconnect retries.
     } finally {
       _loading = false;
+      _pushedDuringLoad.clear();
+    }
+    if (_reloadAgain) {
+      _reloadAgain = false;
+      await reload();
     }
   }
 
   void _merge(DeviceStateDto d) {
     final s = state.value;
     if (s == null) return;
-    final i = s.devices.indexWhere((x) => x.deviceId == d.deviceId);
+    if (_loading) _pushedDuringLoad.add(d);
+    state = AsyncData(_withDevices(s, [d]));
+  }
+
+  static FloorState _withDevices(FloorState s, List<DeviceStateDto> changes) {
     final devices = [...s.devices];
-    if (i < 0) {
-      devices.add(d);
-    } else {
-      devices[i] = d;
+    for (final d in changes) {
+      final i = devices.indexWhere((x) => x.deviceId == d.deviceId);
+      if (i < 0) {
+        devices.add(d);
+      } else {
+        devices[i] = d;
+      }
     }
-    state = AsyncData(s.copyWith(devices: devices));
+    return s.copyWith(devices: devices);
   }
 
   void _onStatus(ConnectionStatus c) {

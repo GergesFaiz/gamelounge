@@ -88,6 +88,26 @@ void main() {
     );
   });
 
+  testWidgets('dismissing_the_summary_still_shows_the_shift_closed', (tester) async {
+    await openShiftScreen(tester);
+    backend.on('POST', '/api/v1/shifts/sh1/close', (r) => FakeResponse(200, {
+          'shiftId': 'sh1', 'openingCash': 200, 'expectedCash': 500, 'countedCash': 500, 'difference': 0, 'paymentsByMethod': {'Cash': 300},
+        }));
+    await tester.tap(find.byKey(const Key('close-shift-button')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('counted-cash')), '500');
+    backend.on('GET', currentPath, (_) => FakeResponse(204)); // the server now has no open shift
+    await tester.tap(find.byKey(const Key('close-shift-submit')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('shift-summary')), findsOneWidget);
+
+    Navigator.of(tester.element(find.byKey(const Key('shift-summary')))).pop(); // drag down / tap outside
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('close-shift-button')), findsNothing);
+    expect(find.byKey(const Key('open-shift-button')), findsOneWidget);
+  });
+
   testWidgets('expense_requires_positive_amount_and_note', (tester) async {
     await openShiftScreen(tester);
     backend.on('POST', '/api/v1/shifts/sh1/drawer-entries', (_) => FakeResponse(201, shiftJson(expected: 450)));

@@ -55,9 +55,35 @@
       }
     }
   },
+  "itemRemoved": "Removed {name}",
+  "@itemRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeOneItem": "Remove one",
   "noProducts": "No products yet. The owner can add them.",
   "back": "Back",
   "errorGeneric": "Something went wrong. Try again",
+  "errorDeviceBusy": "This device already has a running session",
+  "errorTargetBusy": "The device you picked already has a running session",
+  "errorSessionClosed": "This session is already checked out",
+  "errorNoOpenShift": "Open a shift first",
+  "errorShiftClosed": "This shift is closed",
+  "errorShiftAlreadyOpen": "A shift is already open",
+  "errorPaidLess": "The amount paid is less than the total",
+  "errorNonCashOver": "Non-cash payments are more than the total",
+  "errorDiscountTooBig": "The discount is larger than the bill",
+  "errorPhoneTaken": "This phone number is already registered",
+  "errorPhoneInvalid": "Not a valid Egyptian mobile number",
+  "errorUnpriced": "Set this device's rate for this mode first",
+  "errorConflict": "Something changed; refresh and try again",
+  "errorInvalid": "Some details are not valid; check them and try again",
+  "errorForbidden": "You are not allowed to do this",
+  "errorNotFound": "This item no longer exists",
+  "errorTooMany": "Too many attempts; wait a minute and try again",
   "checkoutTitle": "Checkout",
   "checkoutTime": "Play time",
   "checkoutItems": "Items",

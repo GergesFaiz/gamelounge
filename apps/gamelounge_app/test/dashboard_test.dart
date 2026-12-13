@@ -82,4 +82,22 @@ void main() {
     expect(find.byKey(const Key('dashboard-screen')), findsNothing);
     expect(find.byKey(const Key('floor-screen')), findsOneWidget);
   });
+
+  testWidgets('owner_can_go_from_floor_back_to_dashboard', (tester) async {
+    await pumpFloor(tester, [deviceJson('d1')], role: Role.owner, routes: ownerRoutes);
+    await tester.tap(find.byKey(const Key('nav-floor')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('floor-screen')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('nav-dashboard')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('dashboard-screen')), findsOneWidget);
+  });
+
+  testWidgets('cashier_floor_has_no_dashboard_button', (tester) async {
+    await pumpFloor(tester, [deviceJson('d1')]);
+
+    expect(find.byKey(const Key('nav-dashboard')), findsNothing);
+  });
 }

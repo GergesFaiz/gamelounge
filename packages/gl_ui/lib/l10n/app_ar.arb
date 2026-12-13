@@ -55,9 +55,35 @@
       }
     }
   },
+  "itemRemoved": "اتشال {name}",
+  "@itemRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeOneItem": "شيل واحد",
   "noProducts": "مفيش منتجات. المالك يقدر يضيفها.",
   "back": "رجوع",
   "errorGeneric": "حصل خطأ، حاول تاني",
+  "errorDeviceBusy": "الجهاز ده عليه جلسة شغالة",
+  "errorTargetBusy": "الجهاز اللي اخترته عليه جلسة شغالة",
+  "errorSessionClosed": "الجلسة دي اتحاسبت خلاص",
+  "errorNoOpenShift": "افتح وردية الأول",
+  "errorShiftClosed": "الوردية دي اتقفلت",
+  "errorShiftAlreadyOpen": "فيه وردية مفتوحة بالفعل",
+  "errorPaidLess": "المدفوع أقل من الإجمالي",
+  "errorNonCashOver": "الدفع بغير الكاش أكبر من الإجمالي",
+  "errorDiscountTooBig": "الخصم أكبر من الحساب",
+  "errorPhoneTaken": "الرقم ده متسجل قبل كده",
+  "errorPhoneInvalid": "رقم موبايل مصري غير صحيح",
+  "errorUnpriced": "حدد سعر الجهاز للنظام ده الأول",
+  "errorConflict": "البيانات اتغيرت، حدّث وحاول تاني",
+  "errorInvalid": "في بيانات مش صحيحة، راجعها وحاول تاني",
+  "errorForbidden": "مش مسموح لك تعمل ده",
+  "errorNotFound": "العنصر ده مش موجود أو اتشال",
+  "errorTooMany": "محاولات كتير، استنى دقيقة وحاول تاني",
   "checkoutTitle": "الحساب",
   "checkoutTime": "وقت اللعب",
   "checkoutItems": "الطلبات",

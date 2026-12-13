@@ -13,6 +13,7 @@ final serverNow = DateTime.utc(2026, 12, 13, 20);
 late FakeBackend backend;
 late FakeRealtime rt;
 late DateTime deviceNow;
+late Duration mono;
 late TokenStore tokens;
 
 /// Boots straight past login (stored tokens) as [role], with [devices] on the floor.
@@ -28,11 +29,13 @@ Future<void> pumpFloor(WidgetTester tester, List<Json> devices, {Role role = Rol
   routes?.call(backend);
   rt = FakeRealtime();
   deviceNow = serverNow;
+  mono = Duration.zero;
   tokens = MemoryTokenStore();
   await tokens.write(const AuthTokens(accessToken: 'a', refreshToken: 'r'));
   await pumpApp(tester, backend, tokens: tokens, overrides: [
     floorRealtimeFactoryProvider.overrideWithValue(() => rt),
     deviceClockProvider.overrideWithValue(() => deviceNow),
+    monotonicClockProvider.overrideWithValue(() => mono),
     ...overrides,
   ]);
 }
