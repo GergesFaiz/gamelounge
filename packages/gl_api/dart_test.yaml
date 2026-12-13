@@ -1,0 +1,4 @@
+tags:
+  live:
+    # Needs a running API: GL_LIVE_API=http://127.0.0.1:5080 dart test -t live
+    skip: "Set GL_LIVE_API and run with: dart test -t live --run-skipped"

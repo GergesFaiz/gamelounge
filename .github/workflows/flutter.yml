@@ -1,0 +1,45 @@
+name: flutter
+
+on:
+  push:
+    paths: ["apps/**", "packages/**", "contracts/**", ".github/workflows/flutter.yml"]
+  pull_request:
+    paths: ["apps/**", "packages/**", "contracts/**", ".github/workflows/flutter.yml"]
+
+env:
+  FLUTTER_VERSION: "3.50.3"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Pure Dart packages
+        run: |
+          for p in gl_core gl_api; do
+            (cd packages/$p && dart pub get && dart analyze --fatal-infos && dart test)
+          done
+      - name: Flutter package
+        working-directory: packages/gl_ui
+        run: flutter pub get && flutter analyze --fatal-infos && flutter test
+      - name: App
+        working-directory: apps/gamelounge_app
+        run: flutter pub get && flutter analyze --fatal-infos && flutter test && flutter build web
+
+  windows:
+    runs-on: windows-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - working-directory: apps/gamelounge_app
+        run: flutter pub get && flutter build windows --release

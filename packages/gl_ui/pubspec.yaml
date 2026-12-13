@@ -1,0 +1,36 @@
+name: gl_ui
+description: GameLounge design system, RTL widgets and translations.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.14.3
+  flutter: ">=1.17.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  gl_core:
+    path: ../gl_core
+  intl: any
+  material_ui: ^1.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+# For information on the generic Dart part of this file, see the
+# following page: https://dart.dev/tools/pub/pubspec
+
+# The following section is specific to Flutter packages.
+flutter:
+  generate: true
+  fonts:
+    - family: IBMPlexSansArabic
+      fonts:
+        - asset: fonts/IBMPlexSansArabic-Regular.ttf
+        - asset: fonts/IBMPlexSansArabic-Bold.ttf
+          weight: 700

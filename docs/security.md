@@ -37,3 +37,23 @@ strix -n -t http://localhost:8080 -m standard   # check flags with: strix --help
 ```
 
 Triage each finding, and fix confirmed ones test-first.
+
+# Security notes — apps (Phase 1B)
+
+Last reviewed: 2026-12-13, branch `phase1b-flutter-apps`. A manual review of the Flutter code (no git remote, so the `security-review` skill can't run).
+
+| Area | Control | Test |
+|---|---|---|
+| Token storage | Access and refresh tokens live only in `flutter_secure_storage` (Keychain, Android Keystore, DPAPI); a corrupt entry is dropped. Android auto-backup is off, so a token never lands in a cloud backup. | `secure_token_store_test` |
+| Session expiry | One refresh at a time; a rejected refresh clears the tokens and returns to login. The "return to" path is set only by app code (`/checkout/<id>`), never read from a URL, so it can't redirect anywhere else. | `client_test`, `auth_flow_test` |
+| Logout | Revokes the refresh token on the server when online, and always clears it locally. | `logout_clears_tokens_and_returns_to_login` |
+| Deep links | No custom URL schemes or app links on Android/iOS. On web, every path goes through the router guard: manager-only screens redirect a cashier to the floor, and the API enforces roles on its side too. | `auth_flow_test` |
+| Password field | Cleared on submit, and the autofill context is closed on success. Found by the e2e run: on web the password was still in hidden DOM inputs after login. | `submitted_password_is_cleared_from_the_field`, e2e `signIn` |
+| Logging | No `print`, `debugPrint` or Dio log interceptor in app or package code; errors shown to people are the API's ProblemDetails text. | grep in review |
+| Transport | Release builds refuse to start the pipeline unless `GL_API_URL` is `https://`; Android release blocks cleartext by default. The SignalR client sends the access token in the query string (WebSocket can't set headers), and the API accepts that only under `/hubs`. | `release.yml` `config` job |
+
+## Accepted risks and follow-ups
+
+- **Web keeps the tokens in browser storage**, encrypted with a WebCrypto key that sits in the same storage, so a script running on the page (XSS) could read them. Web is used only for the e2e check, not shipped. If it ever is: serve it with a strict Content-Security-Policy and move the refresh token to an `HttpOnly` cookie.
+- **`lib/main_e2e.dart` turns on the accessibility tree and reads `?lang=`.** It is for tests only; the release workflow builds `lib/main.dart`.
+- **Hub tokens in the query string** can end up in reverse-proxy access logs. Strip `access_token` from proxy logs in production.

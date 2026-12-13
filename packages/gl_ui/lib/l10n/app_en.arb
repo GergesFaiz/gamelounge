@@ -1,0 +1,205 @@
+{
+  "@@locale": "en",
+  "deviceAvailable": "Available",
+  "deviceRunning": "Running",
+  "devicePaused": "Paused",
+  "deviceDisabled": "Disabled",
+  "kindPs3": "PS3",
+  "kindPs4": "PS4",
+  "kindPs5": "PS5",
+  "kindPc": "PC",
+  "kindBilliard": "Billiard",
+  "kindRoom": "Room",
+  "amountPadDelete": "Delete",
+  "amountHint": "Amount",
+  "appTitle": "GameLounge",
+  "loginTitle": "Sign in",
+  "loginPhone": "Mobile number",
+  "loginPassword": "Password",
+  "loginSubmit": "Sign in",
+  "loginWrongCredentials": "Wrong mobile number or password",
+  "errorUnreachable": "Can't reach the server. Check the connection and try again",
+  "errorRequired": "Required",
+  "logout": "Sign out",
+  "floorTitle": "Floor",
+  "dashboardTitle": "Dashboard",
+  "floorReconnecting": "Reconnecting… the floor refreshes every 5 seconds",
+  "floorNoBranch": "No branches yet. Ask the owner to add one.",
+  "floorEmpty": "No devices in this branch yet.",
+  "retry": "Try again",
+  "startSessionTitle": "Start session",
+  "modeSingle": "Single",
+  "modeMulti": "Multi",
+  "controllersLabel": "Controllers",
+  "startSessionSubmit": "Start",
+  "actionPause": "Pause",
+  "actionResume": "Resume",
+  "actionChangeModeTo": "Switch to {mode}",
+  "@actionChangeModeTo": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "actionMove": "Move to another device",
+  "actionAddItems": "Add items",
+  "moveTitle": "Choose a device",
+  "moveNoTargets": "No device is free right now",
+  "itemsTitle": "Items",
+  "itemAdded": "Added {name}",
+  "@itemAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "itemRemoved": "Removed {name}",
+  "@itemRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeOneItem": "Remove one",
+  "noProducts": "No products yet. The owner can add them.",
+  "back": "Back",
+  "errorGeneric": "Something went wrong. Try again",
+  "errorDeviceBusy": "This device already has a running session",
+  "errorTargetBusy": "The device you picked already has a running session",
+  "errorSessionClosed": "This session is already checked out",
+  "errorNoOpenShift": "Open a shift first",
+  "errorShiftClosed": "This shift is closed",
+  "errorShiftAlreadyOpen": "A shift is already open",
+  "errorPaidLess": "The amount paid is less than the total",
+  "errorNonCashOver": "Non-cash payments are more than the total",
+  "errorDiscountTooBig": "The discount is larger than the bill",
+  "errorPhoneTaken": "This phone number is already registered",
+  "errorPhoneInvalid": "Not a valid Egyptian mobile number",
+  "errorUnpriced": "Set this device's rate for this mode first",
+  "errorConflict": "Something changed; refresh and try again",
+  "errorInvalid": "Some details are not valid; check them and try again",
+  "errorForbidden": "You are not allowed to do this",
+  "errorNotFound": "This item no longer exists",
+  "errorTooMany": "Too many attempts; wait a minute and try again",
+  "checkoutTitle": "Checkout",
+  "checkoutTime": "Play time",
+  "checkoutItems": "Items",
+  "checkoutDiscount": "Discount",
+  "checkoutTotal": "Total",
+  "checkoutPaid": "Paid",
+  "checkoutChange": "Change due",
+  "payCash": "Cash",
+  "payInstaPay": "InstaPay",
+  "payWallet": "Wallet",
+  "checkoutConfirm": "Confirm checkout",
+  "payPaidLess": "Paid is less than the total",
+  "payNonCashOver": "Electronic payments exceed the total",
+  "payInvalidAmount": "Invalid number",
+  "payDiscountOver": "Discount is larger than the bill",
+  "checkoutDone": "Checked out. Change: {change}",
+  "@checkoutDone": {
+    "placeholders": {
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "openShiftPrompt": "Open a shift before checking out",
+  "openShiftAction": "Open shift",
+  "actionCheckout": "Checkout",
+  "navFloor": "Floor",
+  "checkoutTotalChanged": "The bill was updated; check the total",
+  "shiftTitle": "Shift",
+  "shiftNone": "No open shift",
+  "shiftOpeningCash": "Opening cash",
+  "shiftExpectedCash": "Expected in drawer",
+  "shiftBarOpen": "Shift open · expected in drawer {amount}",
+  "@shiftBarOpen": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "openingCashLabel": "Cash in the drawer now",
+  "openShiftSubmit": "Open shift",
+  "closeShiftAction": "Close shift",
+  "countedCashLabel": "How much did you count?",
+  "closeShiftSubmit": "Close shift",
+  "closeShiftBlocked": "Check out every running device before closing the shift",
+  "shiftSummaryTitle": "Shift summary",
+  "shiftCounted": "Counted",
+  "shiftDifference": "Difference (counted − expected)",
+  "expenseAction": "Drawer expense",
+  "expenseAmount": "Amount",
+  "expenseNote": "Reason",
+  "expenseSubmit": "Record expense",
+  "expenseAmountPositive": "Amount must be more than zero",
+  "expenseNoteRequired": "Write the reason",
+  "done": "Done",
+  "dashRevenueToday": "Today's revenue",
+  "dashDrawer": "Expected in drawer",
+  "dashRunning": "Devices in use",
+  "dashCashier": "Shift cashier",
+  "dashNoShift": "No open shift",
+  "dashLast7": "Revenue, last 7 days",
+  "dashLiveFloor": "Live floor",
+  "branchLabel": "Branch",
+  "staffTitle": "Staff",
+  "navStaff": "Staff",
+  "staffRemaining": "Salary left",
+  "staffAdd": "Add staff",
+  "staffName": "Name",
+  "roleCashier": "Cashier",
+  "roleManager": "Manager",
+  "roleOwner": "Owner",
+  "staffRole": "Role",
+  "staffSalary": "Monthly salary",
+  "staffCreate": "Add",
+  "payrollTitle": "This month",
+  "payrollSalary": "Salary",
+  "payrollAbsentDays": "Absent days",
+  "payrollDeduction": "Absence deduction",
+  "payrollAdvances": "Advances",
+  "payrollRemaining": "Left to pay",
+  "attendanceTitle": "Attendance — tap a day to mark absent or present",
+  "advanceAction": "Advance",
+  "advanceAmount": "Amount",
+  "advanceNote": "Note (optional)",
+  "advanceFromDrawer": "Pay from the shift drawer",
+  "advanceSubmit": "Record advance",
+  "advanceNoShift": "No open shift in this branch. Open one or pay the advance outside the drawer",
+  "staffNone": "No staff yet",
+  "passwordMin": "At least 8 characters",
+  "reportsTitle": "Reports",
+  "navReports": "Reports",
+  "rangeToday": "Today",
+  "range7": "Last 7 days",
+  "rangeMonth": "This month",
+  "rangeCustom": "Other range",
+  "tabByDay": "By day",
+  "tabByKind": "By device",
+  "tabByMethod": "By payment",
+  "tabShifts": "Shifts",
+  "reportsEmpty": "No sales in this range",
+  "reportsSessions": "{count} sessions",
+  "@reportsSessions": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "shiftsEmpty": "No closed shifts in this range",
+  "shiftLabel": "Shift {n}",
+  "@shiftLabel": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  }
+}

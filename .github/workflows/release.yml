@@ -1,0 +1,166 @@
+name: release
+
+# Builds store-ready packages from a version tag (v1.2.3) or by hand.
+# Signing material is the owner's: add the secrets listed in docs/release.md.
+# A platform whose secrets are missing still builds, unsigned, so the pipeline stays testable.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+env:
+  FLUTTER_VERSION: "3.50.3"
+  APP_DIR: apps/gamelounge_app
+
+permissions:
+  contents: read
+
+jobs:
+  config:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require an https API URL
+        env:
+          URL: ${{ vars.GL_API_URL }}
+        run: |
+          case "$URL" in
+            https://?*) echo "API: $URL" ;;
+            *) echo "::error::Set the repository variable GL_API_URL to the production API (https://...)."; exit 1 ;;
+          esac
+
+  windows:
+    needs: config
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Build
+        working-directory: ${{ env.APP_DIR }}
+        shell: pwsh
+        run: |
+          flutter pub get
+          flutter build windows --release --dart-define=GL_API_URL=${{ vars.GL_API_URL }}
+      - name: Package MSIX
+        working-directory: ${{ env.APP_DIR }}
+        shell: pwsh
+        env:
+          PFX_BASE64: ${{ secrets.WINDOWS_PFX_BASE64 }}
+          PFX_PASSWORD: ${{ secrets.WINDOWS_PFX_PASSWORD }}
+          PUBLISHER: ${{ vars.WINDOWS_PUBLISHER }}
+        run: |
+          $common = @('--build-windows', 'false', '--output-path', "$env:RUNNER_TEMP\out", '--output-name', 'gamelounge')
+          if ($env:PFX_BASE64) {
+            $pfx = "$env:RUNNER_TEMP\sign.pfx"
+            [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:PFX_BASE64))
+            dart run msix:create @common --certificate-path $pfx --certificate-password $env:PFX_PASSWORD
+            Remove-Item $pfx
+          } else {
+            $pub = if ($env:PUBLISHER) { $env:PUBLISHER } else { 'CN=GameLounge Unsigned' }
+            dart run msix:create @common --sign-msix false --publisher $pub
+          }
+          Compress-Archive -Path build\windows\x64\runner\Release\* -DestinationPath "$env:RUNNER_TEMP\out\gamelounge-windows.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: ${{ runner.temp }}/out/*
+
+  android:
+    needs: config
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Upload key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+            echo "GL_UPLOAD_KEYSTORE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+          else
+            echo "::warning::ANDROID_UPLOAD_KEYSTORE_BASE64 not set; the bundle is debug-signed and cannot go to Play."
+          fi
+      - name: Build app bundle
+        working-directory: ${{ env.APP_DIR }}
+        env:
+          GL_UPLOAD_STORE_PASSWORD: ${{ secrets.ANDROID_UPLOAD_STORE_PASSWORD }}
+          GL_UPLOAD_KEY_ALIAS: ${{ secrets.ANDROID_UPLOAD_KEY_ALIAS }}
+          GL_UPLOAD_KEY_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEY_PASSWORD }}
+        run: |
+          flutter pub get
+          flutter build appbundle --release --dart-define=GL_API_URL=${{ vars.GL_API_URL }}
+      - name: Remove key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.jks"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: ${{ env.APP_DIR }}/build/app/outputs/bundle/release/*.aab
+
+  ios:
+    needs: config
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Signing assets
+        id: signing
+        env:
+          P12_BASE64: ${{ secrets.IOS_DIST_P12_BASE64 }}
+          P12_PASSWORD: ${{ secrets.IOS_DIST_P12_PASSWORD }}
+          PROFILE_BASE64: ${{ secrets.IOS_PROFILE_BASE64 }}
+          EXPORT_OPTIONS_BASE64: ${{ secrets.IOS_EXPORT_OPTIONS_PLIST_BASE64 }}
+        run: |
+          if [ -z "$P12_BASE64" ] || [ -z "$PROFILE_BASE64" ] || [ -z "$EXPORT_OPTIONS_BASE64" ]; then
+            echo "::warning::iOS signing secrets not set; building an unsigned archive."
+            echo "signed=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          KC="$RUNNER_TEMP/build.keychain-db"; KC_PASS="$(uuidgen)"
+          security create-keychain -p "$KC_PASS" "$KC"
+          security set-keychain-settings -lut 3600 "$KC"
+          security unlock-keychain -p "$KC_PASS" "$KC"
+          echo "$P12_BASE64" | base64 -d > "$RUNNER_TEMP/dist.p12"
+          security import "$RUNNER_TEMP/dist.p12" -P "$P12_PASSWORD" -A -t cert -f pkcs12 -k "$KC"
+          security set-key-partition-list -S apple-tool:,apple: -k "$KC_PASS" "$KC"
+          security list-keychain -d user -s "$KC"
+          mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
+          echo "$PROFILE_BASE64" | base64 -d > ~/Library/MobileDevice/Provisioning\ Profiles/gamelounge.mobileprovision
+          echo "$EXPORT_OPTIONS_BASE64" | base64 -d > "$RUNNER_TEMP/ExportOptions.plist"
+          rm "$RUNNER_TEMP/dist.p12"
+          echo "signed=true" >> "$GITHUB_OUTPUT"
+      - name: Build
+        working-directory: ${{ env.APP_DIR }}
+        run: |
+          flutter pub get
+          if [ "${{ steps.signing.outputs.signed }}" = "true" ]; then
+            flutter build ipa --release --export-options-plist="$RUNNER_TEMP/ExportOptions.plist" --dart-define=GL_API_URL=${{ vars.GL_API_URL }}
+          else
+            flutter build ios --release --no-codesign --dart-define=GL_API_URL=${{ vars.GL_API_URL }}
+            (cd build/ios/iphoneos && zip -qr ../../../ios-unsigned.zip Runner.app)
+          fi
+      - name: Clean keychain
+        if: always()
+        run: security delete-keychain "$RUNNER_TEMP/build.keychain-db" 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios
+          path: |
+            ${{ env.APP_DIR }}/build/ios/ipa/*.ipa
+            ${{ env.APP_DIR }}/ios-unsigned.zip
+          if-no-files-found: error

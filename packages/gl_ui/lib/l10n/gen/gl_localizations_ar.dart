@@ -1,0 +1,488 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'gl_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Arabic (`ar`).
+class GlLocalizationsAr extends GlLocalizations {
+  GlLocalizationsAr([String locale = 'ar']) : super(locale);
+
+  @override
+  String get deviceAvailable => 'متاح';
+
+  @override
+  String get deviceRunning => 'شغّال';
+
+  @override
+  String get devicePaused => 'متوقف مؤقتًا';
+
+  @override
+  String get deviceDisabled => 'معطّل';
+
+  @override
+  String get kindPs3 => 'PS3';
+
+  @override
+  String get kindPs4 => 'PS4';
+
+  @override
+  String get kindPs5 => 'PS5';
+
+  @override
+  String get kindPc => 'كمبيوتر';
+
+  @override
+  String get kindBilliard => 'بلياردو';
+
+  @override
+  String get kindRoom => 'غرفة';
+
+  @override
+  String get amountPadDelete => 'مسح';
+
+  @override
+  String get amountHint => 'المبلغ';
+
+  @override
+  String get appTitle => 'جيم لاونج';
+
+  @override
+  String get loginTitle => 'تسجيل الدخول';
+
+  @override
+  String get loginPhone => 'رقم الموبايل';
+
+  @override
+  String get loginPassword => 'كلمة المرور';
+
+  @override
+  String get loginSubmit => 'دخول';
+
+  @override
+  String get loginWrongCredentials => 'رقم الموبايل أو كلمة المرور غير صحيحة';
+
+  @override
+  String get errorUnreachable =>
+      'تعذّر الاتصال بالخادم، تأكد من الإنترنت وحاول تاني';
+
+  @override
+  String get errorRequired => 'مطلوب';
+
+  @override
+  String get logout => 'تسجيل الخروج';
+
+  @override
+  String get floorTitle => 'الصالة';
+
+  @override
+  String get dashboardTitle => 'لوحة التحكم';
+
+  @override
+  String get floorReconnecting =>
+      'جاري إعادة الاتصال… البيانات بتتحدّث كل ٥ ثواني';
+
+  @override
+  String get floorNoBranch => 'مفيش فروع لسه. اطلب من المالك يضيف فرع.';
+
+  @override
+  String get floorEmpty => 'مفيش أجهزة في الفرع ده لسه.';
+
+  @override
+  String get retry => 'حاول تاني';
+
+  @override
+  String get startSessionTitle => 'بدء جلسة';
+
+  @override
+  String get modeSingle => 'سينجل';
+
+  @override
+  String get modeMulti => 'مالتي';
+
+  @override
+  String get controllersLabel => 'عدد الدراعات';
+
+  @override
+  String get startSessionSubmit => 'ابدأ';
+
+  @override
+  String get actionPause => 'إيقاف مؤقت';
+
+  @override
+  String get actionResume => 'استكمال';
+
+  @override
+  String actionChangeModeTo(String mode) {
+    return 'تحويل إلى $mode';
+  }
+
+  @override
+  String get actionMove => 'نقل لجهاز تاني';
+
+  @override
+  String get actionAddItems => 'إضافة طلبات';
+
+  @override
+  String get moveTitle => 'اختار الجهاز';
+
+  @override
+  String get moveNoTargets => 'مفيش أجهزة متاحة دلوقتي';
+
+  @override
+  String get itemsTitle => 'الطلبات';
+
+  @override
+  String itemAdded(String name) {
+    return 'اتضاف $name';
+  }
+
+  @override
+  String itemRemoved(String name) {
+    return 'اتشال $name';
+  }
+
+  @override
+  String get removeOneItem => 'شيل واحد';
+
+  @override
+  String get noProducts => 'مفيش منتجات. المالك يقدر يضيفها.';
+
+  @override
+  String get back => 'رجوع';
+
+  @override
+  String get errorGeneric => 'حصل خطأ، حاول تاني';
+
+  @override
+  String get errorDeviceBusy => 'الجهاز ده عليه جلسة شغالة';
+
+  @override
+  String get errorTargetBusy => 'الجهاز اللي اخترته عليه جلسة شغالة';
+
+  @override
+  String get errorSessionClosed => 'الجلسة دي اتحاسبت خلاص';
+
+  @override
+  String get errorNoOpenShift => 'افتح وردية الأول';
+
+  @override
+  String get errorShiftClosed => 'الوردية دي اتقفلت';
+
+  @override
+  String get errorShiftAlreadyOpen => 'فيه وردية مفتوحة بالفعل';
+
+  @override
+  String get errorPaidLess => 'المدفوع أقل من الإجمالي';
+
+  @override
+  String get errorNonCashOver => 'الدفع بغير الكاش أكبر من الإجمالي';
+
+  @override
+  String get errorDiscountTooBig => 'الخصم أكبر من الحساب';
+
+  @override
+  String get errorPhoneTaken => 'الرقم ده متسجل قبل كده';
+
+  @override
+  String get errorPhoneInvalid => 'رقم موبايل مصري غير صحيح';
+
+  @override
+  String get errorUnpriced => 'حدد سعر الجهاز للنظام ده الأول';
+
+  @override
+  String get errorConflict => 'البيانات اتغيرت، حدّث وحاول تاني';
+
+  @override
+  String get errorInvalid => 'في بيانات مش صحيحة، راجعها وحاول تاني';
+
+  @override
+  String get errorForbidden => 'مش مسموح لك تعمل ده';
+
+  @override
+  String get errorNotFound => 'العنصر ده مش موجود أو اتشال';
+
+  @override
+  String get errorTooMany => 'محاولات كتير، استنى دقيقة وحاول تاني';
+
+  @override
+  String get checkoutTitle => 'الحساب';
+
+  @override
+  String get checkoutTime => 'وقت اللعب';
+
+  @override
+  String get checkoutItems => 'الطلبات';
+
+  @override
+  String get checkoutDiscount => 'خصم';
+
+  @override
+  String get checkoutTotal => 'الإجمالي';
+
+  @override
+  String get checkoutPaid => 'المدفوع';
+
+  @override
+  String get checkoutChange => 'الباقي للعميل';
+
+  @override
+  String get payCash => 'كاش';
+
+  @override
+  String get payInstaPay => 'إنستاباي';
+
+  @override
+  String get payWallet => 'محفظة';
+
+  @override
+  String get checkoutConfirm => 'تأكيد الحساب';
+
+  @override
+  String get payPaidLess => 'المدفوع أقل من الإجمالي';
+
+  @override
+  String get payNonCashOver => 'الدفع الإلكتروني أكبر من الإجمالي';
+
+  @override
+  String get payInvalidAmount => 'رقم غير صحيح';
+
+  @override
+  String get payDiscountOver => 'الخصم أكبر من الحساب';
+
+  @override
+  String checkoutDone(String change) {
+    return 'تم الحساب. الباقي $change';
+  }
+
+  @override
+  String get openShiftPrompt => 'لازم تفتح وردية قبل الحساب';
+
+  @override
+  String get openShiftAction => 'فتح وردية';
+
+  @override
+  String get actionCheckout => 'الحساب';
+
+  @override
+  String get navFloor => 'الصالة';
+
+  @override
+  String get checkoutTotalChanged => 'الحساب اتحدّث، راجع الإجمالي';
+
+  @override
+  String get shiftTitle => 'الوردية';
+
+  @override
+  String get shiftNone => 'مفيش وردية مفتوحة';
+
+  @override
+  String get shiftOpeningCash => 'رصيد البداية';
+
+  @override
+  String get shiftExpectedCash => 'المفروض في الدرج';
+
+  @override
+  String shiftBarOpen(String amount) {
+    return 'الوردية مفتوحة · المفروض في الدرج $amount';
+  }
+
+  @override
+  String get openingCashLabel => 'الفلوس اللي في الدرج دلوقتي';
+
+  @override
+  String get openShiftSubmit => 'افتح الوردية';
+
+  @override
+  String get closeShiftAction => 'قفل الوردية';
+
+  @override
+  String get countedCashLabel => 'عدّيت كام في الدرج؟';
+
+  @override
+  String get closeShiftSubmit => 'اقفل الوردية';
+
+  @override
+  String get closeShiftBlocked =>
+      'لازم تحاسب كل الأجهزة الشغالة قبل قفل الوردية';
+
+  @override
+  String get shiftSummaryTitle => 'ملخص الوردية';
+
+  @override
+  String get shiftCounted => 'اللي اتعدّ';
+
+  @override
+  String get shiftDifference => 'الفرق (المعدود − المفروض)';
+
+  @override
+  String get expenseAction => 'مصروف من الدرج';
+
+  @override
+  String get expenseAmount => 'المبلغ';
+
+  @override
+  String get expenseNote => 'السبب';
+
+  @override
+  String get expenseSubmit => 'سجّل المصروف';
+
+  @override
+  String get expenseAmountPositive => 'المبلغ لازم يكون أكبر من صفر';
+
+  @override
+  String get expenseNoteRequired => 'اكتب سبب المصروف';
+
+  @override
+  String get done => 'تم';
+
+  @override
+  String get dashRevenueToday => 'إيراد النهارده';
+
+  @override
+  String get dashDrawer => 'المفروض في الدرج';
+
+  @override
+  String get dashRunning => 'أجهزة شغّالة';
+
+  @override
+  String get dashCashier => 'كاشير الوردية';
+
+  @override
+  String get dashNoShift => 'مفيش وردية مفتوحة';
+
+  @override
+  String get dashLast7 => 'إيراد آخر ٧ أيام';
+
+  @override
+  String get dashLiveFloor => 'الصالة دلوقتي';
+
+  @override
+  String get branchLabel => 'الفرع';
+
+  @override
+  String get staffTitle => 'الموظفين';
+
+  @override
+  String get navStaff => 'الموظفين';
+
+  @override
+  String get staffRemaining => 'الباقي من المرتب';
+
+  @override
+  String get staffAdd => 'إضافة موظف';
+
+  @override
+  String get staffName => 'الاسم';
+
+  @override
+  String get roleCashier => 'كاشير';
+
+  @override
+  String get roleManager => 'مدير';
+
+  @override
+  String get roleOwner => 'المالك';
+
+  @override
+  String get staffRole => 'الوظيفة';
+
+  @override
+  String get staffSalary => 'المرتب الشهري';
+
+  @override
+  String get staffCreate => 'إضافة';
+
+  @override
+  String get payrollTitle => 'حساب الشهر';
+
+  @override
+  String get payrollSalary => 'المرتب';
+
+  @override
+  String get payrollAbsentDays => 'أيام الغياب';
+
+  @override
+  String get payrollDeduction => 'خصم الغياب';
+
+  @override
+  String get payrollAdvances => 'السلف';
+
+  @override
+  String get payrollRemaining => 'الباقي';
+
+  @override
+  String get attendanceTitle => 'الحضور — اضغط على اليوم لتسجيل غياب أو حضور';
+
+  @override
+  String get advanceAction => 'سلفة';
+
+  @override
+  String get advanceAmount => 'المبلغ';
+
+  @override
+  String get advanceNote => 'ملاحظة (اختياري)';
+
+  @override
+  String get advanceFromDrawer => 'تتدفع من درج الوردية';
+
+  @override
+  String get advanceSubmit => 'سجّل السلفة';
+
+  @override
+  String get advanceNoShift =>
+      'مفيش وردية مفتوحة في الفرع. افتح وردية أو ادفع السلفة من برّه الدرج';
+
+  @override
+  String get staffNone => 'مفيش موظفين لسه';
+
+  @override
+  String get passwordMin => '٨ حروف على الأقل';
+
+  @override
+  String get reportsTitle => 'التقارير';
+
+  @override
+  String get navReports => 'التقارير';
+
+  @override
+  String get rangeToday => 'النهارده';
+
+  @override
+  String get range7 => 'آخر ٧ أيام';
+
+  @override
+  String get rangeMonth => 'الشهر ده';
+
+  @override
+  String get rangeCustom => 'فترة تانية';
+
+  @override
+  String get tabByDay => 'باليوم';
+
+  @override
+  String get tabByKind => 'بنوع الجهاز';
+
+  @override
+  String get tabByMethod => 'بطريقة الدفع';
+
+  @override
+  String get tabShifts => 'الورديات';
+
+  @override
+  String get reportsEmpty => 'مفيش مبيعات في الفترة دي';
+
+  @override
+  String reportsSessions(String count) {
+    return '$count جلسة';
+  }
+
+  @override
+  String get shiftsEmpty => 'مفيش ورديات مقفولة في الفترة دي';
+
+  @override
+  String shiftLabel(String n) {
+    return 'وردية $n';
+  }
+}

@@ -1,0 +1,205 @@
+{
+  "@@locale": "ar",
+  "deviceAvailable": "متاح",
+  "deviceRunning": "شغّال",
+  "devicePaused": "متوقف مؤقتًا",
+  "deviceDisabled": "معطّل",
+  "kindPs3": "PS3",
+  "kindPs4": "PS4",
+  "kindPs5": "PS5",
+  "kindPc": "كمبيوتر",
+  "kindBilliard": "بلياردو",
+  "kindRoom": "غرفة",
+  "amountPadDelete": "مسح",
+  "amountHint": "المبلغ",
+  "appTitle": "جيم لاونج",
+  "loginTitle": "تسجيل الدخول",
+  "loginPhone": "رقم الموبايل",
+  "loginPassword": "كلمة المرور",
+  "loginSubmit": "دخول",
+  "loginWrongCredentials": "رقم الموبايل أو كلمة المرور غير صحيحة",
+  "errorUnreachable": "تعذّر الاتصال بالخادم، تأكد من الإنترنت وحاول تاني",
+  "errorRequired": "مطلوب",
+  "logout": "تسجيل الخروج",
+  "floorTitle": "الصالة",
+  "dashboardTitle": "لوحة التحكم",
+  "floorReconnecting": "جاري إعادة الاتصال… البيانات بتتحدّث كل ٥ ثواني",
+  "floorNoBranch": "مفيش فروع لسه. اطلب من المالك يضيف فرع.",
+  "floorEmpty": "مفيش أجهزة في الفرع ده لسه.",
+  "retry": "حاول تاني",
+  "startSessionTitle": "بدء جلسة",
+  "modeSingle": "سينجل",
+  "modeMulti": "مالتي",
+  "controllersLabel": "عدد الدراعات",
+  "startSessionSubmit": "ابدأ",
+  "actionPause": "إيقاف مؤقت",
+  "actionResume": "استكمال",
+  "actionChangeModeTo": "تحويل إلى {mode}",
+  "@actionChangeModeTo": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "actionMove": "نقل لجهاز تاني",
+  "actionAddItems": "إضافة طلبات",
+  "moveTitle": "اختار الجهاز",
+  "moveNoTargets": "مفيش أجهزة متاحة دلوقتي",
+  "itemsTitle": "الطلبات",
+  "itemAdded": "اتضاف {name}",
+  "@itemAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "itemRemoved": "اتشال {name}",
+  "@itemRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeOneItem": "شيل واحد",
+  "noProducts": "مفيش منتجات. المالك يقدر يضيفها.",
+  "back": "رجوع",
+  "errorGeneric": "حصل خطأ، حاول تاني",
+  "errorDeviceBusy": "الجهاز ده عليه جلسة شغالة",
+  "errorTargetBusy": "الجهاز اللي اخترته عليه جلسة شغالة",
+  "errorSessionClosed": "الجلسة دي اتحاسبت خلاص",
+  "errorNoOpenShift": "افتح وردية الأول",
+  "errorShiftClosed": "الوردية دي اتقفلت",
+  "errorShiftAlreadyOpen": "فيه وردية مفتوحة بالفعل",
+  "errorPaidLess": "المدفوع أقل من الإجمالي",
+  "errorNonCashOver": "الدفع بغير الكاش أكبر من الإجمالي",
+  "errorDiscountTooBig": "الخصم أكبر من الحساب",
+  "errorPhoneTaken": "الرقم ده متسجل قبل كده",
+  "errorPhoneInvalid": "رقم موبايل مصري غير صحيح",
+  "errorUnpriced": "حدد سعر الجهاز للنظام ده الأول",
+  "errorConflict": "البيانات اتغيرت، حدّث وحاول تاني",
+  "errorInvalid": "في بيانات مش صحيحة، راجعها وحاول تاني",
+  "errorForbidden": "مش مسموح لك تعمل ده",
+  "errorNotFound": "العنصر ده مش موجود أو اتشال",
+  "errorTooMany": "محاولات كتير، استنى دقيقة وحاول تاني",
+  "checkoutTitle": "الحساب",
+  "checkoutTime": "وقت اللعب",
+  "checkoutItems": "الطلبات",
+  "checkoutDiscount": "خصم",
+  "checkoutTotal": "الإجمالي",
+  "checkoutPaid": "المدفوع",
+  "checkoutChange": "الباقي للعميل",
+  "payCash": "كاش",
+  "payInstaPay": "إنستاباي",
+  "payWallet": "محفظة",
+  "checkoutConfirm": "تأكيد الحساب",
+  "payPaidLess": "المدفوع أقل من الإجمالي",
+  "payNonCashOver": "الدفع الإلكتروني أكبر من الإجمالي",
+  "payInvalidAmount": "رقم غير صحيح",
+  "payDiscountOver": "الخصم أكبر من الحساب",
+  "checkoutDone": "تم الحساب. الباقي {change}",
+  "@checkoutDone": {
+    "placeholders": {
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "openShiftPrompt": "لازم تفتح وردية قبل الحساب",
+  "openShiftAction": "فتح وردية",
+  "actionCheckout": "الحساب",
+  "navFloor": "الصالة",
+  "checkoutTotalChanged": "الحساب اتحدّث، راجع الإجمالي",
+  "shiftTitle": "الوردية",
+  "shiftNone": "مفيش وردية مفتوحة",
+  "shiftOpeningCash": "رصيد البداية",
+  "shiftExpectedCash": "المفروض في الدرج",
+  "shiftBarOpen": "الوردية مفتوحة · المفروض في الدرج {amount}",
+  "@shiftBarOpen": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "openingCashLabel": "الفلوس اللي في الدرج دلوقتي",
+  "openShiftSubmit": "افتح الوردية",
+  "closeShiftAction": "قفل الوردية",
+  "countedCashLabel": "عدّيت كام في الدرج؟",
+  "closeShiftSubmit": "اقفل الوردية",
+  "closeShiftBlocked": "لازم تحاسب كل الأجهزة الشغالة قبل قفل الوردية",
+  "shiftSummaryTitle": "ملخص الوردية",
+  "shiftCounted": "اللي اتعدّ",
+  "shiftDifference": "الفرق (المعدود − المفروض)",
+  "expenseAction": "مصروف من الدرج",
+  "expenseAmount": "المبلغ",
+  "expenseNote": "السبب",
+  "expenseSubmit": "سجّل المصروف",
+  "expenseAmountPositive": "المبلغ لازم يكون أكبر من صفر",
+  "expenseNoteRequired": "اكتب سبب المصروف",
+  "done": "تم",
+  "dashRevenueToday": "إيراد النهارده",
+  "dashDrawer": "المفروض في الدرج",
+  "dashRunning": "أجهزة شغّالة",
+  "dashCashier": "كاشير الوردية",
+  "dashNoShift": "مفيش وردية مفتوحة",
+  "dashLast7": "إيراد آخر ٧ أيام",
+  "dashLiveFloor": "الصالة دلوقتي",
+  "branchLabel": "الفرع",
+  "staffTitle": "الموظفين",
+  "navStaff": "الموظفين",
+  "staffRemaining": "الباقي من المرتب",
+  "staffAdd": "إضافة موظف",
+  "staffName": "الاسم",
+  "roleCashier": "كاشير",
+  "roleManager": "مدير",
+  "roleOwner": "المالك",
+  "staffRole": "الوظيفة",
+  "staffSalary": "المرتب الشهري",
+  "staffCreate": "إضافة",
+  "payrollTitle": "حساب الشهر",
+  "payrollSalary": "المرتب",
+  "payrollAbsentDays": "أيام الغياب",
+  "payrollDeduction": "خصم الغياب",
+  "payrollAdvances": "السلف",
+  "payrollRemaining": "الباقي",
+  "attendanceTitle": "الحضور — اضغط على اليوم لتسجيل غياب أو حضور",
+  "advanceAction": "سلفة",
+  "advanceAmount": "المبلغ",
+  "advanceNote": "ملاحظة (اختياري)",
+  "advanceFromDrawer": "تتدفع من درج الوردية",
+  "advanceSubmit": "سجّل السلفة",
+  "advanceNoShift": "مفيش وردية مفتوحة في الفرع. افتح وردية أو ادفع السلفة من برّه الدرج",
+  "staffNone": "مفيش موظفين لسه",
+  "passwordMin": "٨ حروف على الأقل",
+  "reportsTitle": "التقارير",
+  "navReports": "التقارير",
+  "rangeToday": "النهارده",
+  "range7": "آخر ٧ أيام",
+  "rangeMonth": "الشهر ده",
+  "rangeCustom": "فترة تانية",
+  "tabByDay": "باليوم",
+  "tabByKind": "بنوع الجهاز",
+  "tabByMethod": "بطريقة الدفع",
+  "tabShifts": "الورديات",
+  "reportsEmpty": "مفيش مبيعات في الفترة دي",
+  "reportsSessions": "{count} جلسة",
+  "@reportsSessions": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "shiftsEmpty": "مفيش ورديات مقفولة في الفترة دي",
+  "shiftLabel": "وردية {n}",
+  "@shiftLabel": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  }
+}
