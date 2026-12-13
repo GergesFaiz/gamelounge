@@ -113,5 +113,13 @@
   "expenseSubmit": "Record expense",
   "expenseAmountPositive": "Amount must be more than zero",
   "expenseNoteRequired": "Write the reason",
-  "done": "Done"
+  "done": "Done",
+  "dashRevenueToday": "Today's revenue",
+  "dashDrawer": "Expected in drawer",
+  "dashRunning": "Devices in use",
+  "dashCashier": "Shift cashier",
+  "dashNoShift": "No open shift",
+  "dashLast7": "Revenue, last 7 days",
+  "dashLiveFloor": "Live floor",
+  "branchLabel": "Branch"
 }

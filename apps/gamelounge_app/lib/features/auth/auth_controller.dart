@@ -15,6 +15,9 @@ class AuthState {
   /// The branch this device works on; null only for a shop with no branches yet.
   final String? branchId;
   final List<Branch> branches;
+
+  AuthState withBranch(String id) =>
+      AuthState(userId: userId, name: name, role: role, shopId: shopId, branchId: id, branches: branches);
 }
 
 final authControllerProvider = AsyncNotifierProvider<AuthController, AuthState?>(AuthController.new);
@@ -42,6 +45,12 @@ class AuthController extends AsyncNotifier<AuthState?> {
   Future<void> login(String phone, String password) async {
     await _api.login(phone, password);
     state = AsyncData(await _load());
+  }
+
+  /// Switches the branch this device shows (owners and managers with several branches).
+  void selectBranch(String id) {
+    final s = state.value;
+    if (s != null && s.branches.any((b) => b.id == id)) state = AsyncData(s.withBranch(id));
   }
 
   /// Where to go after the next sign-in, set when a session expired in the middle of something.

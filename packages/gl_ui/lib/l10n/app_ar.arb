@@ -113,5 +113,13 @@
   "expenseSubmit": "سجّل المصروف",
   "expenseAmountPositive": "المبلغ لازم يكون أكبر من صفر",
   "expenseNoteRequired": "اكتب سبب المصروف",
-  "done": "تم"
+  "done": "تم",
+  "dashRevenueToday": "إيراد النهارده",
+  "dashDrawer": "المفروض في الدرج",
+  "dashRunning": "أجهزة شغّالة",
+  "dashCashier": "كاشير الوردية",
+  "dashNoShift": "مفيش وردية مفتوحة",
+  "dashLast7": "إيراد آخر ٧ أيام",
+  "dashLiveFloor": "الصالة دلوقتي",
+  "branchLabel": "الفرع"
 }

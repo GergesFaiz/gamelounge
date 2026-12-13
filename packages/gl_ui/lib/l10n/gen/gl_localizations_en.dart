@@ -277,4 +277,28 @@ class GlLocalizationsEn extends GlLocalizations {
 
   @override
   String get done => 'Done';
+
+  @override
+  String get dashRevenueToday => 'Today\'s revenue';
+
+  @override
+  String get dashDrawer => 'Expected in drawer';
+
+  @override
+  String get dashRunning => 'Devices in use';
+
+  @override
+  String get dashCashier => 'Shift cashier';
+
+  @override
+  String get dashNoShift => 'No open shift';
+
+  @override
+  String get dashLast7 => 'Revenue, last 7 days';
+
+  @override
+  String get dashLiveFloor => 'Live floor';
+
+  @override
+  String get branchLabel => 'Branch';
 }

@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gl_api/gl_api.dart';
-import 'package:gl_core/gl_core.dart';
 import 'package:gl_ui/gl_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,9 +9,7 @@ import '../../app/providers.dart';
 import '../auth/logout_button.dart';
 import '../shift/shift_bar.dart';
 import 'floor_controller.dart';
-import 'live.dart';
-import 'session_actions_sheet.dart';
-import 'start_session_sheet.dart';
+import 'live_device_card.dart';
 
 /// The cashier's live floor: every device with its timer and running cost.
 class FloorScreen extends ConsumerWidget {
@@ -61,12 +58,12 @@ class _Floor extends ConsumerWidget {
                       padding: const EdgeInsets.all(16),
                       gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
                         maxCrossAxisExtent: 260,
-                        mainAxisExtent: 168,
+                        mainAxisExtent: 176,
                         crossAxisSpacing: 12,
                         mainAxisSpacing: 12,
                       ),
                       itemCount: value.devices.length,
-                      itemBuilder: (context, i) => _LiveDeviceCard(branchId: branchId, device: value.devices[i]),
+                      itemBuilder: (context, i) => LiveDeviceCard(branchId: branchId, device: value.devices[i]),
                     ),
             ),
           ],
@@ -77,42 +74,6 @@ class _Floor extends ConsumerWidget {
         ),
       _ => const Center(child: CircularProgressIndicator()),
     };
-  }
-}
-
-class _LiveDeviceCard extends ConsumerWidget {
-  const _LiveDeviceCard({required this.branchId, required this.device});
-  final String branchId;
-  final DeviceStateDto device;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final session = device.session;
-    Duration? elapsed;
-    Money? accrued;
-    if (session != null) {
-      ref.watch(secondTickerProvider); // rebuild every second
-      final clock = ref.watch(floorControllerProvider(branchId).select((f) => f.value?.clock));
-      if (clock != null) {
-        final now = clock.nowUtc();
-        elapsed = session.elapsed(now);
-        accrued = accruedOf(session, now);
-      }
-    }
-    return DeviceCard(
-      key: Key('device-${device.deviceId}'),
-      name: device.name,
-      kind: device.kind,
-      state: visualStateOf(device.status),
-      elapsed: elapsed,
-      accrued: accrued,
-      onTap: switch (device.status) {
-        DeviceStatus.available => () => showStartSessionSheet(context, branchId: branchId, device: device),
-        DeviceStatus.running || DeviceStatus.paused when session != null =>
-          () => showSessionActionsSheet(context, branchId: branchId, deviceId: device.deviceId),
-        _ => null,
-      },
-    );
   }
 }
 

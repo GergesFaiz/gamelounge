@@ -12,6 +12,8 @@ abstract final class GlColors {
   static const text = Color(0xFFE8ECF2);
   static const textMuted = Color(0xFF8E99AB);
   static const teal = Color(0xFF2BD4B4);
+  /// Chart marks on the dark surface: teal stepped down into the validated lightness band (dataviz check).
+  static const chart = Color(0xFF1FB396);
   static const amber = Color(0xFFF2B33D);
   static const coral = Color(0xFFFF6B5E);
   static const slate = Color(0xFF5B6678);

@@ -277,4 +277,28 @@ class GlLocalizationsAr extends GlLocalizations {
 
   @override
   String get done => 'تم';
+
+  @override
+  String get dashRevenueToday => 'إيراد النهارده';
+
+  @override
+  String get dashDrawer => 'المفروض في الدرج';
+
+  @override
+  String get dashRunning => 'أجهزة شغّالة';
+
+  @override
+  String get dashCashier => 'كاشير الوردية';
+
+  @override
+  String get dashNoShift => 'مفيش وردية مفتوحة';
+
+  @override
+  String get dashLast7 => 'إيراد آخر ٧ أيام';
+
+  @override
+  String get dashLiveFloor => 'الصالة دلوقتي';
+
+  @override
+  String get branchLabel => 'الفرع';
 }

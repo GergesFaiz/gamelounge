@@ -610,6 +610,54 @@ abstract class GlLocalizations {
   /// In ar, this message translates to:
   /// **'تم'**
   String get done;
+
+  /// No description provided for @dashRevenueToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيراد النهارده'**
+  String get dashRevenueToday;
+
+  /// No description provided for @dashDrawer.
+  ///
+  /// In ar, this message translates to:
+  /// **'المفروض في الدرج'**
+  String get dashDrawer;
+
+  /// No description provided for @dashRunning.
+  ///
+  /// In ar, this message translates to:
+  /// **'أجهزة شغّالة'**
+  String get dashRunning;
+
+  /// No description provided for @dashCashier.
+  ///
+  /// In ar, this message translates to:
+  /// **'كاشير الوردية'**
+  String get dashCashier;
+
+  /// No description provided for @dashNoShift.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش وردية مفتوحة'**
+  String get dashNoShift;
+
+  /// No description provided for @dashLast7.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيراد آخر ٧ أيام'**
+  String get dashLast7;
+
+  /// No description provided for @dashLiveFloor.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصالة دلوقتي'**
+  String get dashLiveFloor;
+
+  /// No description provided for @branchLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفرع'**
+  String get branchLabel;
 }
 
 class _GlLocalizationsDelegate extends LocalizationsDelegate<GlLocalizations> {
