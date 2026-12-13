@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:gamelounge_app/app/providers.dart';
 import 'package:gl_api/gl_api.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,7 +17,7 @@ late TokenStore tokens;
 
 /// Boots straight past login (stored tokens) as [role], with [devices] on the floor.
 /// [routes] registers extra answers before the first frame. The current shift defaults to an open one.
-Future<void> pumpFloor(WidgetTester tester, List<Json> devices, {Role role = Role.cashier, void Function(FakeBackend b)? routes}) async {
+Future<void> pumpFloor(WidgetTester tester, List<Json> devices, {Role role = Role.cashier, void Function(FakeBackend b)? routes, List<Override> overrides = const []}) async {
   backend = FakeBackend()
     ..signInAs(role)
     ..on('GET', floorPath, (_) => FakeResponse(200, {'serverNowUtc': serverNow.toIso8601String(), 'devices': devices}))
@@ -32,6 +33,7 @@ Future<void> pumpFloor(WidgetTester tester, List<Json> devices, {Role role = Rol
   await pumpApp(tester, backend, tokens: tokens, overrides: [
     floorRealtimeFactoryProvider.overrideWithValue(() => rt),
     deviceClockProvider.overrideWithValue(() => deviceNow),
+    ...overrides,
   ]);
 }
 

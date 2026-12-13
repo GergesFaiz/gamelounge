@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gl_api/gl_api.dart';
 import 'package:gl_ui/gl_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/error_text.dart';
@@ -35,8 +36,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       _error = null;
     });
     String? error;
+    final password = _password.text;
+    // Never leave a submitted password in the field (on web it would stay in a hidden DOM input).
+    _password.clear();
     try {
-      await ref.read(authControllerProvider.notifier).login(_phone.text, _password.text);
+      await ref.read(authControllerProvider.notifier).login(_phone.text, password);
+      TextInput.finishAutofillContext();
     } on ApiError catch (e) {
       error = e.status == 401 ? t.loginWrongCredentials : errorText(e, t);
     } on ApiUnreachable catch (e) {

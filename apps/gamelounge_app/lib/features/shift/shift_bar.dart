@@ -49,7 +49,11 @@ class ShiftBar extends ConsumerWidget {
               const Icon(Icons.point_of_sale_rounded, color: GlColors.teal, size: 18),
               const SizedBox(width: 8),
               Expanded(child: Text(t.shiftBarOpen(s.expectedCash.format(lang)))),
-              const Icon(Icons.chevron_left_rounded, color: GlColors.textMuted),
+              // Forward affordance; the rounded chevrons do not mirror with text direction.
+              Icon(
+                Directionality.of(context) == TextDirection.rtl ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
+                color: GlColors.textMuted,
+              ),
             ],
           ),
         ),

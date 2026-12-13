@@ -67,6 +67,18 @@ void main() {
     expect(await tokens.read(), isNull);
   });
 
+  testWidgets('submitted_password_is_cleared_from_the_field', (tester) async {
+    final backend = FakeBackend()..signInAs(Role.cashier);
+    await pumpApp(tester, backend);
+
+    await logIn(tester, password: 'wrong');
+
+    final field = tester.widget<EditableText>(find.descendant(of: find.byKey(const Key('login-password')), matching: find.byType(EditableText)));
+    expect(field.controller.text, isEmpty);
+    final phone = tester.widget<EditableText>(find.descendant(of: find.byKey(const Key('login-phone')), matching: find.byType(EditableText)));
+    expect(phone.controller.text, '01012345678');
+  });
+
   testWidgets('logout_clears_tokens_and_returns_to_login', (tester) async {
     final backend = FakeBackend()..signInAs(Role.cashier);
     final tokens = await pumpApp(tester, backend);

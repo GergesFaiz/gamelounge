@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gamelounge_app/app/providers.dart';
 import 'package:gl_api/gl_api.dart';
 import 'package:gl_core/gl_core.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,6 +24,14 @@ Future<void> openShiftScreen(WidgetTester tester, {List<Json>? devices}) async {
 }
 
 void main() {
+  for (final (lang, expected) in [('ar', Icons.chevron_left_rounded), ('en', Icons.chevron_right_rounded)]) {
+    testWidgets('shift_bar_chevron_points_forward_$lang', (tester) async {
+      await pumpFloor(tester, [deviceJson('d1')], overrides: [appLocaleProvider.overrideWithValue(Locale(lang))]);
+      final bar = find.byKey(const Key('shift-bar'));
+      expect(find.descendant(of: bar, matching: find.byIcon(expected)), findsOneWidget);
+    });
+  }
+
   testWidgets('floor_shows_open_shift_prompt_when_none', (tester) async {
     await pumpFloor(tester, [deviceJson('d1')], routes: (b) => b.on('GET', currentPath, (_) => FakeResponse(204)));
     backend

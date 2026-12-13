@@ -29,11 +29,23 @@ android {
         versionName = flutter.versionName
     }
 
+    // Release signing comes from the environment (CI secrets; see docs/release.md).
+    // Without GL_UPLOAD_KEYSTORE, release builds fall back to debug keys so `flutter run --release` works locally.
+    val uploadKeystore = System.getenv("GL_UPLOAD_KEYSTORE")
+    signingConfigs {
+        if (uploadKeystore != null) {
+            create("upload") {
+                storeFile = file(uploadKeystore)
+                storePassword = System.getenv("GL_UPLOAD_STORE_PASSWORD")
+                keyAlias = System.getenv("GL_UPLOAD_KEY_ALIAS")
+                keyPassword = System.getenv("GL_UPLOAD_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (uploadKeystore != null) "upload" else "debug")
         }
     }
 }

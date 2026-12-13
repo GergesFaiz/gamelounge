@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gl_api/gl_api.dart';
+import 'package:material_ui/material_ui.dart' show Locale;
 
 import '../features/auth/secure_token_store.dart';
 
@@ -33,3 +34,9 @@ final floorRealtimeFactoryProvider = Provider<FloorRealtime Function()>((ref) {
   final tokens = ref.watch(tokenStoreProvider);
   return () => SignalRFloorRealtime(baseUrl: apiBaseUrl, accessToken: () async => (await tokens.read())?.accessToken);
 });
+
+/// The UI language. Arabic by default; the e2e entry point can switch it from the URL.
+final appLocaleProvider = Provider<Locale>((ref) => const Locale('ar'));
+
+/// `?lang=en` selects English; anything else is Arabic.
+Locale localeFromUri(Uri uri) => Locale(uri.queryParameters['lang'] == 'en' ? 'en' : 'ar');
