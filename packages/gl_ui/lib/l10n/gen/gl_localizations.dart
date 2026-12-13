@@ -166,6 +166,72 @@ abstract class GlLocalizations {
   /// In ar, this message translates to:
   /// **'المبلغ'**
   String get amountHint;
+
+  /// No description provided for @appTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'جيم لاونج'**
+  String get appTitle;
+
+  /// No description provided for @loginTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الدخول'**
+  String get loginTitle;
+
+  /// No description provided for @loginPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الموبايل'**
+  String get loginPhone;
+
+  /// No description provided for @loginPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة المرور'**
+  String get loginPassword;
+
+  /// No description provided for @loginSubmit.
+  ///
+  /// In ar, this message translates to:
+  /// **'دخول'**
+  String get loginSubmit;
+
+  /// No description provided for @loginWrongCredentials.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الموبايل أو كلمة المرور غير صحيحة'**
+  String get loginWrongCredentials;
+
+  /// No description provided for @errorUnreachable.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر الاتصال بالخادم، تأكد من الإنترنت وحاول تاني'**
+  String get errorUnreachable;
+
+  /// No description provided for @errorRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'مطلوب'**
+  String get errorRequired;
+
+  /// No description provided for @logout.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الخروج'**
+  String get logout;
+
+  /// No description provided for @floorTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصالة'**
+  String get floorTitle;
+
+  /// No description provided for @dashboardTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لوحة التحكم'**
+  String get dashboardTitle;
 }
 
 class _GlLocalizationsDelegate extends LocalizationsDelegate<GlLocalizations> {

@@ -11,5 +11,16 @@
   "kindBilliard": "بلياردو",
   "kindRoom": "غرفة",
   "amountPadDelete": "مسح",
-  "amountHint": "المبلغ"
+  "amountHint": "المبلغ",
+  "appTitle": "جيم لاونج",
+  "loginTitle": "تسجيل الدخول",
+  "loginPhone": "رقم الموبايل",
+  "loginPassword": "كلمة المرور",
+  "loginSubmit": "دخول",
+  "loginWrongCredentials": "رقم الموبايل أو كلمة المرور غير صحيحة",
+  "errorUnreachable": "تعذّر الاتصال بالخادم، تأكد من الإنترنت وحاول تاني",
+  "errorRequired": "مطلوب",
+  "logout": "تسجيل الخروج",
+  "floorTitle": "الصالة",
+  "dashboardTitle": "لوحة التحكم"
 }

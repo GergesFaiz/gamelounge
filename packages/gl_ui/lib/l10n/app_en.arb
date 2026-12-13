@@ -11,5 +11,16 @@
   "kindBilliard": "Billiard",
   "kindRoom": "Room",
   "amountPadDelete": "Delete",
-  "amountHint": "Amount"
+  "amountHint": "Amount",
+  "appTitle": "GameLounge",
+  "loginTitle": "Sign in",
+  "loginPhone": "Mobile number",
+  "loginPassword": "Password",
+  "loginSubmit": "Sign in",
+  "loginWrongCredentials": "Wrong mobile number or password",
+  "errorUnreachable": "Can't reach the server. Check the connection and try again",
+  "errorRequired": "Required",
+  "logout": "Sign out",
+  "floorTitle": "Floor",
+  "dashboardTitle": "Dashboard"
 }

@@ -1,26 +1,20 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gl_ui/gl_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'router.dart';
 
-class GameLoungeApp extends StatefulWidget {
+class GameLoungeApp extends ConsumerWidget {
   const GameLoungeApp({super.key});
 
   @override
-  State<GameLoungeApp> createState() => _GameLoungeAppState();
-}
-
-class _GameLoungeAppState extends State<GameLoungeApp> {
-  final _router = buildRouter();
-
-  @override
-  void dispose() {
-    _router.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => MaterialApp.router(
+  Widget build(BuildContext context, WidgetRef ref) => MaterialApp.router(
         debugShowCheckedModeBanner: false,
-        routerConfig: _router,
+        onGenerateTitle: (context) => GlLocalizations.of(context).appTitle,
+        theme: glTheme(Brightness.dark),
+        locale: const Locale('ar'),
+        localizationsDelegates: GlLocalizations.localizationsDelegates,
+        supportedLocales: GlLocalizations.supportedLocales,
+        routerConfig: ref.watch(routerProvider),
       );
 }

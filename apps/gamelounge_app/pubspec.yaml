@@ -42,6 +42,9 @@ dependencies:
     path: ../../packages/gl_api
   gl_ui:
     path: ../../packages/gl_ui
+  flutter_riverpod: ^3.5.0
+  flutter_secure_storage: ^11.2.0
+  dio: ^5.11.1
 
 dev_dependencies:
   flutter_test:

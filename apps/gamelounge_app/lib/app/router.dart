@@ -1,12 +1,47 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../features/auth/auth_controller.dart';
 import '../features/auth/login_screen.dart';
+import '../features/dashboard/dashboard_screen.dart';
+import '../features/floor/floor_screen.dart';
 
-/// Routes. Until auth lands (Task 5) every location redirects to the login screen.
-GoRouter buildRouter() => GoRouter(
-      initialLocation: '/login',
-      redirect: (context, state) => state.matchedLocation == '/login' ? null : '/login',
-      routes: [
-        GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
-      ],
-    );
+/// Locations only owners and managers may open.
+const managerOnly = ['/dashboard', '/staff', '/reports'];
+
+String homeFor(AuthState s) => s.role.canManage ? '/dashboard' : '/floor';
+
+/// Where [location] must go given [auth]; null means stay.
+String? authRedirect(AsyncValue<AuthState?> auth, String location) {
+  if (!auth.hasValue && auth.isLoading) return location == '/splash' ? null : '/splash';
+  final user = auth.value;
+  if (user == null) return location == '/login' ? null : '/login';
+  if (location == '/login' || location == '/splash') return homeFor(user);
+  if (!user.role.canManage && managerOnly.any((p) => location == p || location.startsWith('$p/'))) return '/floor';
+  return null;
+}
+
+final routerProvider = Provider<GoRouter>((ref) {
+  final refresh = ValueNotifier(0);
+  ref.listen(authControllerProvider, (_, _) => refresh.value++);
+  final router = GoRouter(
+    initialLocation: '/splash',
+    refreshListenable: refresh,
+    redirect: (context, state) => authRedirect(ref.read(authControllerProvider), state.matchedLocation),
+    routes: [
+      GoRoute(
+        path: '/splash',
+        builder: (context, state) => const Scaffold(body: Center(child: CircularProgressIndicator())),
+      ),
+      GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
+      GoRoute(path: '/floor', builder: (context, state) => const FloorScreen()),
+      GoRoute(path: '/dashboard', builder: (context, state) => const DashboardScreen()),
+    ],
+  );
+  ref.onDispose(() {
+    router.dispose();
+    refresh.dispose();
+  });
+  return router;
+});

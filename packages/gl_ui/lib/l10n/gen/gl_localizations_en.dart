@@ -44,4 +44,38 @@ class GlLocalizationsEn extends GlLocalizations {
 
   @override
   String get amountHint => 'Amount';
+
+  @override
+  String get appTitle => 'GameLounge';
+
+  @override
+  String get loginTitle => 'Sign in';
+
+  @override
+  String get loginPhone => 'Mobile number';
+
+  @override
+  String get loginPassword => 'Password';
+
+  @override
+  String get loginSubmit => 'Sign in';
+
+  @override
+  String get loginWrongCredentials => 'Wrong mobile number or password';
+
+  @override
+  String get errorUnreachable =>
+      'Can\'t reach the server. Check the connection and try again';
+
+  @override
+  String get errorRequired => 'Required';
+
+  @override
+  String get logout => 'Sign out';
+
+  @override
+  String get floorTitle => 'Floor';
+
+  @override
+  String get dashboardTitle => 'Dashboard';
 }

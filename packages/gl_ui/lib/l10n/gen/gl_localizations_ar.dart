@@ -44,4 +44,38 @@ class GlLocalizationsAr extends GlLocalizations {
 
   @override
   String get amountHint => 'المبلغ';
+
+  @override
+  String get appTitle => 'جيم لاونج';
+
+  @override
+  String get loginTitle => 'تسجيل الدخول';
+
+  @override
+  String get loginPhone => 'رقم الموبايل';
+
+  @override
+  String get loginPassword => 'كلمة المرور';
+
+  @override
+  String get loginSubmit => 'دخول';
+
+  @override
+  String get loginWrongCredentials => 'رقم الموبايل أو كلمة المرور غير صحيحة';
+
+  @override
+  String get errorUnreachable =>
+      'تعذّر الاتصال بالخادم، تأكد من الإنترنت وحاول تاني';
+
+  @override
+  String get errorRequired => 'مطلوب';
+
+  @override
+  String get logout => 'تسجيل الخروج';
+
+  @override
+  String get floorTitle => 'الصالة';
+
+  @override
+  String get dashboardTitle => 'لوحة التحكم';
 }
