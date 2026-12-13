@@ -211,4 +211,70 @@ class GlLocalizationsAr extends GlLocalizations {
 
   @override
   String get checkoutTotalChanged => 'الحساب اتحدّث، راجع الإجمالي';
+
+  @override
+  String get shiftTitle => 'الوردية';
+
+  @override
+  String get shiftNone => 'مفيش وردية مفتوحة';
+
+  @override
+  String get shiftOpeningCash => 'رصيد البداية';
+
+  @override
+  String get shiftExpectedCash => 'المفروض في الدرج';
+
+  @override
+  String shiftBarOpen(String amount) {
+    return 'الوردية مفتوحة · المفروض في الدرج $amount';
+  }
+
+  @override
+  String get openingCashLabel => 'الفلوس اللي في الدرج دلوقتي';
+
+  @override
+  String get openShiftSubmit => 'افتح الوردية';
+
+  @override
+  String get closeShiftAction => 'قفل الوردية';
+
+  @override
+  String get countedCashLabel => 'عدّيت كام في الدرج؟';
+
+  @override
+  String get closeShiftSubmit => 'اقفل الوردية';
+
+  @override
+  String get closeShiftBlocked =>
+      'لازم تحاسب كل الأجهزة الشغالة قبل قفل الوردية';
+
+  @override
+  String get shiftSummaryTitle => 'ملخص الوردية';
+
+  @override
+  String get shiftCounted => 'اللي اتعدّ';
+
+  @override
+  String get shiftDifference => 'الفرق (المعدود − المفروض)';
+
+  @override
+  String get expenseAction => 'مصروف من الدرج';
+
+  @override
+  String get expenseAmount => 'المبلغ';
+
+  @override
+  String get expenseNote => 'السبب';
+
+  @override
+  String get expenseSubmit => 'سجّل المصروف';
+
+  @override
+  String get expenseAmountPositive => 'المبلغ لازم يكون أكبر من صفر';
+
+  @override
+  String get expenseNoteRequired => 'اكتب سبب المصروف';
+
+  @override
+  String get done => 'تم';
 }

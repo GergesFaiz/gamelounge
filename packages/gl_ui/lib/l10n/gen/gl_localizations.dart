@@ -484,6 +484,132 @@ abstract class GlLocalizations {
   /// In ar, this message translates to:
   /// **'الحساب اتحدّث، راجع الإجمالي'**
   String get checkoutTotalChanged;
+
+  /// No description provided for @shiftTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوردية'**
+  String get shiftTitle;
+
+  /// No description provided for @shiftNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش وردية مفتوحة'**
+  String get shiftNone;
+
+  /// No description provided for @shiftOpeningCash.
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيد البداية'**
+  String get shiftOpeningCash;
+
+  /// No description provided for @shiftExpectedCash.
+  ///
+  /// In ar, this message translates to:
+  /// **'المفروض في الدرج'**
+  String get shiftExpectedCash;
+
+  /// No description provided for @shiftBarOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوردية مفتوحة · المفروض في الدرج {amount}'**
+  String shiftBarOpen(String amount);
+
+  /// No description provided for @openingCashLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفلوس اللي في الدرج دلوقتي'**
+  String get openingCashLabel;
+
+  /// No description provided for @openShiftSubmit.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح الوردية'**
+  String get openShiftSubmit;
+
+  /// No description provided for @closeShiftAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'قفل الوردية'**
+  String get closeShiftAction;
+
+  /// No description provided for @countedCashLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدّيت كام في الدرج؟'**
+  String get countedCashLabel;
+
+  /// No description provided for @closeShiftSubmit.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقفل الوردية'**
+  String get closeShiftSubmit;
+
+  /// No description provided for @closeShiftBlocked.
+  ///
+  /// In ar, this message translates to:
+  /// **'لازم تحاسب كل الأجهزة الشغالة قبل قفل الوردية'**
+  String get closeShiftBlocked;
+
+  /// No description provided for @shiftSummaryTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملخص الوردية'**
+  String get shiftSummaryTitle;
+
+  /// No description provided for @shiftCounted.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللي اتعدّ'**
+  String get shiftCounted;
+
+  /// No description provided for @shiftDifference.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفرق (المعدود − المفروض)'**
+  String get shiftDifference;
+
+  /// No description provided for @expenseAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصروف من الدرج'**
+  String get expenseAction;
+
+  /// No description provided for @expenseAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ'**
+  String get expenseAmount;
+
+  /// No description provided for @expenseNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'السبب'**
+  String get expenseNote;
+
+  /// No description provided for @expenseSubmit.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل المصروف'**
+  String get expenseSubmit;
+
+  /// No description provided for @expenseAmountPositive.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ لازم يكون أكبر من صفر'**
+  String get expenseAmountPositive;
+
+  /// No description provided for @expenseNoteRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب سبب المصروف'**
+  String get expenseNoteRequired;
+
+  /// No description provided for @done.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم'**
+  String get done;
 }
 
 class _GlLocalizationsDelegate extends LocalizationsDelegate<GlLocalizations> {

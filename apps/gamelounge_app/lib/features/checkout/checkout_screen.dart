@@ -8,6 +8,7 @@ import '../../app/error_text.dart';
 import '../../app/providers.dart';
 import '../floor/floor_controller.dart';
 import '../floor/live.dart';
+import '../shift/open_shift_sheet.dart';
 import 'checkout_controller.dart';
 
 class CheckoutScreen extends ConsumerWidget {
@@ -139,7 +140,15 @@ class _CheckoutFormState extends ConsumerState<_CheckoutForm> {
               Card(
                 key: const Key('open-shift-prompt'),
                 color: GlColors.amber.withValues(alpha: 0.15),
-                child: ListTile(leading: const Icon(Icons.lock_clock, color: GlColors.amber), title: Text(t.openShiftPrompt)),
+                child: ListTile(
+                  leading: const Icon(Icons.lock_clock, color: GlColors.amber),
+                  title: Text(t.openShiftPrompt),
+                  trailing: TextButton(
+                    key: const Key('checkout-open-shift'),
+                    onPressed: () => showOpenShiftSheet(context, widget.args.branchId),
+                    child: Text(t.openShiftAction),
+                  ),
+                ),
               ),
             if (state.error != null)
               Padding(

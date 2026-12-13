@@ -85,5 +85,33 @@
   "openShiftAction": "فتح وردية",
   "actionCheckout": "الحساب",
   "navFloor": "الصالة",
-  "checkoutTotalChanged": "الحساب اتحدّث، راجع الإجمالي"
+  "checkoutTotalChanged": "الحساب اتحدّث، راجع الإجمالي",
+  "shiftTitle": "الوردية",
+  "shiftNone": "مفيش وردية مفتوحة",
+  "shiftOpeningCash": "رصيد البداية",
+  "shiftExpectedCash": "المفروض في الدرج",
+  "shiftBarOpen": "الوردية مفتوحة · المفروض في الدرج {amount}",
+  "@shiftBarOpen": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "openingCashLabel": "الفلوس اللي في الدرج دلوقتي",
+  "openShiftSubmit": "افتح الوردية",
+  "closeShiftAction": "قفل الوردية",
+  "countedCashLabel": "عدّيت كام في الدرج؟",
+  "closeShiftSubmit": "اقفل الوردية",
+  "closeShiftBlocked": "لازم تحاسب كل الأجهزة الشغالة قبل قفل الوردية",
+  "shiftSummaryTitle": "ملخص الوردية",
+  "shiftCounted": "اللي اتعدّ",
+  "shiftDifference": "الفرق (المعدود − المفروض)",
+  "expenseAction": "مصروف من الدرج",
+  "expenseAmount": "المبلغ",
+  "expenseNote": "السبب",
+  "expenseSubmit": "سجّل المصروف",
+  "expenseAmountPositive": "المبلغ لازم يكون أكبر من صفر",
+  "expenseNoteRequired": "اكتب سبب المصروف",
+  "done": "تم"
 }

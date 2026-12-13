@@ -15,10 +15,16 @@ late DateTime deviceNow;
 late TokenStore tokens;
 
 /// Boots straight past login (stored tokens) as [role], with [devices] on the floor.
-Future<void> pumpFloor(WidgetTester tester, List<Json> devices, {Role role = Role.cashier}) async {
+/// [routes] registers extra answers before the first frame. The current shift defaults to an open one.
+Future<void> pumpFloor(WidgetTester tester, List<Json> devices, {Role role = Role.cashier, void Function(FakeBackend b)? routes}) async {
   backend = FakeBackend()
     ..signInAs(role)
-    ..on('GET', floorPath, (_) => FakeResponse(200, {'serverNowUtc': serverNow.toIso8601String(), 'devices': devices}));
+    ..on('GET', floorPath, (_) => FakeResponse(200, {'serverNowUtc': serverNow.toIso8601String(), 'devices': devices}))
+    ..on('GET', '/api/v1/branches/${FakeBackend.branchId}/shifts/current', (_) => FakeResponse(200, {
+          'id': 'sh0', 'branchId': FakeBackend.branchId, 'openedByUserId': 'u1', 'openedAtUtc': serverNow.toIso8601String(),
+          'openingCash': 0, 'expectedCash': 0, 'closedAtUtc': null,
+        }));
+  routes?.call(backend);
   rt = FakeRealtime();
   deviceNow = serverNow;
   tokens = MemoryTokenStore();

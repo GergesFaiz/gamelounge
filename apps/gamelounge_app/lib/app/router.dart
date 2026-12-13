@@ -7,6 +7,7 @@ import '../features/checkout/checkout_screen.dart';
 import '../features/auth/login_screen.dart';
 import '../features/dashboard/dashboard_screen.dart';
 import '../features/floor/floor_screen.dart';
+import '../features/shift/shift_screen.dart';
 
 /// Locations only owners and managers may open.
 const managerOnly = ['/dashboard', '/staff', '/reports'];
@@ -42,6 +43,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
       GoRoute(path: '/floor', builder: (context, state) => const FloorScreen()),
       GoRoute(path: '/dashboard', builder: (context, state) => const DashboardScreen()),
+      GoRoute(path: '/shift', builder: (context, state) => const ShiftScreen()),
       GoRoute(
         path: '/checkout/:sessionId',
         builder: (context, state) => CheckoutScreen(sessionId: state.pathParameters['sessionId']!),

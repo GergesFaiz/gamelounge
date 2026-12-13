@@ -8,6 +8,7 @@ import 'package:gl_ui/gl_ui.dart';
 import '../../app/error_text.dart';
 import '../../app/providers.dart';
 import '../floor/floor_controller.dart';
+import '../shift/shift_providers.dart';
 
 /// What the cashier typed, kept per session for the life of the app: a sign-in in the middle of a checkout
 /// (expired session) must not lose it.
@@ -156,6 +157,7 @@ class CheckoutController extends Notifier<CheckoutState> {
       ref.read(checkoutDraftsProvider).remove(args.sessionId);
       state = state.copyWith(submitting: false, receipt: receipt);
       unawaited(ref.read(floorControllerProvider(args.branchId).notifier).reload());
+      ref.invalidate(currentShiftProvider(args.branchId));
     } on SessionExpired {
       state = state.copyWith(submitting: false);
       ref.read(authControllerProvider.notifier).sessionExpired(returnTo: '/checkout/${args.sessionId}');

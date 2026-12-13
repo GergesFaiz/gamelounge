@@ -211,4 +211,70 @@ class GlLocalizationsEn extends GlLocalizations {
 
   @override
   String get checkoutTotalChanged => 'The bill was updated; check the total';
+
+  @override
+  String get shiftTitle => 'Shift';
+
+  @override
+  String get shiftNone => 'No open shift';
+
+  @override
+  String get shiftOpeningCash => 'Opening cash';
+
+  @override
+  String get shiftExpectedCash => 'Expected in drawer';
+
+  @override
+  String shiftBarOpen(String amount) {
+    return 'Shift open · expected in drawer $amount';
+  }
+
+  @override
+  String get openingCashLabel => 'Cash in the drawer now';
+
+  @override
+  String get openShiftSubmit => 'Open shift';
+
+  @override
+  String get closeShiftAction => 'Close shift';
+
+  @override
+  String get countedCashLabel => 'How much did you count?';
+
+  @override
+  String get closeShiftSubmit => 'Close shift';
+
+  @override
+  String get closeShiftBlocked =>
+      'Check out every running device before closing the shift';
+
+  @override
+  String get shiftSummaryTitle => 'Shift summary';
+
+  @override
+  String get shiftCounted => 'Counted';
+
+  @override
+  String get shiftDifference => 'Difference (counted − expected)';
+
+  @override
+  String get expenseAction => 'Drawer expense';
+
+  @override
+  String get expenseAmount => 'Amount';
+
+  @override
+  String get expenseNote => 'Reason';
+
+  @override
+  String get expenseSubmit => 'Record expense';
+
+  @override
+  String get expenseAmountPositive => 'Amount must be more than zero';
+
+  @override
+  String get expenseNoteRequired => 'Write the reason';
+
+  @override
+  String get done => 'Done';
 }

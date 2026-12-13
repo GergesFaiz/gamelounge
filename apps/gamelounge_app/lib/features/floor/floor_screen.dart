@@ -2,11 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gl_api/gl_api.dart';
 import 'package:gl_core/gl_core.dart';
 import 'package:gl_ui/gl_ui.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/error_text.dart';
 import '../../app/providers.dart';
 import '../auth/logout_button.dart';
+import '../shift/shift_bar.dart';
 import 'floor_controller.dart';
 import 'live.dart';
 import 'session_actions_sheet.dart';
@@ -22,7 +24,18 @@ class FloorScreen extends ConsumerWidget {
     final branchId = ref.watch(authControllerProvider.select((a) => a.value?.branchId));
     return Scaffold(
       key: const Key('floor-screen'),
-      appBar: AppBar(title: Text(t.floorTitle), actions: const [LogoutButton()]),
+      appBar: AppBar(
+        title: Text(t.floorTitle),
+        actions: [
+          IconButton(
+            key: const Key('nav-shift'),
+            tooltip: t.shiftTitle,
+            icon: const Icon(Icons.point_of_sale_rounded),
+            onPressed: () => context.push('/shift'),
+          ),
+          const LogoutButton(),
+        ],
+      ),
       body: branchId == null ? _Message(t.floorNoBranch) : _Floor(branchId: branchId),
     );
   }
@@ -40,6 +53,7 @@ class _Floor extends ConsumerWidget {
       AsyncValue(:final FloorState value) => Column(
           children: [
             if (value.connection == ConnectionStatus.reconnecting) const _ReconnectingBanner(),
+            ShiftBar(branchId: branchId),
             Expanded(
               child: value.devices.isEmpty
                   ? _Message(t.floorEmpty)

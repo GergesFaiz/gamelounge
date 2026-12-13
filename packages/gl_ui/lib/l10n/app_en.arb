@@ -85,5 +85,33 @@
   "openShiftAction": "Open shift",
   "actionCheckout": "Checkout",
   "navFloor": "Floor",
-  "checkoutTotalChanged": "The bill was updated; check the total"
+  "checkoutTotalChanged": "The bill was updated; check the total",
+  "shiftTitle": "Shift",
+  "shiftNone": "No open shift",
+  "shiftOpeningCash": "Opening cash",
+  "shiftExpectedCash": "Expected in drawer",
+  "shiftBarOpen": "Shift open · expected in drawer {amount}",
+  "@shiftBarOpen": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "openingCashLabel": "Cash in the drawer now",
+  "openShiftSubmit": "Open shift",
+  "closeShiftAction": "Close shift",
+  "countedCashLabel": "How much did you count?",
+  "closeShiftSubmit": "Close shift",
+  "closeShiftBlocked": "Check out every running device before closing the shift",
+  "shiftSummaryTitle": "Shift summary",
+  "shiftCounted": "Counted",
+  "shiftDifference": "Difference (counted − expected)",
+  "expenseAction": "Drawer expense",
+  "expenseAmount": "Amount",
+  "expenseNote": "Reason",
+  "expenseSubmit": "Record expense",
+  "expenseAmountPositive": "Amount must be more than zero",
+  "expenseNoteRequired": "Write the reason",
+  "done": "Done"
 }
