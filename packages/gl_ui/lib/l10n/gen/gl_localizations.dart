@@ -658,6 +658,162 @@ abstract class GlLocalizations {
   /// In ar, this message translates to:
   /// **'الفرع'**
   String get branchLabel;
+
+  /// No description provided for @staffTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموظفين'**
+  String get staffTitle;
+
+  /// No description provided for @navStaff.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموظفين'**
+  String get navStaff;
+
+  /// No description provided for @staffRemaining.
+  ///
+  /// In ar, this message translates to:
+  /// **'الباقي من المرتب'**
+  String get staffRemaining;
+
+  /// No description provided for @staffAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة موظف'**
+  String get staffAdd;
+
+  /// No description provided for @staffName.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم'**
+  String get staffName;
+
+  /// No description provided for @roleCashier.
+  ///
+  /// In ar, this message translates to:
+  /// **'كاشير'**
+  String get roleCashier;
+
+  /// No description provided for @roleManager.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدير'**
+  String get roleManager;
+
+  /// No description provided for @roleOwner.
+  ///
+  /// In ar, this message translates to:
+  /// **'المالك'**
+  String get roleOwner;
+
+  /// No description provided for @staffRole.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوظيفة'**
+  String get staffRole;
+
+  /// No description provided for @staffSalary.
+  ///
+  /// In ar, this message translates to:
+  /// **'المرتب الشهري'**
+  String get staffSalary;
+
+  /// No description provided for @staffCreate.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة'**
+  String get staffCreate;
+
+  /// No description provided for @payrollTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حساب الشهر'**
+  String get payrollTitle;
+
+  /// No description provided for @payrollSalary.
+  ///
+  /// In ar, this message translates to:
+  /// **'المرتب'**
+  String get payrollSalary;
+
+  /// No description provided for @payrollAbsentDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيام الغياب'**
+  String get payrollAbsentDays;
+
+  /// No description provided for @payrollDeduction.
+  ///
+  /// In ar, this message translates to:
+  /// **'خصم الغياب'**
+  String get payrollDeduction;
+
+  /// No description provided for @payrollAdvances.
+  ///
+  /// In ar, this message translates to:
+  /// **'السلف'**
+  String get payrollAdvances;
+
+  /// No description provided for @payrollRemaining.
+  ///
+  /// In ar, this message translates to:
+  /// **'الباقي'**
+  String get payrollRemaining;
+
+  /// No description provided for @attendanceTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحضور — اضغط على اليوم لتسجيل غياب أو حضور'**
+  String get attendanceTitle;
+
+  /// No description provided for @advanceAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'سلفة'**
+  String get advanceAction;
+
+  /// No description provided for @advanceAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ'**
+  String get advanceAmount;
+
+  /// No description provided for @advanceNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة (اختياري)'**
+  String get advanceNote;
+
+  /// No description provided for @advanceFromDrawer.
+  ///
+  /// In ar, this message translates to:
+  /// **'تتدفع من درج الوردية'**
+  String get advanceFromDrawer;
+
+  /// No description provided for @advanceSubmit.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل السلفة'**
+  String get advanceSubmit;
+
+  /// No description provided for @advanceNoShift.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش وردية مفتوحة في الفرع. افتح وردية أو ادفع السلفة من برّه الدرج'**
+  String get advanceNoShift;
+
+  /// No description provided for @staffNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش موظفين لسه'**
+  String get staffNone;
+
+  /// No description provided for @passwordMin.
+  ///
+  /// In ar, this message translates to:
+  /// **'٨ حروف على الأقل'**
+  String get passwordMin;
 }
 
 class _GlLocalizationsDelegate extends LocalizationsDelegate<GlLocalizations> {

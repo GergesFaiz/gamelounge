@@ -301,4 +301,84 @@ class GlLocalizationsEn extends GlLocalizations {
 
   @override
   String get branchLabel => 'Branch';
+
+  @override
+  String get staffTitle => 'Staff';
+
+  @override
+  String get navStaff => 'Staff';
+
+  @override
+  String get staffRemaining => 'Salary left';
+
+  @override
+  String get staffAdd => 'Add staff';
+
+  @override
+  String get staffName => 'Name';
+
+  @override
+  String get roleCashier => 'Cashier';
+
+  @override
+  String get roleManager => 'Manager';
+
+  @override
+  String get roleOwner => 'Owner';
+
+  @override
+  String get staffRole => 'Role';
+
+  @override
+  String get staffSalary => 'Monthly salary';
+
+  @override
+  String get staffCreate => 'Add';
+
+  @override
+  String get payrollTitle => 'This month';
+
+  @override
+  String get payrollSalary => 'Salary';
+
+  @override
+  String get payrollAbsentDays => 'Absent days';
+
+  @override
+  String get payrollDeduction => 'Absence deduction';
+
+  @override
+  String get payrollAdvances => 'Advances';
+
+  @override
+  String get payrollRemaining => 'Left to pay';
+
+  @override
+  String get attendanceTitle =>
+      'Attendance — tap a day to mark absent or present';
+
+  @override
+  String get advanceAction => 'Advance';
+
+  @override
+  String get advanceAmount => 'Amount';
+
+  @override
+  String get advanceNote => 'Note (optional)';
+
+  @override
+  String get advanceFromDrawer => 'Pay from the shift drawer';
+
+  @override
+  String get advanceSubmit => 'Record advance';
+
+  @override
+  String get advanceNoShift =>
+      'No open shift in this branch. Open one or pay the advance outside the drawer';
+
+  @override
+  String get staffNone => 'No staff yet';
+
+  @override
+  String get passwordMin => 'At least 8 characters';
 }

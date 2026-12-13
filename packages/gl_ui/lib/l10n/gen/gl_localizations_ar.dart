@@ -301,4 +301,83 @@ class GlLocalizationsAr extends GlLocalizations {
 
   @override
   String get branchLabel => 'الفرع';
+
+  @override
+  String get staffTitle => 'الموظفين';
+
+  @override
+  String get navStaff => 'الموظفين';
+
+  @override
+  String get staffRemaining => 'الباقي من المرتب';
+
+  @override
+  String get staffAdd => 'إضافة موظف';
+
+  @override
+  String get staffName => 'الاسم';
+
+  @override
+  String get roleCashier => 'كاشير';
+
+  @override
+  String get roleManager => 'مدير';
+
+  @override
+  String get roleOwner => 'المالك';
+
+  @override
+  String get staffRole => 'الوظيفة';
+
+  @override
+  String get staffSalary => 'المرتب الشهري';
+
+  @override
+  String get staffCreate => 'إضافة';
+
+  @override
+  String get payrollTitle => 'حساب الشهر';
+
+  @override
+  String get payrollSalary => 'المرتب';
+
+  @override
+  String get payrollAbsentDays => 'أيام الغياب';
+
+  @override
+  String get payrollDeduction => 'خصم الغياب';
+
+  @override
+  String get payrollAdvances => 'السلف';
+
+  @override
+  String get payrollRemaining => 'الباقي';
+
+  @override
+  String get attendanceTitle => 'الحضور — اضغط على اليوم لتسجيل غياب أو حضور';
+
+  @override
+  String get advanceAction => 'سلفة';
+
+  @override
+  String get advanceAmount => 'المبلغ';
+
+  @override
+  String get advanceNote => 'ملاحظة (اختياري)';
+
+  @override
+  String get advanceFromDrawer => 'تتدفع من درج الوردية';
+
+  @override
+  String get advanceSubmit => 'سجّل السلفة';
+
+  @override
+  String get advanceNoShift =>
+      'مفيش وردية مفتوحة في الفرع. افتح وردية أو ادفع السلفة من برّه الدرج';
+
+  @override
+  String get staffNone => 'مفيش موظفين لسه';
+
+  @override
+  String get passwordMin => '٨ حروف على الأقل';
 }
