@@ -57,5 +57,33 @@
   },
   "noProducts": "No products yet. The owner can add them.",
   "back": "Back",
-  "errorGeneric": "Something went wrong. Try again"
+  "errorGeneric": "Something went wrong. Try again",
+  "checkoutTitle": "Checkout",
+  "checkoutTime": "Play time",
+  "checkoutItems": "Items",
+  "checkoutDiscount": "Discount",
+  "checkoutTotal": "Total",
+  "checkoutPaid": "Paid",
+  "checkoutChange": "Change due",
+  "payCash": "Cash",
+  "payInstaPay": "InstaPay",
+  "payWallet": "Wallet",
+  "checkoutConfirm": "Confirm checkout",
+  "payPaidLess": "Paid is less than the total",
+  "payNonCashOver": "Electronic payments exceed the total",
+  "payInvalidAmount": "Invalid number",
+  "payDiscountOver": "Discount is larger than the bill",
+  "checkoutDone": "Checked out. Change: {change}",
+  "@checkoutDone": {
+    "placeholders": {
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "openShiftPrompt": "Open a shift before checking out",
+  "openShiftAction": "Open shift",
+  "actionCheckout": "Checkout",
+  "navFloor": "Floor",
+  "checkoutTotalChanged": "The bill was updated; check the total"
 }

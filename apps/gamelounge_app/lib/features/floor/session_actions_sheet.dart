@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gl_api/gl_api.dart';
 import 'package:gl_core/gl_core.dart';
 import 'package:gl_ui/gl_ui.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/error_text.dart';
@@ -147,6 +148,17 @@ class _SessionActionsSheetState extends ConsumerState<SessionActionsSheet> {
           title: Text(t.actionMove),
           enabled: !_busy,
           onTap: () => setState(() => _view = _View.move),
+        ),
+        ListTile(
+          key: const Key('action-checkout'),
+          leading: const Icon(Icons.point_of_sale_rounded, color: GlColors.teal),
+          title: Text(t.actionCheckout),
+          enabled: !_busy,
+          onTap: () {
+            final router = GoRouter.of(context);
+            Navigator.of(context).pop();
+            router.push('/checkout/${s.sessionId}');
+          },
         ),
         ListTile(
           key: const Key('action-items'),

@@ -44,13 +44,27 @@ class AuthController extends AsyncNotifier<AuthState?> {
     state = AsyncData(await _load());
   }
 
+  /// Where to go after the next sign-in, set when a session expired in the middle of something.
+  String? returnTo;
+
+  /// Returns [returnTo] once and forgets it.
+  String? takeReturnTo() {
+    final r = returnTo;
+    returnTo = null;
+    return r;
+  }
+
   Future<void> logout() async {
+    returnTo = null;
     await _api.logout();
     state = const AsyncData(null);
   }
 
-  /// The refresh token was rejected somewhere: back to the login screen.
-  void sessionExpired() => state = const AsyncData(null);
+  /// The refresh token was rejected somewhere: back to the login screen, then on to [returnTo].
+  void sessionExpired({String? returnTo}) {
+    this.returnTo = returnTo;
+    state = const AsyncData(null);
+  }
 
   Future<AuthState> _load() async {
     final me = await _api.me();

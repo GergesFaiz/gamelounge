@@ -146,4 +146,69 @@ class GlLocalizationsEn extends GlLocalizations {
 
   @override
   String get errorGeneric => 'Something went wrong. Try again';
+
+  @override
+  String get checkoutTitle => 'Checkout';
+
+  @override
+  String get checkoutTime => 'Play time';
+
+  @override
+  String get checkoutItems => 'Items';
+
+  @override
+  String get checkoutDiscount => 'Discount';
+
+  @override
+  String get checkoutTotal => 'Total';
+
+  @override
+  String get checkoutPaid => 'Paid';
+
+  @override
+  String get checkoutChange => 'Change due';
+
+  @override
+  String get payCash => 'Cash';
+
+  @override
+  String get payInstaPay => 'InstaPay';
+
+  @override
+  String get payWallet => 'Wallet';
+
+  @override
+  String get checkoutConfirm => 'Confirm checkout';
+
+  @override
+  String get payPaidLess => 'Paid is less than the total';
+
+  @override
+  String get payNonCashOver => 'Electronic payments exceed the total';
+
+  @override
+  String get payInvalidAmount => 'Invalid number';
+
+  @override
+  String get payDiscountOver => 'Discount is larger than the bill';
+
+  @override
+  String checkoutDone(String change) {
+    return 'Checked out. Change: $change';
+  }
+
+  @override
+  String get openShiftPrompt => 'Open a shift before checking out';
+
+  @override
+  String get openShiftAction => 'Open shift';
+
+  @override
+  String get actionCheckout => 'Checkout';
+
+  @override
+  String get navFloor => 'Floor';
+
+  @override
+  String get checkoutTotalChanged => 'The bill was updated; check the total';
 }

@@ -358,6 +358,132 @@ abstract class GlLocalizations {
   /// In ar, this message translates to:
   /// **'حصل خطأ، حاول تاني'**
   String get errorGeneric;
+
+  /// No description provided for @checkoutTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحساب'**
+  String get checkoutTitle;
+
+  /// No description provided for @checkoutTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت اللعب'**
+  String get checkoutTime;
+
+  /// No description provided for @checkoutItems.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلبات'**
+  String get checkoutItems;
+
+  /// No description provided for @checkoutDiscount.
+  ///
+  /// In ar, this message translates to:
+  /// **'خصم'**
+  String get checkoutDiscount;
+
+  /// No description provided for @checkoutTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي'**
+  String get checkoutTotal;
+
+  /// No description provided for @checkoutPaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدفوع'**
+  String get checkoutPaid;
+
+  /// No description provided for @checkoutChange.
+  ///
+  /// In ar, this message translates to:
+  /// **'الباقي للعميل'**
+  String get checkoutChange;
+
+  /// No description provided for @payCash.
+  ///
+  /// In ar, this message translates to:
+  /// **'كاش'**
+  String get payCash;
+
+  /// No description provided for @payInstaPay.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنستاباي'**
+  String get payInstaPay;
+
+  /// No description provided for @payWallet.
+  ///
+  /// In ar, this message translates to:
+  /// **'محفظة'**
+  String get payWallet;
+
+  /// No description provided for @checkoutConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد الحساب'**
+  String get checkoutConfirm;
+
+  /// No description provided for @payPaidLess.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدفوع أقل من الإجمالي'**
+  String get payPaidLess;
+
+  /// No description provided for @payNonCashOver.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع الإلكتروني أكبر من الإجمالي'**
+  String get payNonCashOver;
+
+  /// No description provided for @payInvalidAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم غير صحيح'**
+  String get payInvalidAmount;
+
+  /// No description provided for @payDiscountOver.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخصم أكبر من الحساب'**
+  String get payDiscountOver;
+
+  /// No description provided for @checkoutDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الحساب. الباقي {change}'**
+  String checkoutDone(String change);
+
+  /// No description provided for @openShiftPrompt.
+  ///
+  /// In ar, this message translates to:
+  /// **'لازم تفتح وردية قبل الحساب'**
+  String get openShiftPrompt;
+
+  /// No description provided for @openShiftAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح وردية'**
+  String get openShiftAction;
+
+  /// No description provided for @actionCheckout.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحساب'**
+  String get actionCheckout;
+
+  /// No description provided for @navFloor.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصالة'**
+  String get navFloor;
+
+  /// No description provided for @checkoutTotalChanged.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحساب اتحدّث، راجع الإجمالي'**
+  String get checkoutTotalChanged;
 }
 
 class _GlLocalizationsDelegate extends LocalizationsDelegate<GlLocalizations> {

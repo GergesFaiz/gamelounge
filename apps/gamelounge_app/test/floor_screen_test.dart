@@ -2,38 +2,15 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gamelounge_app/app/providers.dart';
 import 'package:gl_api/gl_api.dart';
 import 'package:gl_ui/gl_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/fake_backend.dart';
 import 'support/fake_realtime.dart';
+import 'support/floor_harness.dart';
 
-const floorPath = '/api/v1/branches/${FakeBackend.branchId}/floor';
-final serverNow = DateTime.utc(2026, 12, 13, 20);
 final guidRe = RegExp(r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$');
-
-late FakeBackend backend;
-late FakeRealtime rt;
-late DateTime deviceNow;
-
-/// Boots straight onto the cashier floor (stored tokens) with [devices].
-Future<void> pumpFloor(WidgetTester tester, List<Json> devices) async {
-  backend = FakeBackend()
-    ..signInAs(Role.cashier)
-    ..on('GET', floorPath, (_) => FakeResponse(200, {'serverNowUtc': serverNow.toIso8601String(), 'devices': devices}));
-  rt = FakeRealtime();
-  deviceNow = serverNow;
-  final tokens = MemoryTokenStore();
-  await tokens.write(const AuthTokens(accessToken: 'a', refreshToken: 'r'));
-  await pumpApp(tester, backend, tokens: tokens, overrides: [
-    floorRealtimeFactoryProvider.overrideWithValue(() => rt),
-    deviceClockProvider.overrideWithValue(() => deviceNow),
-  ]);
-}
-
-Finder card(String id) => find.byKey(Key('device-$id'));
 
 void main() {
   testWidgets('tapping_available_device_opens_start_sheet', (tester) async {

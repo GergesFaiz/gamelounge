@@ -146,4 +146,69 @@ class GlLocalizationsAr extends GlLocalizations {
 
   @override
   String get errorGeneric => 'حصل خطأ، حاول تاني';
+
+  @override
+  String get checkoutTitle => 'الحساب';
+
+  @override
+  String get checkoutTime => 'وقت اللعب';
+
+  @override
+  String get checkoutItems => 'الطلبات';
+
+  @override
+  String get checkoutDiscount => 'خصم';
+
+  @override
+  String get checkoutTotal => 'الإجمالي';
+
+  @override
+  String get checkoutPaid => 'المدفوع';
+
+  @override
+  String get checkoutChange => 'الباقي للعميل';
+
+  @override
+  String get payCash => 'كاش';
+
+  @override
+  String get payInstaPay => 'إنستاباي';
+
+  @override
+  String get payWallet => 'محفظة';
+
+  @override
+  String get checkoutConfirm => 'تأكيد الحساب';
+
+  @override
+  String get payPaidLess => 'المدفوع أقل من الإجمالي';
+
+  @override
+  String get payNonCashOver => 'الدفع الإلكتروني أكبر من الإجمالي';
+
+  @override
+  String get payInvalidAmount => 'رقم غير صحيح';
+
+  @override
+  String get payDiscountOver => 'الخصم أكبر من الحساب';
+
+  @override
+  String checkoutDone(String change) {
+    return 'تم الحساب. الباقي $change';
+  }
+
+  @override
+  String get openShiftPrompt => 'لازم تفتح وردية قبل الحساب';
+
+  @override
+  String get openShiftAction => 'فتح وردية';
+
+  @override
+  String get actionCheckout => 'الحساب';
+
+  @override
+  String get navFloor => 'الصالة';
+
+  @override
+  String get checkoutTotalChanged => 'الحساب اتحدّث، راجع الإجمالي';
 }

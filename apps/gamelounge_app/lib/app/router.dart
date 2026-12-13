@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../features/auth/auth_controller.dart';
+import '../features/checkout/checkout_screen.dart';
 import '../features/auth/login_screen.dart';
 import '../features/dashboard/dashboard_screen.dart';
 import '../features/floor/floor_screen.dart';
@@ -13,11 +14,11 @@ const managerOnly = ['/dashboard', '/staff', '/reports'];
 String homeFor(AuthState s) => s.role.canManage ? '/dashboard' : '/floor';
 
 /// Where [location] must go given [auth]; null means stay.
-String? authRedirect(AsyncValue<AuthState?> auth, String location) {
+String? authRedirect(AsyncValue<AuthState?> auth, String location, {String? Function()? takeReturnTo}) {
   if (!auth.hasValue && auth.isLoading) return location == '/splash' ? null : '/splash';
   final user = auth.value;
   if (user == null) return location == '/login' ? null : '/login';
-  if (location == '/login' || location == '/splash') return homeFor(user);
+  if (location == '/login' || location == '/splash') return takeReturnTo?.call() ?? homeFor(user);
   if (!user.role.canManage && managerOnly.any((p) => location == p || location.startsWith('$p/'))) return '/floor';
   return null;
 }
@@ -28,7 +29,11 @@ final routerProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
     initialLocation: '/splash',
     refreshListenable: refresh,
-    redirect: (context, state) => authRedirect(ref.read(authControllerProvider), state.matchedLocation),
+    redirect: (context, state) => authRedirect(
+      ref.read(authControllerProvider),
+      state.matchedLocation,
+      takeReturnTo: ref.read(authControllerProvider.notifier).takeReturnTo,
+    ),
     routes: [
       GoRoute(
         path: '/splash',
@@ -37,6 +42,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
       GoRoute(path: '/floor', builder: (context, state) => const FloorScreen()),
       GoRoute(path: '/dashboard', builder: (context, state) => const DashboardScreen()),
+      GoRoute(
+        path: '/checkout/:sessionId',
+        builder: (context, state) => CheckoutScreen(sessionId: state.pathParameters['sessionId']!),
+      ),
     ],
   );
   ref.onDispose(() {

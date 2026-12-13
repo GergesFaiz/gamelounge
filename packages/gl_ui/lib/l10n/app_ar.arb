@@ -57,5 +57,33 @@
   },
   "noProducts": "مفيش منتجات. المالك يقدر يضيفها.",
   "back": "رجوع",
-  "errorGeneric": "حصل خطأ، حاول تاني"
+  "errorGeneric": "حصل خطأ، حاول تاني",
+  "checkoutTitle": "الحساب",
+  "checkoutTime": "وقت اللعب",
+  "checkoutItems": "الطلبات",
+  "checkoutDiscount": "خصم",
+  "checkoutTotal": "الإجمالي",
+  "checkoutPaid": "المدفوع",
+  "checkoutChange": "الباقي للعميل",
+  "payCash": "كاش",
+  "payInstaPay": "إنستاباي",
+  "payWallet": "محفظة",
+  "checkoutConfirm": "تأكيد الحساب",
+  "payPaidLess": "المدفوع أقل من الإجمالي",
+  "payNonCashOver": "الدفع الإلكتروني أكبر من الإجمالي",
+  "payInvalidAmount": "رقم غير صحيح",
+  "payDiscountOver": "الخصم أكبر من الحساب",
+  "checkoutDone": "تم الحساب. الباقي {change}",
+  "@checkoutDone": {
+    "placeholders": {
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "openShiftPrompt": "لازم تفتح وردية قبل الحساب",
+  "openShiftAction": "فتح وردية",
+  "actionCheckout": "الحساب",
+  "navFloor": "الصالة",
+  "checkoutTotalChanged": "الحساب اتحدّث، راجع الإجمالي"
 }
