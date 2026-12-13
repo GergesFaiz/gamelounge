@@ -1,0 +1,113 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gl_api/gl_api.dart';
+import 'package:gl_core/gl_core.dart';
+
+import '../../app/providers.dart';
+
+class FloorState {
+  const FloorState({required this.devices, required this.clock, required this.connection});
+
+  final List<DeviceStateDto> devices;
+
+  /// From the latest snapshot. Pushes carry no server time, so they reuse it.
+  final ServerClock clock;
+  final ConnectionStatus connection;
+
+  FloorState copyWith({List<DeviceStateDto>? devices, ServerClock? clock, ConnectionStatus? connection}) =>
+      FloorState(devices: devices ?? this.devices, clock: clock ?? this.clock, connection: connection ?? this.connection);
+}
+
+/// Poll interval while the realtime hub is down.
+const floorPollInterval = Duration(seconds: 5);
+
+final floorControllerProvider =
+    AsyncNotifierProvider.autoDispose.family<FloorController, FloorState, String>(FloorController.new);
+
+/// One branch's floor: a snapshot, then pushes merged in; the snapshot is reloaded on every (re)connect,
+/// and polled every [floorPollInterval] while the hub is down.
+class FloorController extends AsyncNotifier<FloorState> {
+  FloorController(this.branchId);
+
+  final String branchId;
+  Timer? _poll;
+  bool _loading = false;
+
+  @override
+  Future<FloorState> build() async {
+    final rt = ref.read(floorRealtimeFactoryProvider)();
+    final subs = [
+      rt.deviceChanges().listen(_merge),
+      rt.status().listen(_onStatus),
+    ];
+    ref.onDispose(() {
+      _poll?.cancel();
+      for (final s in subs) {
+        unawaited(s.cancel());
+      }
+      unawaited(rt.close());
+    });
+
+    final first = await _snapshot(rt.current);
+    unawaited(rt.join(branchId));
+    if (rt.current != ConnectionStatus.connected) _startPolling();
+    return first;
+  }
+
+  Future<FloorState> _snapshot(ConnectionStatus connection) async {
+    final snap = await ref.read(apiProvider).floor(branchId);
+    final deviceClock = ref.read(deviceClockProvider);
+    return FloorState(
+      devices: snap.devices,
+      clock: ServerClock.fromSnapshot(serverNowUtc: snap.serverNowUtc, deviceNowUtc: deviceClock(), deviceClock: deviceClock),
+      connection: connection,
+    );
+  }
+
+  /// Reloads the snapshot; on failure the last known floor stays on screen.
+  Future<void> reload() async {
+    final current = state.value;
+    if (_loading || current == null) return;
+    _loading = true;
+    try {
+      final fresh = await _snapshot(current.connection);
+      final now = state.value;
+      if (now != null) state = AsyncData(fresh.copyWith(connection: now.connection));
+    } on SessionExpired {
+      ref.read(authControllerProvider.notifier).sessionExpired();
+    } on Exception {
+      // Offline or server error: keep showing the last floor; the next poll or reconnect retries.
+    } finally {
+      _loading = false;
+    }
+  }
+
+  void _merge(DeviceStateDto d) {
+    final s = state.value;
+    if (s == null) return;
+    final i = s.devices.indexWhere((x) => x.deviceId == d.deviceId);
+    final devices = [...s.devices];
+    if (i < 0) {
+      devices.add(d);
+    } else {
+      devices[i] = d;
+    }
+    state = AsyncData(s.copyWith(devices: devices));
+  }
+
+  void _onStatus(ConnectionStatus c) {
+    final s = state.value;
+    if (s != null) state = AsyncData(s.copyWith(connection: c));
+    if (c == ConnectionStatus.connected) {
+      _poll?.cancel();
+      _poll = null;
+      // Pushes sent while we were away are lost: re-read the whole floor.
+      unawaited(reload());
+    } else if (c != ConnectionStatus.closed) {
+      _startPolling();
+    }
+  }
+
+  void _startPolling() => _poll ??= Timer.periodic(floorPollInterval, (_) => reload());
+}

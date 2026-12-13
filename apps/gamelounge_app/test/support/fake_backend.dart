@@ -9,7 +9,6 @@ import 'package:gamelounge_app/app/app.dart';
 import 'package:gamelounge_app/app/providers.dart';
 import 'package:gl_api/gl_api.dart';
 
-typedef Json = Map<String, dynamic>;
 
 class FakeResponse {
   FakeResponse(this.status, [this.body]);

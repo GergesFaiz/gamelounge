@@ -24,3 +24,12 @@ final dioProvider = Provider<Dio>((ref) {
 });
 
 final apiProvider = Provider<GlApi>((ref) => GlApi(dio: ref.watch(dioProvider), tokens: ref.watch(tokenStoreProvider)));
+
+/// Device wall clock; overridden in tests. Timers never use it directly, only through a ServerClock.
+final deviceClockProvider = Provider<DateTime Function()>((ref) => () => DateTime.now().toUtc());
+
+/// Opens a fresh realtime connection; the floor controller owns and closes it.
+final floorRealtimeFactoryProvider = Provider<FloorRealtime Function()>((ref) {
+  final tokens = ref.watch(tokenStoreProvider);
+  return () => SignalRFloorRealtime(baseUrl: apiBaseUrl, accessToken: () async => (await tokens.read())?.accessToken);
+});
