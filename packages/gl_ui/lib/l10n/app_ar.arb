@@ -22,5 +22,40 @@
   "errorRequired": "مطلوب",
   "logout": "تسجيل الخروج",
   "floorTitle": "الصالة",
-  "dashboardTitle": "لوحة التحكم"
+  "dashboardTitle": "لوحة التحكم",
+  "floorReconnecting": "جاري إعادة الاتصال… البيانات بتتحدّث كل ٥ ثواني",
+  "floorNoBranch": "مفيش فروع لسه. اطلب من المالك يضيف فرع.",
+  "floorEmpty": "مفيش أجهزة في الفرع ده لسه.",
+  "retry": "حاول تاني",
+  "startSessionTitle": "بدء جلسة",
+  "modeSingle": "سينجل",
+  "modeMulti": "مالتي",
+  "controllersLabel": "عدد الدراعات",
+  "startSessionSubmit": "ابدأ",
+  "actionPause": "إيقاف مؤقت",
+  "actionResume": "استكمال",
+  "actionChangeModeTo": "تحويل إلى {mode}",
+  "@actionChangeModeTo": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "actionMove": "نقل لجهاز تاني",
+  "actionAddItems": "إضافة طلبات",
+  "moveTitle": "اختار الجهاز",
+  "moveNoTargets": "مفيش أجهزة متاحة دلوقتي",
+  "itemsTitle": "الطلبات",
+  "itemAdded": "اتضاف {name}",
+  "@itemAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noProducts": "مفيش منتجات. المالك يقدر يضيفها.",
+  "back": "رجوع",
+  "errorGeneric": "حصل خطأ، حاول تاني"
 }

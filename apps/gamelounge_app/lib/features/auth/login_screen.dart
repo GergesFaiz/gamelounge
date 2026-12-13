@@ -3,6 +3,7 @@ import 'package:gl_api/gl_api.dart';
 import 'package:gl_ui/gl_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/error_text.dart';
 import 'auth_controller.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -37,9 +38,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     try {
       await ref.read(authControllerProvider.notifier).login(_phone.text, _password.text);
     } on ApiError catch (e) {
-      error = e.status == 401 ? t.loginWrongCredentials : e.message;
-    } on ApiUnreachable {
-      error = t.errorUnreachable;
+      error = e.status == 401 ? t.loginWrongCredentials : errorText(e, t);
+    } on ApiUnreachable catch (e) {
+      error = errorText(e, t);
     }
     if (!mounted) return;
     setState(() {

@@ -22,5 +22,40 @@
   "errorRequired": "Required",
   "logout": "Sign out",
   "floorTitle": "Floor",
-  "dashboardTitle": "Dashboard"
+  "dashboardTitle": "Dashboard",
+  "floorReconnecting": "Reconnecting… the floor refreshes every 5 seconds",
+  "floorNoBranch": "No branches yet. Ask the owner to add one.",
+  "floorEmpty": "No devices in this branch yet.",
+  "retry": "Try again",
+  "startSessionTitle": "Start session",
+  "modeSingle": "Single",
+  "modeMulti": "Multi",
+  "controllersLabel": "Controllers",
+  "startSessionSubmit": "Start",
+  "actionPause": "Pause",
+  "actionResume": "Resume",
+  "actionChangeModeTo": "Switch to {mode}",
+  "@actionChangeModeTo": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "actionMove": "Move to another device",
+  "actionAddItems": "Add items",
+  "moveTitle": "Choose a device",
+  "moveNoTargets": "No device is free right now",
+  "itemsTitle": "Items",
+  "itemAdded": "Added {name}",
+  "@itemAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noProducts": "No products yet. The owner can add them.",
+  "back": "Back",
+  "errorGeneric": "Something went wrong. Try again"
 }

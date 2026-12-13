@@ -3,5 +3,6 @@ library;
 
 export 'billing.dart';
 export 'digits.dart';
+export 'guid.dart';
 export 'money.dart';
 export 'server_clock.dart';

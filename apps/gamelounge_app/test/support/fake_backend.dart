@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gamelounge_app/app/app.dart';
 import 'package:gamelounge_app/app/providers.dart';
@@ -69,13 +70,14 @@ class FakeBackend implements HttpClientAdapter {
 }
 
 /// Pumps the whole app against [backend], with tokens kept in memory.
-Future<TokenStore> pumpApp(WidgetTester tester, FakeBackend backend, {TokenStore? tokens}) async {
+Future<TokenStore> pumpApp(WidgetTester tester, FakeBackend backend, {TokenStore? tokens, List<Override> overrides = const []}) async {
   final store = tokens ?? MemoryTokenStore();
   final dio = Dio(BaseOptions(baseUrl: 'http://api.test'))..httpClientAdapter = backend;
   await tester.pumpWidget(ProviderScope(
     overrides: [
       tokenStoreProvider.overrideWithValue(store),
       dioProvider.overrideWithValue(dio),
+      ...overrides,
     ],
     child: const GameLoungeApp(),
   ));

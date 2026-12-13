@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:dio/dio.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,50 +7,10 @@ import 'package:gamelounge_app/features/floor/floor_controller.dart';
 import 'package:gl_api/gl_api.dart';
 
 import 'support/fake_backend.dart';
-
-class FakeRealtime implements FloorRealtime {
-  final changes = StreamController<DeviceStateDto>.broadcast(sync: true);
-  final statuses = StreamController<ConnectionStatus>.broadcast(sync: true);
-  final joined = <String>[];
-  var closed = false;
-  @override
-  ConnectionStatus current = ConnectionStatus.connecting;
-
-  void set(ConnectionStatus s) {
-    current = s;
-    statuses.add(s);
-  }
-
-  @override
-  Stream<DeviceStateDto> deviceChanges() => changes.stream;
-  @override
-  Stream<ConnectionStatus> status() => statuses.stream;
-  @override
-  Future<void> join(String branchId) async => joined.add(branchId);
-  @override
-  Future<void> close() async => closed = true;
-}
+import 'support/fake_realtime.dart';
 
 final serverNow = DateTime.utc(2026, 12, 13, 20);
 const floorPath = '/api/v1/branches/b1/floor';
-
-Json device(String id, {String status = 'Available', DateTime? startedAt}) => {
-      'deviceId': id,
-      'name': 'PS $id',
-      'kind': 'Ps5',
-      'status': status,
-      'session': startedAt == null
-          ? null
-          : {
-              'sessionId': 's-$id',
-              'status': 'Running',
-              'mode': 'Single',
-              'controllers': 2,
-              'segments': [
-                {'deviceId': id, 'mode': 'Single', 'ratePerHour': 30, 'startedAtUtc': startedAt.toIso8601String(), 'endedAtUtc': null},
-              ],
-            },
-    };
 
 void main() {
   late FakeBackend backend;
@@ -62,7 +20,7 @@ void main() {
 
   void boot(FakeAsync async, {List<Json>? devices}) {
     backend = FakeBackend()
-      ..on('GET', floorPath, (_) => FakeResponse(200, {'serverNowUtc': serverNow.toIso8601String(), 'devices': devices ?? [device('d1'), device('d2')]}));
+      ..on('GET', floorPath, (_) => FakeResponse(200, {'serverNowUtc': serverNow.toIso8601String(), 'devices': devices ?? [deviceJson('d1'), deviceJson('d2')]}));
     rt = FakeRealtime();
     final dio = Dio(BaseOptions(baseUrl: 'http://api.test'))..httpClientAdapter = backend;
     container = ProviderContainer(overrides: [
@@ -85,7 +43,7 @@ void main() {
       expect(state().devices.map((d) => d.status), [DeviceStatus.available, DeviceStatus.available]);
       expect(rt.joined, ['b1']);
 
-      rt.changes.add(DeviceStateDto.fromJson(device('d2', status: 'Running', startedAt: serverNow)));
+      rt.changes.add(DeviceStateDto.fromJson(deviceJson('d2', status: 'Running', startedAt: serverNow)));
       async.elapse(const Duration(milliseconds: 10));
 
       expect(state().devices.map((d) => d.status), [DeviceStatus.available, DeviceStatus.running]);
@@ -96,7 +54,7 @@ void main() {
   test('device_clock_10_minutes_fast_still_yields_server_elapsed', () {
     fakeAsync((async) {
       deviceNow = serverNow.add(const Duration(minutes: 10));
-      boot(async, devices: [device('d1', status: 'Running', startedAt: serverNow.subtract(const Duration(hours: 1)))]);
+      boot(async, devices: [deviceJson('d1', status: 'Running', startedAt: serverNow.subtract(const Duration(hours: 1)))]);
 
       final s = state();
       expect(s.clock.nowUtc(), serverNow);

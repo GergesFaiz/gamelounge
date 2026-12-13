@@ -78,4 +78,72 @@ class GlLocalizationsEn extends GlLocalizations {
 
   @override
   String get dashboardTitle => 'Dashboard';
+
+  @override
+  String get floorReconnecting =>
+      'Reconnecting… the floor refreshes every 5 seconds';
+
+  @override
+  String get floorNoBranch => 'No branches yet. Ask the owner to add one.';
+
+  @override
+  String get floorEmpty => 'No devices in this branch yet.';
+
+  @override
+  String get retry => 'Try again';
+
+  @override
+  String get startSessionTitle => 'Start session';
+
+  @override
+  String get modeSingle => 'Single';
+
+  @override
+  String get modeMulti => 'Multi';
+
+  @override
+  String get controllersLabel => 'Controllers';
+
+  @override
+  String get startSessionSubmit => 'Start';
+
+  @override
+  String get actionPause => 'Pause';
+
+  @override
+  String get actionResume => 'Resume';
+
+  @override
+  String actionChangeModeTo(String mode) {
+    return 'Switch to $mode';
+  }
+
+  @override
+  String get actionMove => 'Move to another device';
+
+  @override
+  String get actionAddItems => 'Add items';
+
+  @override
+  String get moveTitle => 'Choose a device';
+
+  @override
+  String get moveNoTargets => 'No device is free right now';
+
+  @override
+  String get itemsTitle => 'Items';
+
+  @override
+  String itemAdded(String name) {
+    return 'Added $name';
+  }
+
+  @override
+  String get noProducts => 'No products yet. The owner can add them.';
+
+  @override
+  String get back => 'Back';
+
+  @override
+  String get errorGeneric => 'Something went wrong. Try again';
 }

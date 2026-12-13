@@ -232,6 +232,132 @@ abstract class GlLocalizations {
   /// In ar, this message translates to:
   /// **'لوحة التحكم'**
   String get dashboardTitle;
+
+  /// No description provided for @floorReconnecting.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاري إعادة الاتصال… البيانات بتتحدّث كل ٥ ثواني'**
+  String get floorReconnecting;
+
+  /// No description provided for @floorNoBranch.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش فروع لسه. اطلب من المالك يضيف فرع.'**
+  String get floorNoBranch;
+
+  /// No description provided for @floorEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش أجهزة في الفرع ده لسه.'**
+  String get floorEmpty;
+
+  /// No description provided for @retry.
+  ///
+  /// In ar, this message translates to:
+  /// **'حاول تاني'**
+  String get retry;
+
+  /// No description provided for @startSessionTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدء جلسة'**
+  String get startSessionTitle;
+
+  /// No description provided for @modeSingle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سينجل'**
+  String get modeSingle;
+
+  /// No description provided for @modeMulti.
+  ///
+  /// In ar, this message translates to:
+  /// **'مالتي'**
+  String get modeMulti;
+
+  /// No description provided for @controllersLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد الدراعات'**
+  String get controllersLabel;
+
+  /// No description provided for @startSessionSubmit.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ'**
+  String get startSessionSubmit;
+
+  /// No description provided for @actionPause.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف مؤقت'**
+  String get actionPause;
+
+  /// No description provided for @actionResume.
+  ///
+  /// In ar, this message translates to:
+  /// **'استكمال'**
+  String get actionResume;
+
+  /// No description provided for @actionChangeModeTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحويل إلى {mode}'**
+  String actionChangeModeTo(String mode);
+
+  /// No description provided for @actionMove.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقل لجهاز تاني'**
+  String get actionMove;
+
+  /// No description provided for @actionAddItems.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة طلبات'**
+  String get actionAddItems;
+
+  /// No description provided for @moveTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار الجهاز'**
+  String get moveTitle;
+
+  /// No description provided for @moveNoTargets.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش أجهزة متاحة دلوقتي'**
+  String get moveNoTargets;
+
+  /// No description provided for @itemsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلبات'**
+  String get itemsTitle;
+
+  /// No description provided for @itemAdded.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتضاف {name}'**
+  String itemAdded(String name);
+
+  /// No description provided for @noProducts.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش منتجات. المالك يقدر يضيفها.'**
+  String get noProducts;
+
+  /// No description provided for @back.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجوع'**
+  String get back;
+
+  /// No description provided for @errorGeneric.
+  ///
+  /// In ar, this message translates to:
+  /// **'حصل خطأ، حاول تاني'**
+  String get errorGeneric;
 }
 
 class _GlLocalizationsDelegate extends LocalizationsDelegate<GlLocalizations> {

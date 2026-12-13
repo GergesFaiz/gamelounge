@@ -78,4 +78,72 @@ class GlLocalizationsAr extends GlLocalizations {
 
   @override
   String get dashboardTitle => 'لوحة التحكم';
+
+  @override
+  String get floorReconnecting =>
+      'جاري إعادة الاتصال… البيانات بتتحدّث كل ٥ ثواني';
+
+  @override
+  String get floorNoBranch => 'مفيش فروع لسه. اطلب من المالك يضيف فرع.';
+
+  @override
+  String get floorEmpty => 'مفيش أجهزة في الفرع ده لسه.';
+
+  @override
+  String get retry => 'حاول تاني';
+
+  @override
+  String get startSessionTitle => 'بدء جلسة';
+
+  @override
+  String get modeSingle => 'سينجل';
+
+  @override
+  String get modeMulti => 'مالتي';
+
+  @override
+  String get controllersLabel => 'عدد الدراعات';
+
+  @override
+  String get startSessionSubmit => 'ابدأ';
+
+  @override
+  String get actionPause => 'إيقاف مؤقت';
+
+  @override
+  String get actionResume => 'استكمال';
+
+  @override
+  String actionChangeModeTo(String mode) {
+    return 'تحويل إلى $mode';
+  }
+
+  @override
+  String get actionMove => 'نقل لجهاز تاني';
+
+  @override
+  String get actionAddItems => 'إضافة طلبات';
+
+  @override
+  String get moveTitle => 'اختار الجهاز';
+
+  @override
+  String get moveNoTargets => 'مفيش أجهزة متاحة دلوقتي';
+
+  @override
+  String get itemsTitle => 'الطلبات';
+
+  @override
+  String itemAdded(String name) {
+    return 'اتضاف $name';
+  }
+
+  @override
+  String get noProducts => 'مفيش منتجات. المالك يقدر يضيفها.';
+
+  @override
+  String get back => 'رجوع';
+
+  @override
+  String get errorGeneric => 'حصل خطأ، حاول تاني';
 }
