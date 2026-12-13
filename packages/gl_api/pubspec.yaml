@@ -9,6 +9,9 @@ environment:
 
 # Add regular dependencies here.
 dependencies:
+  dio: ^5.11.1
+  gl_core:
+    path: ../gl_core
   # path: ^1.9.0
 
 dev_dependencies:
