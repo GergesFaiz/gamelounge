@@ -488,4 +488,120 @@ class GlLocalizationsEn extends GlLocalizations {
   String shiftLabel(String n) {
     return 'Shift $n';
   }
+
+  @override
+  String get quickSale => 'Quick sale';
+
+  @override
+  String get quickSalePayNow => 'Pay now';
+
+  @override
+  String get quickSaleAddToDevice => 'Add to a device';
+
+  @override
+  String get quickSalePickDevice => 'Pick a device';
+
+  @override
+  String get quickSaleDone => 'Sale done';
+
+  @override
+  String get ordersTitle => 'Orders';
+
+  @override
+  String get ordersEmpty => 'No new orders';
+
+  @override
+  String ordersPendingSemantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pending orders',
+      one: '1 pending order',
+      zero: 'No pending orders',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get orderAccept => 'Accept';
+
+  @override
+  String get orderReject => 'Reject';
+
+  @override
+  String get orderRejectReasonOutOfStock => 'Out of stock';
+
+  @override
+  String get orderRejectReasonWrongOrder => 'Wrong order';
+
+  @override
+  String get orderRejectReasonDuplicate => 'Duplicate order';
+
+  @override
+  String get orderRejectReasonOther => 'Other reason';
+
+  @override
+  String get orderRejectNoteHint => 'Add a note for the player (optional)';
+
+  @override
+  String get orderFromQr => 'QR order';
+
+  @override
+  String get orderNewNotificationTitle => 'New order';
+
+  @override
+  String orderNewNotificationBody(String device) {
+    return 'New order from $device';
+  }
+
+  @override
+  String get checkoutPendingOrders => 'This device still has pending orders';
+
+  @override
+  String get qrCodesTitle => 'QR codes';
+
+  @override
+  String get qrCreate => 'Create code';
+
+  @override
+  String get qrRotate => 'Replace code';
+
+  @override
+  String get qrRotateConfirm => 'The old code will stop working. Continue?';
+
+  @override
+  String get qrDisable => 'Turn off code';
+
+  @override
+  String get qrPrintSheet => 'Print code sheet';
+
+  @override
+  String get qrPausedSwitch => 'Pause incoming orders';
+
+  @override
+  String get qrNoCode => 'No code for this device';
+
+  @override
+  String get voidsTitle => 'Removed items';
+
+  @override
+  String get voidsRemovedItem => 'Item removed';
+
+  @override
+  String get voidsRejectedOrder => 'Order rejected';
+
+  @override
+  String voidsToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count removals today',
+      one: '1 removal today',
+      zero: 'Nothing removed today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get revenueCounter => 'Counter sales';
 }

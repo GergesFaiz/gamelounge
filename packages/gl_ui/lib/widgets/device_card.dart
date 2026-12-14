@@ -16,6 +16,7 @@ class DeviceCard extends StatelessWidget {
     required this.state,
     this.elapsed,
     this.accrued,
+    this.pendingOrders = 0,
     this.onTap,
   });
 
@@ -24,6 +25,7 @@ class DeviceCard extends StatelessWidget {
   final DeviceVisualState state;
   final Duration? elapsed;
   final Money? accrued;
+  final int pendingOrders;
   final VoidCallback? onTap;
 
   static IconData iconFor(DeviceKind k) => switch (k) {
@@ -78,6 +80,24 @@ class DeviceCard extends StatelessWidget {
                         style: const TextStyle(color: GlColors.text, fontSize: 16, fontWeight: FontWeight.w700),
                       ),
                     ),
+                    if (pendingOrders > 0) ...[
+                      const SizedBox(width: 6),
+                      Semantics(
+                        label: l.ordersPendingSemantics(pendingOrders),
+                        excludeSemantics: true,
+                        child: Container(
+                          key: const Key('device-pending-orders'),
+                          constraints: const BoxConstraints(minWidth: 20),
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                          decoration: BoxDecoration(color: GlColors.coral, borderRadius: BorderRadius.circular(10)),
+                          child: Text(
+                            localizeDigits('$pendingOrders', lang),
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(color: GlColors.background, fontSize: 12, fontWeight: FontWeight.w800),
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
                 const SizedBox(height: 2),

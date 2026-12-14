@@ -36,6 +36,24 @@ void main() {
     expect(Directionality.of(tester.element(find.byType(DeviceCard))), TextDirection.rtl);
   });
 
+  testWidgets('device_card_shows_pending_orders_badge', (tester) async {
+    await tester.pumpWidget(wrap(const DeviceCard(
+      name: 'PS5-1',
+      kind: DeviceKind.ps5,
+      state: DeviceVisualState.running,
+      pendingOrders: 2,
+    )));
+    expect(find.byKey(const Key('device-pending-orders')), findsOneWidget);
+    expect(find.text('٢'), findsOneWidget);
+
+    await tester.pumpWidget(wrap(const DeviceCard(
+      name: 'PS5-1',
+      kind: DeviceKind.ps5,
+      state: DeviceVisualState.running,
+    )));
+    expect(find.byKey(const Key('device-pending-orders')), findsNothing);
+  });
+
   testWidgets('available_card_has_no_timer_and_is_tappable', (tester) async {
     var taps = 0;
     await tester.pumpWidget(wrap(DeviceCard(

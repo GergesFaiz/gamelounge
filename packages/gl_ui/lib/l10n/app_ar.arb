@@ -201,5 +201,58 @@
         "type": "String"
       }
     }
-  }
+  },
+  "quickSale": "بيع سريع",
+  "quickSalePayNow": "ادفع دلوقتي",
+  "quickSaleAddToDevice": "ضيف على جهاز",
+  "quickSalePickDevice": "اختار الجهاز",
+  "quickSaleDone": "تم البيع",
+  "ordersTitle": "الطلبات",
+  "ordersEmpty": "مفيش طلبات جديدة",
+  "ordersPendingSemantics": "{count, plural, =0{مفيش طلبات معلّقة} =1{طلب واحد معلّق} =2{طلبين معلّقين} few{{count} طلبات معلّقة} many{{count} طلب معلّق} other{{count} طلب معلّق}}",
+  "@ordersPendingSemantics": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "orderAccept": "قبول",
+  "orderReject": "رفض",
+  "orderRejectReasonOutOfStock": "خلص من عندنا",
+  "orderRejectReasonWrongOrder": "الطلب غلط",
+  "orderRejectReasonDuplicate": "الطلب مكرر",
+  "orderRejectReasonOther": "سبب تاني",
+  "orderRejectNoteHint": "اكتب ملاحظة للزبون (اختياري)",
+  "orderFromQr": "طلب من الـQR",
+  "orderNewNotificationTitle": "طلب جديد",
+  "orderNewNotificationBody": "طلب جديد من {device}",
+  "@orderNewNotificationBody": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "checkoutPendingOrders": "في طلبات لسه معلّقة على الجهاز ده",
+  "qrCodesTitle": "أكواد الـQR",
+  "qrCreate": "اعمل كود",
+  "qrRotate": "غيّر الكود",
+  "qrRotateConfirm": "الكود القديم هيبطل يشتغل. تكمل؟",
+  "qrDisable": "وقّف الكود",
+  "qrPrintSheet": "اطبع ورقة الأكواد",
+  "qrPausedSwitch": "إيقاف استقبال الطلبات مؤقتًا",
+  "qrNoCode": "مفيش كود للجهاز ده",
+  "voidsTitle": "المحذوفات",
+  "voidsRemovedItem": "صنف اتشال",
+  "voidsRejectedOrder": "طلب مرفوض",
+  "voidsToday": "{count, plural, =0{مفيش محذوفات النهارده} =1{محذوف واحد النهارده} =2{محذوفين النهارده} few{{count} محذوفات النهارده} many{{count} محذوف النهارده} other{{count} محذوف النهارده}}",
+  "@voidsToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "revenueCounter": "مبيعات الكاونتر"
 }

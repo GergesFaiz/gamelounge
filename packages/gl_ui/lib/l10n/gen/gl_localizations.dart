@@ -1012,6 +1012,198 @@ abstract class GlLocalizations {
   /// In ar, this message translates to:
   /// **'وردية {n}'**
   String shiftLabel(String n);
+
+  /// No description provided for @quickSale.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيع سريع'**
+  String get quickSale;
+
+  /// No description provided for @quickSalePayNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادفع دلوقتي'**
+  String get quickSalePayNow;
+
+  /// No description provided for @quickSaleAddToDevice.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف على جهاز'**
+  String get quickSaleAddToDevice;
+
+  /// No description provided for @quickSalePickDevice.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار الجهاز'**
+  String get quickSalePickDevice;
+
+  /// No description provided for @quickSaleDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم البيع'**
+  String get quickSaleDone;
+
+  /// No description provided for @ordersTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلبات'**
+  String get ordersTitle;
+
+  /// No description provided for @ordersEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش طلبات جديدة'**
+  String get ordersEmpty;
+
+  /// No description provided for @ordersPendingSemantics.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{مفيش طلبات معلّقة} =1{طلب واحد معلّق} =2{طلبين معلّقين} few{{count} طلبات معلّقة} many{{count} طلب معلّق} other{{count} طلب معلّق}}'**
+  String ordersPendingSemantics(int count);
+
+  /// No description provided for @orderAccept.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبول'**
+  String get orderAccept;
+
+  /// No description provided for @orderReject.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفض'**
+  String get orderReject;
+
+  /// No description provided for @orderRejectReasonOutOfStock.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلص من عندنا'**
+  String get orderRejectReasonOutOfStock;
+
+  /// No description provided for @orderRejectReasonWrongOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلب غلط'**
+  String get orderRejectReasonWrongOrder;
+
+  /// No description provided for @orderRejectReasonDuplicate.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلب مكرر'**
+  String get orderRejectReasonDuplicate;
+
+  /// No description provided for @orderRejectReasonOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبب تاني'**
+  String get orderRejectReasonOther;
+
+  /// No description provided for @orderRejectNoteHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب ملاحظة للزبون (اختياري)'**
+  String get orderRejectNoteHint;
+
+  /// No description provided for @orderFromQr.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب من الـQR'**
+  String get orderFromQr;
+
+  /// No description provided for @orderNewNotificationTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب جديد'**
+  String get orderNewNotificationTitle;
+
+  /// No description provided for @orderNewNotificationBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب جديد من {device}'**
+  String orderNewNotificationBody(String device);
+
+  /// No description provided for @checkoutPendingOrders.
+  ///
+  /// In ar, this message translates to:
+  /// **'في طلبات لسه معلّقة على الجهاز ده'**
+  String get checkoutPendingOrders;
+
+  /// No description provided for @qrCodesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكواد الـQR'**
+  String get qrCodesTitle;
+
+  /// No description provided for @qrCreate.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعمل كود'**
+  String get qrCreate;
+
+  /// No description provided for @qrRotate.
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّر الكود'**
+  String get qrRotate;
+
+  /// No description provided for @qrRotateConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكود القديم هيبطل يشتغل. تكمل؟'**
+  String get qrRotateConfirm;
+
+  /// No description provided for @qrDisable.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقّف الكود'**
+  String get qrDisable;
+
+  /// No description provided for @qrPrintSheet.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطبع ورقة الأكواد'**
+  String get qrPrintSheet;
+
+  /// No description provided for @qrPausedSwitch.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف استقبال الطلبات مؤقتًا'**
+  String get qrPausedSwitch;
+
+  /// No description provided for @qrNoCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش كود للجهاز ده'**
+  String get qrNoCode;
+
+  /// No description provided for @voidsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحذوفات'**
+  String get voidsTitle;
+
+  /// No description provided for @voidsRemovedItem.
+  ///
+  /// In ar, this message translates to:
+  /// **'صنف اتشال'**
+  String get voidsRemovedItem;
+
+  /// No description provided for @voidsRejectedOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب مرفوض'**
+  String get voidsRejectedOrder;
+
+  /// No description provided for @voidsToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{مفيش محذوفات النهارده} =1{محذوف واحد النهارده} =2{محذوفين النهارده} few{{count} محذوفات النهارده} many{{count} محذوف النهارده} other{{count} محذوف النهارده}}'**
+  String voidsToday(int count);
+
+  /// No description provided for @revenueCounter.
+  ///
+  /// In ar, this message translates to:
+  /// **'مبيعات الكاونتر'**
+  String get revenueCounter;
 }
 
 class _GlLocalizationsDelegate extends LocalizationsDelegate<GlLocalizations> {

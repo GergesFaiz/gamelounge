@@ -485,4 +485,126 @@ class GlLocalizationsAr extends GlLocalizations {
   String shiftLabel(String n) {
     return 'وردية $n';
   }
+
+  @override
+  String get quickSale => 'بيع سريع';
+
+  @override
+  String get quickSalePayNow => 'ادفع دلوقتي';
+
+  @override
+  String get quickSaleAddToDevice => 'ضيف على جهاز';
+
+  @override
+  String get quickSalePickDevice => 'اختار الجهاز';
+
+  @override
+  String get quickSaleDone => 'تم البيع';
+
+  @override
+  String get ordersTitle => 'الطلبات';
+
+  @override
+  String get ordersEmpty => 'مفيش طلبات جديدة';
+
+  @override
+  String ordersPendingSemantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count طلب معلّق',
+      many: '$count طلب معلّق',
+      few: '$count طلبات معلّقة',
+      two: 'طلبين معلّقين',
+      one: 'طلب واحد معلّق',
+      zero: 'مفيش طلبات معلّقة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get orderAccept => 'قبول';
+
+  @override
+  String get orderReject => 'رفض';
+
+  @override
+  String get orderRejectReasonOutOfStock => 'خلص من عندنا';
+
+  @override
+  String get orderRejectReasonWrongOrder => 'الطلب غلط';
+
+  @override
+  String get orderRejectReasonDuplicate => 'الطلب مكرر';
+
+  @override
+  String get orderRejectReasonOther => 'سبب تاني';
+
+  @override
+  String get orderRejectNoteHint => 'اكتب ملاحظة للزبون (اختياري)';
+
+  @override
+  String get orderFromQr => 'طلب من الـQR';
+
+  @override
+  String get orderNewNotificationTitle => 'طلب جديد';
+
+  @override
+  String orderNewNotificationBody(String device) {
+    return 'طلب جديد من $device';
+  }
+
+  @override
+  String get checkoutPendingOrders => 'في طلبات لسه معلّقة على الجهاز ده';
+
+  @override
+  String get qrCodesTitle => 'أكواد الـQR';
+
+  @override
+  String get qrCreate => 'اعمل كود';
+
+  @override
+  String get qrRotate => 'غيّر الكود';
+
+  @override
+  String get qrRotateConfirm => 'الكود القديم هيبطل يشتغل. تكمل؟';
+
+  @override
+  String get qrDisable => 'وقّف الكود';
+
+  @override
+  String get qrPrintSheet => 'اطبع ورقة الأكواد';
+
+  @override
+  String get qrPausedSwitch => 'إيقاف استقبال الطلبات مؤقتًا';
+
+  @override
+  String get qrNoCode => 'مفيش كود للجهاز ده';
+
+  @override
+  String get voidsTitle => 'المحذوفات';
+
+  @override
+  String get voidsRemovedItem => 'صنف اتشال';
+
+  @override
+  String get voidsRejectedOrder => 'طلب مرفوض';
+
+  @override
+  String voidsToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count محذوف النهارده',
+      many: '$count محذوف النهارده',
+      few: '$count محذوفات النهارده',
+      two: 'محذوفين النهارده',
+      one: 'محذوف واحد النهارده',
+      zero: 'مفيش محذوفات النهارده',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get revenueCounter => 'مبيعات الكاونتر';
 }
