@@ -124,8 +124,9 @@ The page's text still comes from the ARB files (Global rule): its strings live i
 
 ### QR codes
 
-- Each device can hold one order code: 32 random bytes, base64url, stored only as a SHA-256 hash. No code means
-  QR ordering is off for that device.
+- Each device can hold one order code: 32 random bytes, base64url. No code means QR ordering is off for that
+  device. The code is stored as is, not hashed, so the owner can reprint stickers without rotating them; it
+  only lets someone put an order up for staff review (changed while planning).
 - Owner/manager: create or **rotate** a device's code (the old one stops working at once), and get a printable
   sheet (PDF) of the branch's codes, each labelled with the device name.
 - A branch-level switch pauses QR ordering for the whole branch (busy hour, kitchen closed). The page then says
