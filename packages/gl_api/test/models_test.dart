@@ -48,4 +48,29 @@ void main() {
     expect(b.total, const Money(2500));
     expect(b.serverNowUtc.isUtc, isTrue);
   });
+
+  test('voids_report_parses_rows_money_and_nulls', () {
+    final r = VoidsReport.fromJson({
+      'rows': [
+        {
+          'kind': 'rejectedOrder', 'atUtc': '2027-01-15T10:30:00Z', 'deviceName': 'PS5-1', 'byUserName': 'Sara',
+          'items': [{'name': 'Tea', 'quantity': 3}], 'value': 15, 'reason': 'other', 'note': 'none left',
+        },
+        {
+          'kind': 'removedItem', 'atUtc': '2027-01-15T09:00:00Z', 'deviceName': 'PS5-1', 'byUserName': 'Omar',
+          'items': [{'name': 'Pepsi', 'quantity': 1}], 'value': 15.5, 'reason': null, 'note': null,
+        },
+      ],
+      'removedUnits': 1, 'removedValue': 15.5, 'rejectedOrders': 1,
+    });
+
+    expect(r.rows.first.kind, VoidKind.rejectedOrder);
+    expect(r.rows.first.items.single.quantity, 3);
+    expect(r.rows.first.note, 'none left');
+    expect(r.rows.last.value, const Money(1550));
+    expect(r.rows.last.reason, isNull);
+    expect(r.rows.last.at.isUtc, isTrue);
+    expect(r.removedValue, const Money(1550));
+    expect(r.rejectedOrders, 1);
+  });
 }

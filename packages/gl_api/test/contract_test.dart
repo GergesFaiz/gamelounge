@@ -72,6 +72,7 @@ void main() {
       'payroll': () => api.payroll(id, year: 2027, month: 1),
       'revenue': () => api.revenue(from: day, to: day, groupBy: RevenueGroupBy.day),
       'shiftReport': () => api.shiftReport(from: day, to: day),
+      'voids': () => api.voids(from: day, to: day),
       'orders': () => api.orders(id),
       'acceptOrder': () => api.acceptOrder(id),
       'rejectOrder': () => api.rejectOrder(id, reason: RejectReason.outOfStock),

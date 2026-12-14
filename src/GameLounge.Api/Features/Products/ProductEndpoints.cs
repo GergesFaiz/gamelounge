@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using GameLounge.Api.Auth;
 using GameLounge.Api.Data;
 using GameLounge.Api.Data.Entities;
@@ -65,7 +66,7 @@ public static class ProductEndpoints
     }
 
     /// <summary>Positive quantity adds, negative removes (newest lines first, never below zero).</summary>
-    private static async Task<IResult> AddItem(Guid id, AddItemRequest req, AppDbContext db)
+    private static async Task<IResult> AddItem(Guid id, AddItemRequest req, AppDbContext db, ClaimsPrincipal user)
     {
         var session = await db.Sessions.SingleOrDefaultAsync(s => s.Id == id);
         if (session is null) return ApiResults.NotFound();
@@ -76,7 +77,6 @@ public static class ProductEndpoints
         var product = await db.Products.SingleOrDefaultAsync(p => p.Id == req.ProductId);
         if (product is null) return ApiResults.Invalid("productId", "Unknown product.");
 
-        var lines = await db.SessionItems.Where(i => i.SessionId == id && i.ProductId == product.Id).ToListAsync();
         if (req.Quantity > 0)
         {
             if (!product.IsActive) return ApiResults.Invalid("productId", "Product is not available.");
@@ -84,15 +84,7 @@ public static class ProductEndpoints
         }
         else
         {
-            var toRemove = -req.Quantity;
-            foreach (var line in lines.OrderByDescending(l => l.UnitPrice == product.Price))
-            {
-                var take = Math.Min(toRemove, line.Quantity);
-                line.Quantity -= take;
-                toRemove -= take;
-                if (line.Quantity == 0) db.SessionItems.Remove(line);
-                if (toRemove == 0) break;
-            }
+            await SessionItemsService.RemoveAsync(db, session, product.Id, -req.Quantity, Guid.Parse(user.FindFirstValue("sub")!));
         }
 
         SessionItemsService.Touch(db, session);

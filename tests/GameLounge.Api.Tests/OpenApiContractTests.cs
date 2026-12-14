@@ -58,7 +58,7 @@ public class OpenApiContractTests(ApiFactory factory) : IClassFixture<ApiFactory
             "/api/v1/branches/{branchId}/shifts/open", "/api/v1/branches/{branchId}/shifts/current",
             "/api/v1/shifts/{id}/drawer-entries", "/api/v1/shifts/{id}/close",
             "/api/v1/staff/{id}/attendance", "/api/v1/staff/{id}/advances", "/api/v1/staff/{id}/payroll",
-            "/api/v1/reports/revenue", "/api/v1/reports/shifts", "/api/v1/branches/{branchId}/floor",
+            "/api/v1/reports/revenue", "/api/v1/reports/shifts", "/api/v1/reports/voids", "/api/v1/branches/{branchId}/floor",
         ];
         var missing = expected.Where(p => !paths.Contains(p)).ToList();
         Assert.True(missing.Count == 0, "Missing routes: " + string.Join(", ", missing));

@@ -26,6 +26,32 @@ public static class SessionItemsService
         Touch(db, s);
     }
 
+    /// <summary>Removes units (the lines at the product's current price first, never below zero) and logs each slice. Callers save.</summary>
+    public static async Task RemoveAsync(AppDbContext db, Session s, Guid productId, int quantity, Guid userId)
+    {
+        var price = await db.Products.Where(p => p.Id == productId).Select(p => p.Price).SingleAsync();
+        var lines = await db.SessionItems.Where(i => i.SessionId == s.Id && i.ProductId == productId).ToListAsync();
+        var toRemove = quantity;
+        var now = db.Clock.GetUtcNow();
+        foreach (var line in lines.OrderByDescending(l => l.UnitPrice == price))
+        {
+            var take = Math.Min(toRemove, line.Quantity);
+            line.Quantity -= take;
+            toRemove -= take;
+            if (take > 0)
+            {
+                db.ItemRemovals.Add(new ItemRemoval
+                {
+                    SessionId = s.Id, DeviceId = s.DeviceId, ProductId = productId, Name = line.Name, UnitPrice = line.UnitPrice,
+                    Quantity = take, RemovedByUserId = userId, AtUtc = now,
+                });
+            }
+            if (line.Quantity == 0) db.SessionItems.Remove(line);
+            if (toRemove == 0) break;
+        }
+        Touch(db, s);
+    }
+
     /// <summary>Marks the session modified so the save carries its xmin check: parallel adds and a racing checkout
     /// then fail with DbUpdateConcurrencyException (→ 409) instead of losing units or billing a closed session.</summary>
     public static void Touch(AppDbContext db, Session s) => db.Entry(s).Property(x => x.Status).IsModified = true;

@@ -24,6 +24,7 @@ public static class ReportEndpoints
         var g = app.MapGroup("/api/v1/reports").RequireAuthorization(Policies.ManagerUp);
         g.MapGet("/revenue", Revenue).Returns<RevenueReport>();
         g.MapGet("/shifts", Shifts).Returns<ShiftSummaryDto[]>();
+        g.MapGet("/voids", Voids).Returns<VoidsReport>();
     }
 
     /// <summary>Parses an inclusive local-date range; returns null and an error result when invalid.</summary>
@@ -105,5 +106,12 @@ public static class ReportEndpoints
         var list = new List<ShiftSummaryDto>(shifts.Count);
         foreach (var s in shifts) list.Add(await ShiftService.SummaryAsync(db, s));
         return Results.Ok(list);
+    }
+
+    private static async Task<IResult> Voids(string? from, string? to, AppDbContext db)
+    {
+        if (ParseRange(from, to, out var error) is not { } range) return error!;
+        var (_, startUtc, endUtc) = await BoundsAsync(db, range.From, range.To);
+        return Results.Ok(await VoidsReportBuilder.BuildAsync(db, startUtc, endUtc));
     }
 }

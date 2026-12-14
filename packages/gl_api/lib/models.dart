@@ -623,3 +623,57 @@ class RevenueReport {
   final List<RevenueRow> rows;
   final Money grandTotal;
 }
+
+class VoidItemDto {
+  const VoidItemDto({required this.name, required this.quantity});
+  factory VoidItemDto.fromJson(Json j) => VoidItemDto(name: j['name'] as String, quantity: j['quantity'] as int);
+  final String name;
+  final int quantity;
+}
+
+enum VoidKind { removedItem, rejectedOrder }
+
+class VoidRow {
+  const VoidRow({
+    required this.kind,
+    required this.at,
+    required this.deviceName,
+    required this.byUserName,
+    required this.items,
+    required this.value,
+    this.reason,
+    this.note,
+  });
+  factory VoidRow.fromJson(Json j) => VoidRow(
+        kind: VoidKind.values.firstWhere((k) => k.name == j['kind'] as String),
+        at: _utc(j['atUtc']),
+        deviceName: j['deviceName'] as String,
+        byUserName: j['byUserName'] as String,
+        items: _list(j['items'], VoidItemDto.fromJson),
+        value: _money(j['value']),
+        reason: j['reason'] as String?,
+        note: j['note'] as String?,
+      );
+  final VoidKind kind;
+  final DateTime at;
+  final String deviceName;
+  final String byUserName;
+  final List<VoidItemDto> items;
+  final Money value;
+  final String? reason;
+  final String? note;
+}
+
+class VoidsReport {
+  const VoidsReport({required this.rows, required this.removedUnits, required this.removedValue, required this.rejectedOrders});
+  factory VoidsReport.fromJson(Json j) => VoidsReport(
+        rows: _list(j['rows'], VoidRow.fromJson),
+        removedUnits: j['removedUnits'] as int,
+        removedValue: _money(j['removedValue']),
+        rejectedOrders: j['rejectedOrders'] as int,
+      );
+  final List<VoidRow> rows;
+  final int removedUnits;
+  final Money removedValue;
+  final int rejectedOrders;
+}

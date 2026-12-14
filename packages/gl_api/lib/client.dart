@@ -65,6 +65,7 @@ class GlApi {
     'GET $_v1/staff/{id}/payroll': 'payroll',
     'GET $_v1/reports/revenue': 'revenue',
     'GET $_v1/reports/shifts': 'shiftReport',
+    'GET $_v1/reports/voids': 'voids',
     'GET $_v1/branches/{branchId}/orders': 'orders',
     'POST $_v1/orders/{id}/accept': 'acceptOrder',
     'POST $_v1/orders/{id}/reject': 'rejectOrder',
@@ -273,6 +274,10 @@ class GlApi {
   Future<List<ShiftSummaryDto>> shiftReport({required DateTime from, required DateTime to}) async => _jsonList(
       await _send('GET', '$_v1/reports/shifts', query: {'from': formatApiDate(from), 'to': formatApiDate(to)}),
       ShiftSummaryDto.fromJson);
+
+  /// Removed bill items and rejected orders; [from] and [to] are shop-local calendar dates, both inclusive.
+  Future<VoidsReport> voids({required DateTime from, required DateTime to}) async => VoidsReport.fromJson(
+      await _json('GET', '$_v1/reports/voids', query: {'from': formatApiDate(from), 'to': formatApiDate(to)}));
 
   Future<FloorDto> floor(String branchId) async => FloorDto.fromJson(await _json('GET', '$_v1/branches/$branchId/floor'));
 

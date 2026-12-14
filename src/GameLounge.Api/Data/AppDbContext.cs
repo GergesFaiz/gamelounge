@@ -27,6 +27,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
     public DbSet<SaleLine> SaleLines => Set<SaleLine>();
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<OrderLine> OrderLines => Set<OrderLine>();
+    public DbSet<ItemRemoval> ItemRemovals => Set<ItemRemoval>();
     public DbSet<Payment> Payments => Set<Payment>();
     public DbSet<AttendanceRecord> Attendance => Set<AttendanceRecord>();
     public DbSet<Advance> Advances => Set<Advance>();
@@ -144,6 +145,14 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
         {
             e.Property(x => x.Name).HasMaxLength(80);
             e.HasIndex(x => x.OrderId);
+        });
+        modelBuilder.Entity<ItemRemoval>(e =>
+        {
+            e.Property(x => x.Name).HasMaxLength(80);
+            e.HasIndex(x => x.AtUtc);
+            e.HasOne<Session>().WithMany().HasForeignKey(x => x.SessionId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<Device>().WithMany().HasForeignKey(x => x.DeviceId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<AppUser>().WithMany().HasForeignKey(x => x.RemovedByUserId).OnDelete(DeleteBehavior.Restrict);
         });
         modelBuilder.Entity<AttendanceRecord>(e =>
         {
