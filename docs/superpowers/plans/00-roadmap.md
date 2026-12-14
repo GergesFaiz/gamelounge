@@ -10,9 +10,10 @@ The product is several independent subsystems, so it is planned as phases. Each 
 |---|---|---|---|
 | 1A | Backend core: auth, tenancy, devices, sessions, billing, products, checkout, shifts, staff pay, reports, realtime | `2026-12-12-phase1a-backend-core.md` | all API tests green; OpenAPI snapshot committed; `security-review` clean |
 | 1B | Flutter app: cashier floor + checkout + shifts; owner dashboard, staff, reports | `2026-12-12-phase1b-flutter-apps.md` | widget tests green; Playwright happy path green; screenshots reviewed (ar + en) |
-| 2 | Orders and QR ordering: counter sales, table/device QR → order reaches cashier; push notifications | written when 1B ships | order shows on cashier within 2 s; QR link cannot reach another shop's data |
+| 2 | Orders and QR ordering: counter sales, device QR → order reaches cashier, order alerts, removed-item log (spec: `specs/2026-12-14-phase2-orders-qr-design.md`) | written after the Phase 2 spec is approved | order shows on cashier within 2 s; QR link cannot reach another shop's data |
+| 2b | Phone push notifications (FCM/APNs) | blocked on the Firebase project and store accounts | an owner phone gets a push for a chosen event |
 | 3 | Offline-first cashier: local DB, command queue, idempotent replay, conflict rules | written after Phase 2 | airplane-mode scenario: run a full session offline, reconnect, server totals equal client totals |
-| 4 | Internet vouchers + receipt printing (thermal printers on Windows) | written after Phase 3 | voucher stock reconciles with sales and drawer |
+| 4 | Internet vouchers + receipt printing (thermal printers on Windows) + product stock counts | written after Phase 3 | voucher and product stock reconcile with sales and drawer |
 | 5 | Payments: manual → assisted confirmation → provider integration (InstaPay / wallets) | starts with a discovery spike on what providers offer | a transfer marks its order paid without cashier action; reconciliation report |
 | 6 | Customer network: customer app, map, find players, chat, moderation, SaaS subscription billing | written after Phase 5 | privacy review; abuse/report flow; app-store review passed |
 | 7 | Hardening and launch: Strix + manual pen test, load test, backups, monitoring, store listings | written after Phase 6 | no open high/critical findings; restore-from-backup drill done |
