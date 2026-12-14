@@ -141,7 +141,7 @@ public class PublicMenuTests(ApiFactory factory) : IClassFixture<ApiFactory>
     public async Task Resolve_sets_the_public_shop_and_menu_queries_stay_filtered()
     {
         var (owner, _, _, code) = await SetupAsync();
-        var (otherOwner, otherShop, _) = await TestClients.RegisterShopAsync(factory, "Other");
+        var (otherOwner, _, _) = await TestClients.RegisterShopAsync(factory, "Other");
         var otherDevice = await TestClients.CreateDeviceAsync(otherOwner, await TestClients.CreateBranchAsync(otherOwner));
         var otherCode = (await OrderCodeTests.IssueAsync(otherOwner, otherDevice.Id)).Code;
         await ProductAsync(otherOwner, "OtherOnly", 7m);
@@ -153,7 +153,25 @@ public class PublicMenuTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal(["Mine"], menu.Products.Select(p => p.Name));
         Assert.Equal(["OtherOnly"], other.Products.Select(p => p.Name));
         Assert.Equal("Other", other.ShopName);
-        Assert.NotEqual(Guid.Empty, otherShop);
+    }
+
+    [Fact]
+    public async Task Bearer_token_of_another_shop_does_not_change_the_menu()
+    {
+        var (shopA, _, _) = await TestClients.RegisterShopAsync(factory, "Shop A");
+        await ProductAsync(shopA, "OnlyA", 1m);
+        var (shopB, _, _) = await TestClients.RegisterShopAsync(factory, "Shop B");
+        var device = await TestClients.CreateDeviceAsync(shopB, await TestClients.CreateBranchAsync(shopB));
+        var codeB = (await OrderCodeTests.IssueAsync(shopB, device.Id)).Code;
+        await ProductAsync(shopB, "OnlyB", 2m);
+
+        // The code decides the tenant, even when the caller sends another shop's token.
+        var r = await shopA.GetAsync($"/api/public/v1/o/{codeB}/menu");
+
+        Assert.Equal(HttpStatusCode.OK, r.StatusCode);
+        var menu = (await r.Content.ReadFromJsonAsync<PublicMenuDto>())!;
+        Assert.Equal("Shop B", menu.ShopName);
+        Assert.Equal(["OnlyB"], menu.Products.Select(p => p.Name));
     }
 
     [Fact]
