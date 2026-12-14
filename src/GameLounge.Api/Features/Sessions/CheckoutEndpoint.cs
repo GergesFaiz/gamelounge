@@ -17,6 +17,8 @@ public sealed record ReceiptDto(Guid SessionId, decimal Total, decimal Paid, dec
 
 public static class CheckoutEndpoint
 {
+    public const string PendingOrdersCode = "pendingOrders";
+
     public static void MapCheckoutEndpoint(this IEndpointRouteBuilder app) =>
         app.MapPost("/api/v1/sessions/{id:guid}/checkout", Checkout).Returns<ReceiptDto>().RequireAuthorization(Policies.AnyStaff);
 
@@ -25,6 +27,9 @@ public static class CheckoutEndpoint
         var s = await db.Sessions.Include(x => x.Segments).SingleOrDefaultAsync(x => x.Id == id);
         if (s is null) return ApiResults.NotFound();
         if (s.Status == SessionStatus.Closed) return ApiResults.Conflict("Session is already checked out.");
+
+        if (await db.Orders.AnyAsync(o => o.SessionId == id && o.Status == OrderStatus.Pending))
+            return ApiResults.ConflictCode(PendingOrdersCode, "Decide the waiting orders before checking out.");
 
         var shift = await ShiftService.OpenShiftAsync(db, s.BranchId);
         if (shift is null) return ApiResults.Conflict("Open a shift before checking out.");

@@ -9,12 +9,12 @@ namespace GameLounge.Api.Features.Floor;
 
 public enum DeviceStatus { Available, Running, Paused, Disabled }
 
-public sealed record DeviceStateDto(Guid DeviceId, string Name, string Kind, string Status, ActiveSessionDto? Session);
+public sealed record DeviceStateDto(Guid DeviceId, string Name, string Kind, string Status, ActiveSessionDto? Session, int PendingOrders);
 public sealed record FloorDto(DateTimeOffset ServerNowUtc, IReadOnlyList<DeviceStateDto> Devices);
 
 public static class FloorService
 {
-    public static DeviceStateDto ToState(Device d, Session? active)
+    public static DeviceStateDto ToState(Device d, Session? active, int pendingOrders)
     {
         var status = active?.Status switch
         {
@@ -23,7 +23,7 @@ public static class FloorService
             _ => d.IsActive ? DeviceStatus.Available : DeviceStatus.Disabled,
         };
         return new DeviceStateDto(d.Id, d.Name, d.Kind.ToString(), status.ToString(),
-            active is null ? null : SessionService.ToActiveDto(active));
+            active is null ? null : SessionService.ToActiveDto(active), pendingOrders);
     }
 
     public static async Task<FloorDto> SnapshotAsync(AppDbContext db, Guid branchId)
@@ -32,7 +32,15 @@ public static class FloorService
         var active = await db.Sessions.Include(s => s.Segments)
             .Where(s => s.BranchId == branchId && s.Status != SessionStatus.Closed)
             .ToDictionaryAsync(s => s.DeviceId);
-        return new FloorDto(db.Clock.GetUtcNow(), devices.Select(d => ToState(d, active.GetValueOrDefault(d.Id))).ToList());
+        // Pending orders count against the session's current device, so a moved session takes its badge along.
+        var pending = await db.Orders.Where(o => o.BranchId == branchId && o.Status == OrderStatus.Pending)
+            .GroupBy(o => o.SessionId).Select(g => new { SessionId = g.Key, Count = g.Count() })
+            .ToDictionaryAsync(x => x.SessionId, x => x.Count);
+        return new FloorDto(db.Clock.GetUtcNow(), devices.Select(d =>
+        {
+            var session = active.GetValueOrDefault(d.Id);
+            return ToState(d, session, session is null ? 0 : pending.GetValueOrDefault(session.Id));
+        }).ToList());
     }
 
     /// <summary>Re-reads the devices' current state and pushes it to the branch group.</summary>
@@ -44,7 +52,9 @@ public static class FloorService
             if (d is null) continue;
             var active = await db.Sessions.AsNoTracking().Include(s => s.Segments)
                 .SingleOrDefaultAsync(s => s.DeviceId == id && s.Status != SessionStatus.Closed);
-            await notifier.DeviceChanged(d.ShopId, d.BranchId, ToState(d, active));
+            var pending = active is null ? 0
+                : await db.Orders.CountAsync(o => o.SessionId == active.Id && o.Status == OrderStatus.Pending);
+            await notifier.DeviceChanged(d.ShopId, d.BranchId, ToState(d, active, pending));
         }
     }
 

@@ -1,5 +1,6 @@
 using GameLounge.Api.Data;
 using GameLounge.Api.Data.Entities;
+using GameLounge.Api.Features.Floor;
 using GameLounge.Api.Features.Orders;
 using GameLounge.Api.Http;
 using GameLounge.Api.Realtime;
@@ -124,6 +125,7 @@ public static class PublicOrderEndpoints
         }
 
         await notifier.OrderPlaced(device.ShopId, device.BranchId, OrderService.ToDto(order, device.Name));
+        await FloorService.PublishDevicesAsync(db, notifier, order.DeviceId);
         return Results.Created($"/api/public/v1/o/{code}/orders/{order.Id}", ToPublic(order));
     }
 
@@ -166,6 +168,7 @@ public static class PublicOrderEndpoints
         }
 
         await notifier.OrderUpdated(device.ShopId, device.BranchId, OrderService.ToDto(order, device.Name));
+        await FloorService.PublishDevicesAsync(db, notifier, order.DeviceId);
         return Results.Ok(ToPublic(order));
     }
 }

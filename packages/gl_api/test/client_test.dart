@@ -228,6 +228,93 @@ void main() {
     expect(adapter.requests.last.path, '/api/v1/branches/b1/order-codes');
   });
 
+  const orderJson = {
+    'id': 'o1',
+    'deviceId': 'd1',
+    'deviceName': 'PS5-1',
+    'sessionId': 's1',
+    'status': 'Pending',
+    'note': 'cold please',
+    'rejectReason': null,
+    'rejectNote': null,
+    'total': 10.5,
+    'createdAtUtc': '2027-01-15T10:00:00+00:00',
+    'decidedAtUtc': null,
+    'lines': [
+      {'productId': 'p1', 'name': 'Tea', 'unitPrice': 5.25, 'quantity': 2},
+    ],
+  };
+
+  test('orders_list_defaults_to_pending_and_all_sets_the_query', () async {
+    await tokens.write(const AuthTokens(accessToken: 'a1', refreshToken: 'r1'));
+    adapter.handler = (r) => FakeResponse(200, [orderJson]);
+
+    final pending = await api.orders('b1');
+    expect(adapter.requests.last.path, '/api/v1/branches/b1/orders');
+    expect(adapter.requests.last.queryParameters, {'status': 'pending'});
+    final o = pending.single;
+    expect((o.id, o.deviceName, o.sessionId, o.status, o.note), ('o1', 'PS5-1', 's1', OrderStatus.pending, 'cold please'));
+    expect(o.total, const Money(1050));
+    expect(o.decidedAtUtc, isNull);
+    expect(o.rejectReason, isNull);
+    final line = o.lines.single;
+    expect((line.productId, line.name, line.unitPrice, line.quantity), ('p1', 'Tea', const Money(525), 2));
+
+    await api.orders('b1', all: true);
+    expect(adapter.requests.last.queryParameters, {'status': 'all'});
+  });
+
+  test('accept_and_reject_post_to_order_routes', () async {
+    await tokens.write(const AuthTokens(accessToken: 'a1', refreshToken: 'r1'));
+    adapter.handler = (r) => FakeResponse(200, {...orderJson, 'status': 'Accepted', 'decidedAtUtc': '2027-01-15T10:01:00+00:00'});
+
+    final accepted = await api.acceptOrder('o1');
+    expect('${adapter.requests.last.method} ${adapter.requests.last.path}', 'POST /api/v1/orders/o1/accept');
+    expect(accepted.status, OrderStatus.accepted);
+    expect(accepted.decidedAtUtc, DateTime.utc(2027, 1, 15, 10, 1));
+
+    adapter.handler = (r) => FakeResponse(200, {...orderJson, 'status': 'Rejected', 'rejectReason': 'other', 'rejectNote': 'closing'});
+    final rejected = await api.rejectOrder('o1', reason: RejectReason.other, note: 'closing');
+    expect('${adapter.requests.last.method} ${adapter.requests.last.path}', 'POST /api/v1/orders/o1/reject');
+    expect(adapter.requests.last.data, {'reason': 'other', 'note': 'closing'});
+    expect((rejected.status, rejected.rejectReason, rejected.rejectNote), (OrderStatus.rejected, RejectReason.other, 'closing'));
+
+    await api.rejectOrder('o1', reason: RejectReason.outOfStock);
+    expect(adapter.requests.last.data, {'reason': 'outOfStock', 'note': null});
+  });
+
+  test('reject_reasons_use_the_wire_names', () {
+    expect(RejectReason.values.map((r) => r.toJson()), ['outOfStock', 'wrongOrder', 'duplicate', 'other']);
+    expect(RejectReason.fromJson('wrongOrder'), RejectReason.wrongOrder);
+  });
+
+  test('conflict_code_surfaces_on_ApiError', () async {
+    await tokens.write(const AuthTokens(accessToken: 'a1', refreshToken: 'r1'));
+    adapter.handler = (r) => FakeResponse(409, {'title': 'Conflict', 'status': 409, 'detail': 'Decide the waiting orders.', 'code': 'pendingOrders'});
+
+    final e = await api
+        .checkout('s1', discount: Money.zero, payments: const [PaymentLine(PaymentMethod.cash, Money(1000))])
+        .then<ApiError?>((_) => null, onError: (Object e) => e as ApiError);
+
+    expect((e!.status, e.code), (409, 'pendingOrders'));
+    expect(const ApiError(500).code, isNull);
+  });
+
+  test('floor_and_items_read_the_new_fields_and_default_when_absent', () async {
+    await tokens.write(const AuthTokens(accessToken: 'a1', refreshToken: 'r1'));
+    adapter.handler = (r) => FakeResponse(200, [
+          {'productId': 'p1', 'name': 'Tea', 'unitPrice': 5, 'quantity': 1, 'fromOrder': true},
+          {'productId': 'p2', 'name': 'Cola', 'unitPrice': 7, 'quantity': 1},
+        ]);
+    final items = await api.addItem('s1', productId: 'p1', quantity: 1);
+    expect(items.map((i) => i.fromOrder), [true, false]);
+
+    final device = {'deviceId': 'd1', 'name': 'PS5-1', 'kind': 'Ps5', 'status': 'Available', 'session': null};
+    adapter.handler = (r) => FakeResponse(200, {'serverNowUtc': '2027-01-15T10:00:00+00:00', 'devices': [{...device, 'pendingOrders': 3}, device]});
+    final floor = await api.floor('b1');
+    expect(floor.devices.map((d) => d.pendingOrders), [3, 0]);
+  });
+
   test('branch_reads_qr_ordering_paused', () async {
     await tokens.write(const AuthTokens(accessToken: 'a1', refreshToken: 'r1'));
     adapter.handler = (r) => FakeResponse(200, [

@@ -1,6 +1,6 @@
 /// The server answered with an error (ProblemDetails body when it has one).
 class ApiError implements Exception {
-  const ApiError(this.status, {this.title, this.detail, this.errors = const {}});
+  const ApiError(this.status, {this.title, this.detail, this.code, this.errors = const {}});
 
   factory ApiError.fromBody(int status, Object? body) {
     if (body is! Map) return ApiError(status);
@@ -8,12 +8,14 @@ class ApiError implements Exception {
       for (final e in (body['errors'] as Map? ?? const {}).entries)
         e.key as String: (e.value as List<dynamic>).map((m) => m.toString()).toList(),
     };
-    return ApiError(status, title: body['title'] as String?, detail: body['detail'] as String?, errors: errors);
+    return ApiError(status, title: body['title'] as String?, detail: body['detail'] as String?, code: body['code'] as String?, errors: errors);
   }
 
   final int status;
   final String? title;
   final String? detail;
+  /// The machine-readable case of a 409 the client can branch on (e.g. `pendingOrders`).
+  final String? code;
   /// Field name → messages, for 422 validation problems.
   final Map<String, List<String>> errors;
 

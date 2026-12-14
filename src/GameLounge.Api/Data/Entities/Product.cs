@@ -16,4 +16,7 @@ public class SessionItem : TenantEntity
     public required string Name { get; set; }
     public decimal UnitPrice { get; set; }
     public int Quantity { get; set; }
+
+    /// <summary>True when the line came from an accepted QR order; kept apart from counter lines of the same product.</summary>
+    public bool FromOrder { get; set; }
 }

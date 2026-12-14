@@ -65,6 +65,9 @@ class GlApi {
     'GET $_v1/staff/{id}/payroll': 'payroll',
     'GET $_v1/reports/revenue': 'revenue',
     'GET $_v1/reports/shifts': 'shiftReport',
+    'GET $_v1/branches/{branchId}/orders': 'orders',
+    'POST $_v1/orders/{id}/accept': 'acceptOrder',
+    'POST $_v1/orders/{id}/reject': 'rejectOrder',
     'GET $_v1/branches/{branchId}/floor': 'floor',
   };
 
@@ -120,6 +123,17 @@ class GlApi {
   Future<void> setQrOrderingPaused(String branchId, bool paused) async {
     await _send('PUT', '$_v1/branches/$branchId/qr-ordering', body: {'paused': paused});
   }
+
+  /// The branch's orders, oldest first: those waiting for a decision, or with [all] every order of the last 24 hours.
+  Future<List<OrderDto>> orders(String branchId, {bool all = false}) async => _jsonList(
+      await _send('GET', '$_v1/branches/$branchId/orders', query: {'status': all ? 'all' : 'pending'}), OrderDto.fromJson);
+
+  /// Puts the order's lines on the session's bill. 409 codes: `notPending`, `noSession`.
+  Future<OrderDto> acceptOrder(String id) async => OrderDto.fromJson(await _json('POST', '$_v1/orders/$id/accept'));
+
+  /// [note] is required for [RejectReason.other].
+  Future<OrderDto> rejectOrder(String id, {required RejectReason reason, String? note}) async =>
+      OrderDto.fromJson(await _json('POST', '$_v1/orders/$id/reject', body: {'reason': reason.toJson(), 'note': note}));
 
   Future<List<Staff>> staff() async => _jsonList(await _send('GET', '$_v1/staff'), Staff.fromJson);
 

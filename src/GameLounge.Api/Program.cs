@@ -57,6 +57,7 @@ app.MapCheckoutEndpoint();
 app.MapProductEndpoints();
 app.MapSaleEndpoints();
 app.MapOrderCodeEndpoints();
+app.MapOrderEndpoints();
 app.MapPublicOrderEndpoints();
 app.MapShiftEndpoints();
 app.MapStaffMoneyEndpoints();

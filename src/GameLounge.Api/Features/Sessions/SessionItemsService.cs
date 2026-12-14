@@ -1,0 +1,32 @@
+using GameLounge.Api.Data;
+using GameLounge.Api.Data.Entities;
+using Microsoft.EntityFrameworkCore;
+
+namespace GameLounge.Api.Features.Sessions;
+
+/// <summary>Adds product lines to a session's bill. Callers save.</summary>
+public static class SessionItemsService
+{
+    /// <summary>Adds units, merging into the line with the same product, price and origin (counter or order).</summary>
+    public static async Task AddAsync(AppDbContext db, Session s, Guid productId, string name, decimal unitPrice, int quantity, bool fromOrder)
+    {
+        var line = await db.SessionItems.FirstOrDefaultAsync(i =>
+            i.SessionId == s.Id && i.ProductId == productId && i.UnitPrice == unitPrice && i.FromOrder == fromOrder);
+        if (line is null)
+        {
+            db.SessionItems.Add(new SessionItem
+            {
+                SessionId = s.Id, ProductId = productId, Name = name, UnitPrice = unitPrice, Quantity = quantity, FromOrder = fromOrder,
+            });
+        }
+        else
+        {
+            line.Quantity += quantity;
+        }
+        Touch(db, s);
+    }
+
+    /// <summary>Marks the session modified so the save carries its xmin check: parallel adds and a racing checkout
+    /// then fail with DbUpdateConcurrencyException (→ 409) instead of losing units or billing a closed session.</summary>
+    public static void Touch(AppDbContext db, Session s) => db.Entry(s).Property(x => x.Status).IsModified = true;
+}

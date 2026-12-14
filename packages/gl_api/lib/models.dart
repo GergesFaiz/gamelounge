@@ -120,6 +120,84 @@ class OrderCodeDto {
   final String url;
 }
 
+enum OrderStatus {
+  pending,
+  accepted,
+  rejected,
+  cancelled;
+
+  static OrderStatus fromJson(Object? v) => _enum(values, v);
+}
+
+enum RejectReason {
+  outOfStock,
+  wrongOrder,
+  duplicate,
+  other;
+
+  static RejectReason fromJson(Object? v) => _enum(values, v);
+  String toJson() => name;
+}
+
+/// One product line of an order; name and price are what the player saw.
+class OrderLineDto {
+  const OrderLineDto({required this.productId, required this.name, required this.unitPrice, required this.quantity});
+
+  factory OrderLineDto.fromJson(Json j) => OrderLineDto(
+      productId: j['productId'] as String, name: j['name'] as String, unitPrice: _money(j['unitPrice']), quantity: j['quantity'] as int);
+
+  final String productId;
+  final String name;
+  final Money unitPrice;
+  final int quantity;
+}
+
+/// A QR order as the tills see it (list, push).
+class OrderDto {
+  const OrderDto({
+    required this.id,
+    required this.deviceId,
+    required this.deviceName,
+    required this.sessionId,
+    required this.status,
+    this.note,
+    this.rejectReason,
+    this.rejectNote,
+    required this.total,
+    required this.createdAtUtc,
+    this.decidedAtUtc,
+    required this.lines,
+  });
+
+  factory OrderDto.fromJson(Json j) => OrderDto(
+        id: j['id'] as String,
+        deviceId: j['deviceId'] as String,
+        deviceName: j['deviceName'] as String,
+        sessionId: j['sessionId'] as String,
+        status: OrderStatus.fromJson(j['status']),
+        note: j['note'] as String?,
+        rejectReason: j['rejectReason'] == null ? null : RejectReason.fromJson(j['rejectReason']),
+        rejectNote: j['rejectNote'] as String?,
+        total: _money(j['total']),
+        createdAtUtc: _utc(j['createdAtUtc']),
+        decidedAtUtc: _utcOrNull(j['decidedAtUtc']),
+        lines: _list(j['lines'], OrderLineDto.fromJson),
+      );
+
+  final String id;
+  final String deviceId;
+  final String deviceName;
+  final String sessionId;
+  final OrderStatus status;
+  final String? note;
+  final RejectReason? rejectReason;
+  final String? rejectNote;
+  final Money total;
+  final DateTime createdAtUtc;
+  final DateTime? decidedAtUtc;
+  final List<OrderLineDto> lines;
+}
+
 class Staff {
   const Staff({required this.id, required this.name, required this.phone, required this.role, required this.monthlySalary, required this.isActive});
 
@@ -233,7 +311,7 @@ class ActiveSession {
 }
 
 class DeviceStateDto {
-  const DeviceStateDto({required this.deviceId, required this.name, required this.kind, required this.status, this.session});
+  const DeviceStateDto({required this.deviceId, required this.name, required this.kind, required this.status, this.session, this.pendingOrders = 0});
 
   factory DeviceStateDto.fromJson(Json j) => DeviceStateDto(
         deviceId: j['deviceId'] as String,
@@ -241,6 +319,7 @@ class DeviceStateDto {
         kind: DeviceKind.fromJson(j['kind'] as String),
         status: DeviceStatus.fromJson(j['status']),
         session: j['session'] == null ? null : ActiveSession.fromJson(j['session'] as Json),
+        pendingOrders: j['pendingOrders'] as int? ?? 0,
       );
 
   final String deviceId;
@@ -248,6 +327,8 @@ class DeviceStateDto {
   final DeviceKind kind;
   final DeviceStatus status;
   final ActiveSession? session;
+  /// Orders from the device's QR page that wait for a decision.
+  final int pendingOrders;
 }
 
 class FloorDto {
@@ -370,19 +451,22 @@ class Product {
 }
 
 class SessionItem {
-  const SessionItem({required this.productId, required this.name, required this.unitPrice, required this.quantity});
+  const SessionItem({required this.productId, required this.name, required this.unitPrice, required this.quantity, this.fromOrder = false});
 
   factory SessionItem.fromJson(Json j) => SessionItem(
         productId: j['productId'] as String,
         name: j['name'] as String,
         unitPrice: _money(j['unitPrice']),
         quantity: j['quantity'] as int,
+        fromOrder: j['fromOrder'] as bool? ?? false,
       );
 
   final String productId;
   final String name;
   final Money unitPrice;
   final int quantity;
+  /// True when the line came from an accepted QR order.
+  final bool fromOrder;
 }
 
 class ShiftDto {

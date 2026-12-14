@@ -50,7 +50,7 @@ public class OpenApiContractTests(ApiFactory factory) : IClassFixture<ApiFactory
         [
             "/api/v1/auth/register-shop", "/api/v1/auth/login", "/api/v1/auth/refresh", "/api/v1/auth/logout", "/api/v1/me",
             "/api/v1/branches", "/api/v1/staff", "/api/v1/staff/{id}",
-            "/api/v1/devices/{id}/order-code", "/api/v1/branches/{branchId}/order-codes", "/api/v1/branches/{branchId}/qr-ordering", "/api/public/v1/o/{code}/menu",
+            "/api/v1/devices/{id}/order-code", "/api/v1/branches/{branchId}/order-codes", "/api/v1/branches/{branchId}/qr-ordering", "/api/public/v1/o/{code}/menu", "/api/v1/branches/{branchId}/orders", "/api/v1/orders/{id}/accept", "/api/v1/orders/{id}/reject",
             "/api/v1/branches/{branchId}/devices", "/api/v1/devices/{id}", "/api/v1/devices/{id}/rates",
             "/api/v1/devices/{deviceId}/sessions", "/api/v1/sessions/{id}/bill", "/api/v1/sessions/{id}/pause",
             "/api/v1/sessions/{id}/resume", "/api/v1/sessions/{id}/mode", "/api/v1/sessions/{id}/move",

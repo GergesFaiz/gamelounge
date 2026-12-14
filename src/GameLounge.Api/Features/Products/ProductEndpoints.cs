@@ -1,6 +1,7 @@
 using GameLounge.Api.Auth;
 using GameLounge.Api.Data;
 using GameLounge.Api.Data.Entities;
+using GameLounge.Api.Features.Sessions;
 using GameLounge.Api.Http;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,7 +11,7 @@ public sealed record CreateProductRequest(string Name, decimal Price, string? Ca
 public sealed record PatchProductRequest(string? Name, decimal? Price, string? Category, bool? IsActive);
 public sealed record ProductDto(Guid Id, string Name, decimal Price, string? Category, bool IsActive);
 public sealed record AddItemRequest(Guid ProductId, int Quantity);
-public sealed record SessionItemDto(Guid ProductId, string Name, decimal UnitPrice, int Quantity);
+public sealed record SessionItemDto(Guid ProductId, string Name, decimal UnitPrice, int Quantity, bool FromOrder);
 
 public static class ProductEndpoints
 {
@@ -28,7 +29,7 @@ public static class ProductEndpoints
 
     private static ProductDto ToDto(Product p) => new(p.Id, p.Name, p.Price, p.Category, p.IsActive);
 
-    public static SessionItemDto ToDto(SessionItem i) => new(i.ProductId, i.Name, i.UnitPrice, i.Quantity);
+    public static SessionItemDto ToDto(SessionItem i) => new(i.ProductId, i.Name, i.UnitPrice, i.Quantity, i.FromOrder);
 
     private static async Task<IResult> List(AppDbContext db) =>
         Results.Ok((await db.Products.OrderBy(p => p.Category).ThenBy(p => p.Name).ToListAsync()).Select(ToDto));
@@ -79,18 +80,7 @@ public static class ProductEndpoints
         if (req.Quantity > 0)
         {
             if (!product.IsActive) return ApiResults.Invalid("productId", "Product is not available.");
-            var line = lines.FirstOrDefault(l => l.UnitPrice == product.Price);
-            if (line is null)
-            {
-                db.SessionItems.Add(new SessionItem
-                {
-                    SessionId = id, ProductId = product.Id, Name = product.Name, UnitPrice = product.Price, Quantity = req.Quantity,
-                });
-            }
-            else
-            {
-                line.Quantity += req.Quantity;
-            }
+            await SessionItemsService.AddAsync(db, session, product.Id, product.Name, product.Price, req.Quantity, fromOrder: false);
         }
         else
         {
@@ -105,9 +95,7 @@ public static class ProductEndpoints
             }
         }
 
-        // Touch the session so the save carries its xmin check: parallel adds and a racing checkout
-        // then fail with DbUpdateConcurrencyException (→ 409) instead of losing units or billing a closed session.
-        db.Entry(session).Property(x => x.Status).IsModified = true;
+        SessionItemsService.Touch(db, session);
         await db.SaveChangesAsync();
         var items = await db.SessionItems.Where(i => i.SessionId == id).OrderBy(i => i.Name).ToListAsync();
         return Results.Ok(items.Select(ToDto));
