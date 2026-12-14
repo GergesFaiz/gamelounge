@@ -607,4 +607,68 @@ class GlLocalizationsAr extends GlLocalizations {
 
   @override
   String get revenueCounter => 'مبيعات الكاونتر';
+
+  @override
+  String orderPageOrderingFor(String device) {
+    return 'بتطلب لـ $device';
+  }
+
+  @override
+  String orderPageSend(String total) {
+    return 'ابعت الطلب · $total';
+  }
+
+  @override
+  String get orderPageNoteHint => 'ملاحظة (اختياري)';
+
+  @override
+  String get orderPageStatusPending => 'مستني الكاشير يقبل الطلب';
+
+  @override
+  String get orderPageStatusAccepted => 'الطلب اتقبل وهيوصلك';
+
+  @override
+  String get orderPageStatusRejected => 'الطلب اترفض';
+
+  @override
+  String get orderPageStatusCancelled => 'الطلب اتلغى';
+
+  @override
+  String get orderPageCancel => 'إلغاء الطلب';
+
+  @override
+  String get orderPageOrderAgain => 'اطلب تاني';
+
+  @override
+  String get orderPageClosedNoSession =>
+      'الطلب مش متاح دلوقتي. اطلب من الكاشير يشغّل جهازك.';
+
+  @override
+  String get orderPageClosedPaused =>
+      'استقبال الطلبات واقف مؤقتًا. اطلب من الكاشير.';
+
+  @override
+  String get orderPageInvalidCode =>
+      'الكود ده مش شغال. راجع الملصق أو اسأل الكاشير.';
+
+  @override
+  String get orderPageTooMany => 'طلبات كتير دلوقتي. استنى شوية وجرّب تاني.';
+
+  @override
+  String get orderPageRejectOutOfStock => 'الصنف خلص';
+
+  @override
+  String get orderPageRejectWrongOrder => 'الطلب كان غلط';
+
+  @override
+  String get orderPageRejectDuplicate => 'الطلب ده اتبعت قبل كده';
+
+  @override
+  String get orderPageRejectOther => 'الكاشير مقدرش ينفّذ الطلب';
+
+  @override
+  String get orderPageError => 'حصلت مشكلة. جرّب تاني.';
+
+  @override
+  String get orderPageCurrency => 'ج.م';
 }

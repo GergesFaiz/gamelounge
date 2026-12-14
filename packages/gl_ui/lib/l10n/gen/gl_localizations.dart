@@ -1204,6 +1204,120 @@ abstract class GlLocalizations {
   /// In ar, this message translates to:
   /// **'مبيعات الكاونتر'**
   String get revenueCounter;
+
+  /// No description provided for @orderPageOrderingFor.
+  ///
+  /// In ar, this message translates to:
+  /// **'بتطلب لـ {device}'**
+  String orderPageOrderingFor(String device);
+
+  /// No description provided for @orderPageSend.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابعت الطلب · {total}'**
+  String orderPageSend(String total);
+
+  /// No description provided for @orderPageNoteHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة (اختياري)'**
+  String get orderPageNoteHint;
+
+  /// No description provided for @orderPageStatusPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستني الكاشير يقبل الطلب'**
+  String get orderPageStatusPending;
+
+  /// No description provided for @orderPageStatusAccepted.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلب اتقبل وهيوصلك'**
+  String get orderPageStatusAccepted;
+
+  /// No description provided for @orderPageStatusRejected.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلب اترفض'**
+  String get orderPageStatusRejected;
+
+  /// No description provided for @orderPageStatusCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلب اتلغى'**
+  String get orderPageStatusCancelled;
+
+  /// No description provided for @orderPageCancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الطلب'**
+  String get orderPageCancel;
+
+  /// No description provided for @orderPageOrderAgain.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلب تاني'**
+  String get orderPageOrderAgain;
+
+  /// No description provided for @orderPageClosedNoSession.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلب مش متاح دلوقتي. اطلب من الكاشير يشغّل جهازك.'**
+  String get orderPageClosedNoSession;
+
+  /// No description provided for @orderPageClosedPaused.
+  ///
+  /// In ar, this message translates to:
+  /// **'استقبال الطلبات واقف مؤقتًا. اطلب من الكاشير.'**
+  String get orderPageClosedPaused;
+
+  /// No description provided for @orderPageInvalidCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكود ده مش شغال. راجع الملصق أو اسأل الكاشير.'**
+  String get orderPageInvalidCode;
+
+  /// No description provided for @orderPageTooMany.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلبات كتير دلوقتي. استنى شوية وجرّب تاني.'**
+  String get orderPageTooMany;
+
+  /// No description provided for @orderPageRejectOutOfStock.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصنف خلص'**
+  String get orderPageRejectOutOfStock;
+
+  /// No description provided for @orderPageRejectWrongOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلب كان غلط'**
+  String get orderPageRejectWrongOrder;
+
+  /// No description provided for @orderPageRejectDuplicate.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلب ده اتبعت قبل كده'**
+  String get orderPageRejectDuplicate;
+
+  /// No description provided for @orderPageRejectOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكاشير مقدرش ينفّذ الطلب'**
+  String get orderPageRejectOther;
+
+  /// No description provided for @orderPageError.
+  ///
+  /// In ar, this message translates to:
+  /// **'حصلت مشكلة. جرّب تاني.'**
+  String get orderPageError;
+
+  /// No description provided for @orderPageCurrency.
+  ///
+  /// In ar, this message translates to:
+  /// **'ج.م'**
+  String get orderPageCurrency;
 }
 
 class _GlLocalizationsDelegate extends LocalizationsDelegate<GlLocalizations> {

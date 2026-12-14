@@ -254,5 +254,38 @@
       }
     }
   },
-  "revenueCounter": "مبيعات الكاونتر"
+  "revenueCounter": "مبيعات الكاونتر",
+  "orderPageOrderingFor": "بتطلب لـ {device}",
+  "@orderPageOrderingFor": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "orderPageSend": "ابعت الطلب · {total}",
+  "@orderPageSend": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "orderPageNoteHint": "ملاحظة (اختياري)",
+  "orderPageStatusPending": "مستني الكاشير يقبل الطلب",
+  "orderPageStatusAccepted": "الطلب اتقبل وهيوصلك",
+  "orderPageStatusRejected": "الطلب اترفض",
+  "orderPageStatusCancelled": "الطلب اتلغى",
+  "orderPageCancel": "إلغاء الطلب",
+  "orderPageOrderAgain": "اطلب تاني",
+  "orderPageClosedNoSession": "الطلب مش متاح دلوقتي. اطلب من الكاشير يشغّل جهازك.",
+  "orderPageClosedPaused": "استقبال الطلبات واقف مؤقتًا. اطلب من الكاشير.",
+  "orderPageInvalidCode": "الكود ده مش شغال. راجع الملصق أو اسأل الكاشير.",
+  "orderPageTooMany": "طلبات كتير دلوقتي. استنى شوية وجرّب تاني.",
+  "orderPageRejectOutOfStock": "الصنف خلص",
+  "orderPageRejectWrongOrder": "الطلب كان غلط",
+  "orderPageRejectDuplicate": "الطلب ده اتبعت قبل كده",
+  "orderPageRejectOther": "الكاشير مقدرش ينفّذ الطلب",
+  "orderPageError": "حصلت مشكلة. جرّب تاني.",
+  "orderPageCurrency": "ج.م"
 }

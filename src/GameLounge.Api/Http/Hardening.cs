@@ -14,6 +14,10 @@ public static class Hardening
     public const string PublicStatusPolicy = "publicStatus";
     public const string CorsPolicy = "apps";
 
+    public const string OrderPageCsp =
+        "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; " +
+        "frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
+
     public static IServiceCollection AddGameLoungeHardening(this IServiceCollection services, IConfiguration config)
     {
         var permits = config.GetValue("RateLimiting:AuthPermitsPerMinute", 10);
@@ -73,6 +77,12 @@ public static class Hardening
                 h["Referrer-Policy"] = "no-referrer";
                 // API answers carry tokens and money: never cache them.
                 if (ctx.Request.Path.StartsWithSegments("/api")) h.CacheControl = "no-store";
+                // The customer order page and its assets: locked-down CSP, always revalidated.
+                else if (ctx.Request.Path.StartsWithSegments("/o") || ctx.Request.Path.StartsWithSegments("/order"))
+                {
+                    h.ContentSecurityPolicy = OrderPageCsp;
+                    h.CacheControl = "no-cache";
+                }
                 return Task.CompletedTask;
             });
             return next(ctx);

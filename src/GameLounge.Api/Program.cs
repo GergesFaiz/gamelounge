@@ -43,11 +43,16 @@ if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
 }
 
 app.UseGameLoungeHardening();
+app.UseStaticFiles();
 
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapHealthChecks("/health");
+// The customer page for any code: the page itself asks the API and shows "invalid code" for unknown ones.
+app.MapGet("/o/{code}", (IWebHostEnvironment env) =>
+    Results.File(env.WebRootFileProvider.GetFileInfo("order/index.html").CreateReadStream(), "text/html; charset=utf-8"))
+    .AllowAnonymous().ExcludeFromDescription();
 app.MapAuthEndpoints();
 app.MapBranchEndpoints();
 app.MapStaffEndpoints();

@@ -254,5 +254,38 @@
       }
     }
   },
-  "revenueCounter": "Counter sales"
+  "revenueCounter": "Counter sales",
+  "orderPageOrderingFor": "Ordering for {device}",
+  "@orderPageOrderingFor": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "orderPageSend": "Send order · {total}",
+  "@orderPageSend": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "orderPageNoteHint": "Note (optional)",
+  "orderPageStatusPending": "Waiting for the cashier to accept",
+  "orderPageStatusAccepted": "Order accepted, it is on its way",
+  "orderPageStatusRejected": "Order rejected",
+  "orderPageStatusCancelled": "Order cancelled",
+  "orderPageCancel": "Cancel order",
+  "orderPageOrderAgain": "Order again",
+  "orderPageClosedNoSession": "Ordering is not available yet. Ask the cashier to start your device.",
+  "orderPageClosedPaused": "Orders are paused for now. Please ask the cashier.",
+  "orderPageInvalidCode": "This code does not work. Check the sticker or ask the cashier.",
+  "orderPageTooMany": "Too many requests right now. Wait a moment and try again.",
+  "orderPageRejectOutOfStock": "Out of stock",
+  "orderPageRejectWrongOrder": "Wrong order",
+  "orderPageRejectDuplicate": "This order was already sent",
+  "orderPageRejectOther": "The cashier could not fill this order",
+  "orderPageError": "Something went wrong. Please try again.",
+  "orderPageCurrency": "EGP"
 }

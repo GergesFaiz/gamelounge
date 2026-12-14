@@ -604,4 +604,69 @@ class GlLocalizationsEn extends GlLocalizations {
 
   @override
   String get revenueCounter => 'Counter sales';
+
+  @override
+  String orderPageOrderingFor(String device) {
+    return 'Ordering for $device';
+  }
+
+  @override
+  String orderPageSend(String total) {
+    return 'Send order · $total';
+  }
+
+  @override
+  String get orderPageNoteHint => 'Note (optional)';
+
+  @override
+  String get orderPageStatusPending => 'Waiting for the cashier to accept';
+
+  @override
+  String get orderPageStatusAccepted => 'Order accepted, it is on its way';
+
+  @override
+  String get orderPageStatusRejected => 'Order rejected';
+
+  @override
+  String get orderPageStatusCancelled => 'Order cancelled';
+
+  @override
+  String get orderPageCancel => 'Cancel order';
+
+  @override
+  String get orderPageOrderAgain => 'Order again';
+
+  @override
+  String get orderPageClosedNoSession =>
+      'Ordering is not available yet. Ask the cashier to start your device.';
+
+  @override
+  String get orderPageClosedPaused =>
+      'Orders are paused for now. Please ask the cashier.';
+
+  @override
+  String get orderPageInvalidCode =>
+      'This code does not work. Check the sticker or ask the cashier.';
+
+  @override
+  String get orderPageTooMany =>
+      'Too many requests right now. Wait a moment and try again.';
+
+  @override
+  String get orderPageRejectOutOfStock => 'Out of stock';
+
+  @override
+  String get orderPageRejectWrongOrder => 'Wrong order';
+
+  @override
+  String get orderPageRejectDuplicate => 'This order was already sent';
+
+  @override
+  String get orderPageRejectOther => 'The cashier could not fill this order';
+
+  @override
+  String get orderPageError => 'Something went wrong. Please try again.';
+
+  @override
+  String get orderPageCurrency => 'EGP';
 }
