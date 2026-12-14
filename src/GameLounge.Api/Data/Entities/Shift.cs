@@ -23,4 +23,5 @@ public class DrawerEntryRow : TenantEntity
     public Guid CreatedByUserId { get; set; }
     public DateTimeOffset CreatedAtUtc { get; set; }
     public Guid? SessionId { get; set; }
+    public Guid? SaleId { get; set; }
 }

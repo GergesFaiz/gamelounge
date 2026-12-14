@@ -12,22 +12,22 @@ const revenuePath = '/api/v1/reports/revenue';
 Json reportFor(Map<String, dynamic> q) => switch (q['groupBy']) {
       'deviceKind' => {
           'rows': [
-            {'key': 'Ps5', 'total': 700, 'sessions': 7},
-            {'key': 'Billiard', 'total': 300, 'sessions': 3},
+            {'key': 'Ps5', 'total': 700, 'sessions': 7, 'sales': 0},
+            {'key': 'Billiard', 'total': 300, 'sessions': 3, 'sales': 0},
           ],
           'grandTotal': 1000,
         },
       'paymentMethod' => {
           'rows': [
-            {'key': 'Cash', 'total': 800, 'sessions': 9},
-            {'key': 'InstaPay', 'total': 200, 'sessions': 1},
+            {'key': 'Cash', 'total': 800, 'sessions': 9, 'sales': 0},
+            {'key': 'InstaPay', 'total': 200, 'sessions': 1, 'sales': 0},
           ],
           'grandTotal': 1000,
         },
       _ => {
           'rows': [
-            {'key': '2026-12-12', 'total': 400, 'sessions': 4},
-            {'key': '2026-12-13', 'total': 600, 'sessions': 6},
+            {'key': '2026-12-12', 'total': 400, 'sessions': 4, 'sales': 0},
+            {'key': '2026-12-13', 'total': 600, 'sessions': 6, 'sales': 0},
           ],
           'grandTotal': 1000,
         },

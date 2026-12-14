@@ -14,8 +14,8 @@ const revenuePath = '/api/v1/reports/revenue';
 void ownerRoutes(FakeBackend b) => b
   ..on('GET', revenuePath, (r) => FakeResponse(200, {
         'rows': [
-          {'key': '2026-12-12', 'total': 900, 'sessions': 9},
-          {'key': '2026-12-13', 'total': 1250, 'sessions': 14},
+          {'key': '2026-12-12', 'total': 900, 'sessions': 9, 'sales': 0},
+          {'key': '2026-12-13', 'total': 1250, 'sessions': 14, 'sales': 0},
         ],
         'grandTotal': 2150,
       }))

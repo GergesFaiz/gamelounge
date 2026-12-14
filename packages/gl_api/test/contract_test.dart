@@ -53,6 +53,7 @@ void main() {
       'move': () => api.move(id, id),
       'checkout': () => api.checkout(id, discount: Money.zero, payments: const []),
       'addItem': () => api.addItem(id, productId: id, quantity: 1),
+      'createSale': () => api.createSale(id, saleId: id, lines: const [], discount: Money.zero, payments: const []),
       'products': () => api.products(),
       'createProduct': () => api.createProduct(name: 'Pepsi', price: Money.zero),
       'patchProduct': () => api.patchProduct(id, isActive: false),

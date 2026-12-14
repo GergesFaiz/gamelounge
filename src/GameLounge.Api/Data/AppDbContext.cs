@@ -23,6 +23,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
     public DbSet<SessionItem> SessionItems => Set<SessionItem>();
     public DbSet<Shift> Shifts => Set<Shift>();
     public DbSet<DrawerEntryRow> DrawerEntries => Set<DrawerEntryRow>();
+    public DbSet<Sale> Sales => Set<Sale>();
+    public DbSet<SaleLine> SaleLines => Set<SaleLine>();
     public DbSet<Payment> Payments => Set<Payment>();
     public DbSet<AttendanceRecord> Attendance => Set<AttendanceRecord>();
     public DbSet<Advance> Advances => Set<Advance>();
@@ -101,7 +103,23 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
             e.Property(x => x.Method).HasConversion<string>().HasMaxLength(20);
             e.HasIndex(x => x.ShiftId);
             e.HasIndex(x => x.SessionId);
+            e.HasIndex(x => x.SaleId);
             e.HasOne<Session>().WithMany().HasForeignKey(x => x.SessionId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<Sale>().WithMany().HasForeignKey(x => x.SaleId).OnDelete(DeleteBehavior.Restrict);
+            e.ToTable(t => t.HasCheckConstraint("ck_payment_one_owner", "(\"SessionId\" IS NULL) <> (\"SaleId\" IS NULL)"));
+        });
+        modelBuilder.Entity<Sale>(e =>
+        {
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.HasIndex(x => new { x.BranchId, x.CreatedAtUtc });
+            e.HasOne<Branch>().WithMany().HasForeignKey(x => x.BranchId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<Shift>().WithMany().HasForeignKey(x => x.ShiftId).OnDelete(DeleteBehavior.Restrict);
+            e.HasMany(x => x.Lines).WithOne().HasForeignKey(x => x.SaleId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<SaleLine>(e =>
+        {
+            e.Property(x => x.Name).HasMaxLength(80);
+            e.HasIndex(x => x.SaleId);
         });
         modelBuilder.Entity<AttendanceRecord>(e =>
         {

@@ -48,6 +48,7 @@ class GlApi {
     'POST $_v1/sessions/{id}/move': 'move',
     'POST $_v1/sessions/{id}/checkout': 'checkout',
     'POST $_v1/sessions/{id}/items': 'addItem',
+    'POST $_v1/branches/{branchId}/sales': 'createSale',
     'GET $_v1/products': 'products',
     'POST $_v1/products': 'createProduct',
     'PATCH $_v1/products/{id}': 'patchProduct',
@@ -157,6 +158,19 @@ class GlApi {
   /// Positive [quantity] adds, negative removes. Returns the session's items.
   Future<List<SessionItem>> addItem(String sessionId, {required String productId, required int quantity}) async => _jsonList(
       await _send('POST', '$_v1/sessions/$sessionId/items', body: {'productId': productId, 'quantity': quantity}), SessionItem.fromJson);
+
+  /// Counter sale. Repeating [saleId] returns the stored sale.
+  Future<SaleDto> createSale(String branchId,
+          {required String saleId,
+          required List<({String productId, int quantity})> lines,
+          required Money discount,
+          required List<PaymentLine> payments}) async =>
+      SaleDto.fromJson(await _json('POST', '$_v1/branches/$branchId/sales', body: {
+        'saleId': saleId,
+        'lines': [for (final l in lines) {'productId': l.productId, 'quantity': l.quantity}],
+        'discount': discount.toJson(),
+        'payments': [for (final p in payments) p.toJson()],
+      }));
 
   // ---- products ---------------------------------------------------------------------------------
 

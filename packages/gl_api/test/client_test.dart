@@ -166,4 +166,42 @@ void main() {
       {'method': 'Cash', 'amount': 25},
     ]);
   });
+
+  test('create_sale_posts_lines_and_payments', () async {
+    await tokens.write(const AuthTokens(accessToken: 'a1', refreshToken: 'r1'));
+    adapter.handler = (r) => FakeResponse(201, {
+          'id': 'sale1',
+          'branchId': 'b1',
+          'total': 30,
+          'paid': 50,
+          'change': 20,
+          'createdAtUtc': '2027-01-15T10:00:00Z',
+          'lines': [
+            {'productId': 'p1', 'name': 'Pepsi', 'unitPrice': 15, 'quantity': 2},
+          ],
+        });
+
+    final sale = await api.createSale('b1',
+        saleId: 'sale1',
+        lines: const [(productId: 'p1', quantity: 2)],
+        discount: Money.zero,
+        payments: const [PaymentLine(PaymentMethod.cash, Money(5000))]);
+
+    expect(sale.total, const Money(3000));
+    expect(sale.change, const Money(2000));
+    expect(sale.lines.single.name, 'Pepsi');
+    final sent = adapter.requests.single;
+    expect(sent.method, 'POST');
+    expect(sent.path, '/api/v1/branches/b1/sales');
+    expect(sent.data, {
+      'saleId': 'sale1',
+      'lines': [
+        {'productId': 'p1', 'quantity': 2},
+      ],
+      'discount': 0,
+      'payments': [
+        {'method': 'Cash', 'amount': 50},
+      ],
+    });
+  });
 }

@@ -9,12 +9,14 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GameLounge.Api.Features.Reports;
 
-public sealed record RevenueRow(string Key, decimal Total, int Sessions);
+public sealed record RevenueRow(string Key, decimal Total, int Sessions, int Sales);
 public sealed record RevenueReport(IReadOnlyList<RevenueRow> Rows, decimal GrandTotal);
 
 public static class ReportEndpoints
 {
     public const int MaxRangeDays = 366;
+    /// <summary>The deviceKind row for counter sales (no device).</summary>
+    public const string CounterKey = "Counter";
     private static readonly string[] GroupBys = ["day", "deviceKind", "paymentMethod"];
 
     public static void MapReportEndpoints(this IEndpointRouteBuilder app)
@@ -55,25 +57,37 @@ public static class ReportEndpoints
         // Filter in SQL on the UTC bounds of the local range; bucket by local date in memory (DST-safe).
         var closed = db.Sessions.Where(s => s.Status == SessionStatus.Closed && s.ClosedAtUtc >= startUtc && s.ClosedAtUtc < endUtc);
 
+        var sales = db.Sales.Where(s => s.CreatedAtUtc >= startUtc && s.CreatedAtUtc < endUtc);
+
         List<RevenueRow> rows;
         if (groupBy == "paymentMethod")
         {
-            rows = (await db.Payments.Where(p => closed.Any(s => s.Id == p.SessionId))
+            rows = (await db.Payments.Where(p => closed.Any(s => s.Id == p.SessionId) || sales.Any(s => s.Id == p.SaleId))
                     .GroupBy(p => p.Method)
-                    .Select(g => new { g.Key, Total = g.Sum(p => p.Amount), Sessions = g.Select(p => p.SessionId).Distinct().Count() })
+                    .Select(g => new
+                    {
+                        g.Key,
+                        Total = g.Sum(p => p.Amount),
+                        Sessions = g.Where(p => p.SessionId != null).Select(p => p.SessionId).Distinct().Count(),
+                        Sales = g.Where(p => p.SaleId != null).Select(p => p.SaleId).Distinct().Count(),
+                    })
                     .ToListAsync())
-                .Select(x => new RevenueRow(x.Key.ToString(), x.Total, x.Sessions)).ToList();
+                .Select(x => new RevenueRow(x.Key.ToString(), x.Total, x.Sessions, x.Sales)).ToList();
         }
         else
         {
-            var sessions = await closed
+            var sessionRows = await closed
                 .Join(db.Devices, s => s.DeviceId, d => d.Id, (s, d) => new { s.ClosedAtUtc, Total = s.TotalAtClose ?? 0m, d.Kind })
                 .ToListAsync();
-            rows = sessions
-                .GroupBy(s => groupBy == "day"
-                    ? ShopTime.LocalDate(s.ClosedAtUtc!.Value, zone).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
-                    : s.Kind.ToString())
-                .Select(g => new RevenueRow(g.Key, g.Sum(s => s.Total), g.Count()))
+            var saleRows = await sales.Select(s => new { s.CreatedAtUtc, s.Total }).ToListAsync();
+            string KeyOf(DateTimeOffset at, string kind) => groupBy == "day"
+                ? ShopTime.LocalDate(at, zone).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
+                : kind;
+
+            var parts = sessionRows.Select(s => (Key: KeyOf(s.ClosedAtUtc!.Value, s.Kind.ToString()), s.Total, IsSale: false))
+                .Concat(saleRows.Select(s => (Key: KeyOf(s.CreatedAtUtc, CounterKey), s.Total, IsSale: true)));
+            rows = parts.GroupBy(p => p.Key)
+                .Select(g => new RevenueRow(g.Key, g.Sum(p => p.Total), g.Count(p => !p.IsSale), g.Count(p => p.IsSale)))
                 .ToList();
         }
 

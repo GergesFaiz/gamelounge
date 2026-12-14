@@ -292,6 +292,52 @@ class ReceiptDto {
   final DateTime closedAtUtc;
 }
 
+class SaleLineDto {
+  const SaleLineDto({required this.productId, required this.name, required this.unitPrice, required this.quantity});
+
+  factory SaleLineDto.fromJson(Json j) => SaleLineDto(
+        productId: j['productId'] as String,
+        name: j['name'] as String,
+        unitPrice: _money(j['unitPrice']),
+        quantity: j['quantity'] as int,
+      );
+
+  final String productId;
+  final String name;
+  final Money unitPrice;
+  final int quantity;
+}
+
+class SaleDto {
+  const SaleDto({
+    required this.id,
+    required this.branchId,
+    required this.total,
+    required this.paid,
+    required this.change,
+    required this.createdAtUtc,
+    required this.lines,
+  });
+
+  factory SaleDto.fromJson(Json j) => SaleDto(
+        id: j['id'] as String,
+        branchId: j['branchId'] as String,
+        total: _money(j['total']),
+        paid: _money(j['paid']),
+        change: _money(j['change']),
+        createdAtUtc: _utc(j['createdAtUtc']),
+        lines: _list(j['lines'], SaleLineDto.fromJson),
+      );
+
+  final String id;
+  final String branchId;
+  final Money total;
+  final Money paid;
+  final Money change;
+  final DateTime createdAtUtc;
+  final List<SaleLineDto> lines;
+}
+
 class Product {
   const Product({required this.id, required this.name, required this.price, this.category, required this.isActive});
 
@@ -464,12 +510,13 @@ class Payroll {
 }
 
 class RevenueRow {
-  const RevenueRow({required this.key, required this.total, required this.sessions});
+  const RevenueRow({required this.key, required this.total, required this.sessions, required this.sales});
   factory RevenueRow.fromJson(Json j) =>
-      RevenueRow(key: j['key'] as String, total: _money(j['total']), sessions: j['sessions'] as int);
+      RevenueRow(key: j['key'] as String, total: _money(j['total']), sessions: j['sessions'] as int, sales: j['sales'] as int);
   final String key;
   final Money total;
   final int sessions;
+  final int sales;
 }
 
 class RevenueReport {

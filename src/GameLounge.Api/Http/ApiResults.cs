@@ -8,5 +8,9 @@ public static class ApiResults
 
     public static IResult Conflict(string detail) => Results.Problem(detail, statusCode: 409, title: "Conflict");
 
+    /// <summary>A 409 the client must branch on: <c>extensions.code</c> names the case.</summary>
+    public static IResult ConflictCode(string code, string detail) =>
+        Results.Problem(detail, statusCode: 409, title: "Conflict", extensions: new Dictionary<string, object?> { ["code"] = code });
+
     public static IResult NotFound() => Results.Problem(statusCode: 404, title: "Not found");
 }
