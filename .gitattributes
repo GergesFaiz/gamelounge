@@ -1,0 +1,2 @@
+# The API contract is compared byte for byte by OpenApiContractTests; keep it LF on every OS.
+contracts/*.json text eol=lf
