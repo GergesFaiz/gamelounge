@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/error_text.dart';
 import '../../app/providers.dart';
 import '../auth/logout_button.dart';
+import '../sale/quick_sale_sheet.dart';
 import '../shift/shift_bar.dart';
 import 'floor_controller.dart';
 import 'live_device_card.dart';
@@ -25,6 +26,13 @@ class FloorScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(t.floorTitle),
         actions: [
+          if (branchId != null)
+            IconButton(
+              key: const Key('nav-quick-sale'),
+              tooltip: t.quickSale,
+              icon: const Icon(Icons.shopping_cart_rounded),
+              onPressed: () => showQuickSaleSheet(context, branchId: branchId, canDiscount: canManage),
+            ),
           if (canManage)
             IconButton(
               key: const Key('nav-dashboard'),

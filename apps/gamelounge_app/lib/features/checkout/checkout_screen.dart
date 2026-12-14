@@ -10,6 +10,7 @@ import '../floor/floor_controller.dart';
 import '../floor/live.dart';
 import '../shift/open_shift_sheet.dart';
 import 'checkout_controller.dart';
+import 'payment_entry.dart';
 
 class CheckoutScreen extends ConsumerWidget {
   const CheckoutScreen({super.key, required this.sessionId});
@@ -80,8 +81,6 @@ class _CheckoutFormState extends ConsumerState<_CheckoutForm> {
 
     final ctl = ref.read(provider.notifier);
     final check = ctl.check(canDiscount: widget.canDiscount);
-    final typed = _pay.values.any((c) => c.text.trim().isNotEmpty) || _discount.text.trim().isNotEmpty;
-    final problem = typed || check.problem == PayProblem.invalidAmount ? check.message(t) : null;
     final big = Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700);
 
     Widget row(String label, Widget value, {Key? key}) => Padding(
@@ -103,12 +102,6 @@ class _CheckoutFormState extends ConsumerState<_CheckoutForm> {
           ),
         );
 
-    String payLabel(PaymentMethod m) => switch (m) {
-          PaymentMethod.cash => t.payCash,
-          PaymentMethod.instaPay => t.payInstaPay,
-          PaymentMethod.wallet => t.payWallet,
-        };
-
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 520),
@@ -129,13 +122,15 @@ class _CheckoutFormState extends ConsumerState<_CheckoutForm> {
                 ),
               ),
             ),
-            for (final m in PaymentMethod.values)
-              amountField(Key('pay-${m.name}'), payLabel(m), _pay[m]!, (v) => ctl.draft.amounts[m] = v),
-            const SizedBox(height: 12),
-            row(t.checkoutPaid, MoneyText(check.paid)),
-            row(t.checkoutChange, MoneyText(check.change, style: const TextStyle(color: GlColors.teal, fontWeight: FontWeight.w700)),
-                key: const Key('checkout-change')),
-            if (problem != null) Text(problem, key: const Key('pay-problem'), style: const TextStyle(color: GlColors.amber)),
+            PaymentEntry(
+              total: check.total,
+              check: check,
+              controllers: _pay,
+              enabled: !state.submitting,
+              typedElsewhere: _discount.text.trim().isNotEmpty,
+              onProblem: (_) {},
+              onEdited: (m, v) => setState(() => ctl.draft.amounts[m] = v),
+            ),
             if (state.needsOpenShift)
               Card(
                 key: const Key('open-shift-prompt'),
