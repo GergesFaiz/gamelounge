@@ -48,14 +48,20 @@ public static class OrderEndpoints
 
         var orders = await query.OrderBy(o => o.CreatedAtUtc).ThenBy(o => o.Id).ToListAsync();
         var names = await db.Devices.Where(d => d.BranchId == branchId).ToDictionaryAsync(d => d.Id, d => d.Name);
-        return Results.Ok(orders.Select(o => OrderService.ToDto(o, names.GetValueOrDefault(o.DeviceId, ""))));
+        var sessionIds = orders.Select(o => o.SessionId).Distinct().ToList();
+        var sessionDevices = await db.Sessions.Where(s => sessionIds.Contains(s.Id)).ToDictionaryAsync(s => s.Id, s => s.DeviceId);
+        return Results.Ok(orders.Select(o =>
+        {
+            var deviceId = sessionDevices.GetValueOrDefault(o.SessionId, o.DeviceId);
+            return OrderService.ToDto(o, names.GetValueOrDefault(deviceId, ""), deviceId);
+        }));
     }
 
     private static async Task<IResult> Accept(Guid id, AppDbContext db, ClaimsPrincipal user, IFloorNotifier notifier)
     {
         var order = await LoadAsync(db, id);
         if (order is null) return ApiResults.NotFound();
-        if (order.Status == OrderStatus.Accepted) return Results.Ok(await ToDtoAsync(db, order));
+        if (order.Status == OrderStatus.Accepted) return Results.Ok(await OrderService.ToStaffDtoAsync(db, order));
         if (order.Status != OrderStatus.Pending) return NotPendingConflict();
 
         var session = await db.Sessions.SingleOrDefaultAsync(s => s.Id == order.SessionId);
@@ -70,7 +76,7 @@ public static class OrderEndpoints
 
         if (await SaveOrReloadAsync(db, id) is { } current) return await LostRaceAsync(db, current, OrderStatus.Accepted);
         await PublishAsync(db, notifier, order, session.DeviceId);
-        return Results.Ok(await ToDtoAsync(db, order));
+        return Results.Ok(await OrderService.ToStaffDtoAsync(db, order));
     }
 
     private static async Task<IResult> Reject(Guid id, RejectOrderRequest req, AppDbContext db, ClaimsPrincipal user, IFloorNotifier notifier)
@@ -84,7 +90,7 @@ public static class OrderEndpoints
 
         var order = await LoadAsync(db, id);
         if (order is null) return ApiResults.NotFound();
-        if (order.Status == OrderStatus.Rejected) return Results.Ok(await ToDtoAsync(db, order));
+        if (order.Status == OrderStatus.Rejected) return Results.Ok(await OrderService.ToStaffDtoAsync(db, order));
         if (order.Status != OrderStatus.Pending) return NotPendingConflict();
 
         order.Status = OrderStatus.Rejected;
@@ -95,7 +101,7 @@ public static class OrderEndpoints
         if (await SaveOrReloadAsync(db, id) is { } current) return await LostRaceAsync(db, current, OrderStatus.Rejected);
         var sessionDevice = await db.Sessions.Where(s => s.Id == order.SessionId).Select(s => (Guid?)s.DeviceId).SingleOrDefaultAsync();
         await PublishAsync(db, notifier, order, sessionDevice ?? order.DeviceId);
-        return Results.Ok(await ToDtoAsync(db, order));
+        return Results.Ok(await OrderService.ToStaffDtoAsync(db, order));
     }
 
     private static IResult NotPendingConflict() => ApiResults.ConflictCode(NotPending, "The order was already decided.");
@@ -125,16 +131,13 @@ public static class OrderEndpoints
     private static async Task<IResult> LostRaceAsync(AppDbContext db, Order? current, OrderStatus wanted)
     {
         if (current is null) return ApiResults.NotFound();
-        if (current.Status == wanted) return Results.Ok(await ToDtoAsync(db, current));
+        if (current.Status == wanted) return Results.Ok(await OrderService.ToStaffDtoAsync(db, current));
         return current.Status == OrderStatus.Pending ? ApiResults.Conflict("The record changed meanwhile; reload and try again.") : NotPendingConflict();
     }
 
-    private static async Task<OrderDto> ToDtoAsync(AppDbContext db, Order order) =>
-        OrderService.ToDto(order, await db.Devices.Where(d => d.Id == order.DeviceId).Select(d => d.Name).SingleOrDefaultAsync() ?? "");
-
     private static async Task PublishAsync(AppDbContext db, IFloorNotifier notifier, Order order, Guid sessionDeviceId)
     {
-        await notifier.OrderUpdated(order.ShopId, order.BranchId, await ToDtoAsync(db, order));
+        await notifier.OrderUpdated(order.ShopId, order.BranchId, await OrderService.ToStaffDtoAsync(db, order));
         await FloorService.PublishDevicesAsync(db, notifier, sessionDeviceId, order.DeviceId);
     }
 }

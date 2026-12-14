@@ -167,8 +167,10 @@ public static class PublicOrderEndpoints
             return ApiResults.ConflictCode(NotPending, "The order was already decided.");
         }
 
-        await notifier.OrderUpdated(device.ShopId, device.BranchId, OrderService.ToDto(order, device.Name));
-        await FloorService.PublishDevicesAsync(db, notifier, order.DeviceId);
+        // After a move the order counts on the session's current device; refresh both badges.
+        var (currentId, currentName) = await OrderService.CurrentDeviceAsync(db, order);
+        await notifier.OrderUpdated(device.ShopId, device.BranchId, OrderService.ToDto(order, currentName, currentId));
+        await FloorService.PublishDevicesAsync(db, notifier, currentId, order.DeviceId);
         return Results.Ok(ToPublic(order));
     }
 }

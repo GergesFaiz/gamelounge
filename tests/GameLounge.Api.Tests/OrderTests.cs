@@ -136,8 +136,11 @@ public class OrderTests(ApiFactory factory) : IClassFixture<ApiFactory>
 
         Assert.Equal(1, await PendingOn(s.Owner, s.Branch, other.Id));
         Assert.Equal(0, await PendingOn(s.Owner, s.Branch, s.Device.Id));
+        var listed = Assert.Single((await s.Owner.GetFromJsonAsync<OrderView[]>($"/api/v1/branches/{s.Branch}/orders"))!);
+        Assert.Equal((other.Id, "PS5-2"), (listed.DeviceId, listed.DeviceName));
 
-        (await Accept(s.Owner, id)).EnsureSuccessStatusCode();
+        var accepted = await View(await Accept(s.Owner, id));
+        Assert.Equal((other.Id, "PS5-2"), (accepted.DeviceId, accepted.DeviceName));
 
         Assert.Equal(2, Assert.Single(await ItemsAsync(s.Session.Id)).Quantity);
         Assert.Equal(0, await PendingOn(s.Owner, s.Branch, other.Id));
@@ -356,6 +359,37 @@ public class OrderTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal((id, "Accepted"), (pushed.Id, pushed.Status));
         var device = await devices.Reader.ReadAsync(cts.Token);
         Assert.Equal((s.Device.Id, 0), (device.DeviceId, device.PendingOrders));
+    }
+
+    [Fact]
+    public async Task Cancel_after_move_clears_the_badge_on_the_new_device()
+    {
+        var (hub, branch, owner, s) = await HubSetupAsync();
+        await using var _ = hub;
+        var other = await TestClients.CreateDeviceAsync(owner, branch, "PS5-2");
+        var tea = await PublicOrderHelpers.ProductAsync(owner, "Tea", 5m);
+        var id = await PlaceOrderAsync(s.Code, Line(tea));
+        (await owner.PostAsJsonAsync($"/api/v1/sessions/{s.Session!.Id}/move", new { deviceId = other.Id })).EnsureSuccessStatusCode();
+        var devices = Channel.CreateUnbounded<PushedDevice>();
+        var orders = Channel.CreateUnbounded<OrderView>();
+        hub.On<PushedDevice>("DeviceStateChanged", d => devices.Writer.TryWrite(d));
+        hub.On<OrderView>("OrderUpdated", o => orders.Writer.TryWrite(o));
+        await hub.StartAsync();
+        await hub.InvokeAsync("JoinBranch", branch);
+
+        (await factory.CreateClient().PostAsync($"/api/public/v1/o/{s.Code}/orders/{id}/cancel", null)).EnsureSuccessStatusCode();
+
+        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        var pushed = await orders.Reader.ReadAsync(cts.Token);
+        Assert.Equal((other.Id, "PS5-2"), (pushed.DeviceId, pushed.DeviceName));
+        var seen = new Dictionary<Guid, int>();
+        while (!seen.ContainsKey(other.Id) || !seen.ContainsKey(s.Device.Id))
+        {
+            var d = await devices.Reader.ReadAsync(cts.Token);
+            seen[d.DeviceId] = d.PendingOrders;
+        }
+        Assert.Equal(0, seen[other.Id]);
+        Assert.Equal(0, seen[s.Device.Id]);
     }
 
     [Fact]
