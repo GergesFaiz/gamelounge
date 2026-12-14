@@ -40,6 +40,10 @@ class GlApi {
     'POST $_v1/branches/{branchId}/devices': 'createDevice',
     'PATCH $_v1/devices/{id}': 'patchDevice',
     'PUT $_v1/devices/{id}/rates': 'setRates',
+    'POST $_v1/devices/{id}/order-code': 'createOrderCode',
+    'DELETE $_v1/devices/{id}/order-code': 'deleteOrderCode',
+    'GET $_v1/branches/{branchId}/order-codes': 'orderCodes',
+    'PUT $_v1/branches/{branchId}/qr-ordering': 'setQrOrderingPaused',
     'POST $_v1/devices/{deviceId}/sessions': 'startSession',
     'GET $_v1/sessions/{id}/bill': 'bill',
     'POST $_v1/sessions/{id}/pause': 'pause',
@@ -99,6 +103,23 @@ class GlApi {
   Future<List<Branch>> branches() async => _jsonList(await _send('GET', '$_v1/branches'), Branch.fromJson);
 
   Future<Branch> createBranch(String name) async => Branch.fromJson(await _json('POST', '$_v1/branches', body: {'name': name}));
+
+  // ---- QR ordering ------------------------------------------------------------------------------
+  // The public page routes (/api/public/v1) are called by the customer page, not by the app.
+
+  /// Issues a new code for the device; the previous one stops working.
+  Future<OrderCodeDto> createOrderCode(String deviceId) async => OrderCodeDto.fromJson(await _json('POST', '$_v1/devices/$deviceId/order-code'));
+
+  Future<void> deleteOrderCode(String deviceId) async {
+    await _send('DELETE', '$_v1/devices/$deviceId/order-code');
+  }
+
+  Future<List<OrderCodeDto>> orderCodes(String branchId) async =>
+      _jsonList(await _send('GET', '$_v1/branches/$branchId/order-codes'), OrderCodeDto.fromJson);
+
+  Future<void> setQrOrderingPaused(String branchId, bool paused) async {
+    await _send('PUT', '$_v1/branches/$branchId/qr-ordering', body: {'paused': paused});
+  }
 
   Future<List<Staff>> staff() async => _jsonList(await _send('GET', '$_v1/staff'), Staff.fromJson);
 

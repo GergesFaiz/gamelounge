@@ -52,6 +52,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
             e.Property(x => x.Name).HasMaxLength(60);
             e.Property(x => x.Kind).HasConversion<string>().HasMaxLength(20);
             e.HasIndex(x => new { x.BranchId, x.Name }).IsUnique();
+            e.Property(x => x.OrderCode).HasMaxLength(43);
+            e.HasIndex(x => x.OrderCode).IsUnique().HasFilter("\"OrderCode\" IS NOT NULL");
             e.HasOne<Branch>().WithMany().HasForeignKey(x => x.BranchId).OnDelete(DeleteBehavior.Restrict);
         });
         modelBuilder.Entity<Session>(e =>

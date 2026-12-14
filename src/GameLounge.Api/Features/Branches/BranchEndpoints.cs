@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 namespace GameLounge.Api.Features.Branches;
 
 public sealed record CreateBranchRequest(string Name);
-public sealed record BranchDto(Guid Id, string Name);
+public sealed record BranchDto(Guid Id, string Name, bool QrOrderingPaused);
 
 public static class BranchEndpoints
 {
@@ -19,7 +19,7 @@ public static class BranchEndpoints
     }
 
     private static async Task<IResult> List(AppDbContext db) =>
-        Results.Ok(await db.Branches.OrderBy(b => b.Name).Select(b => new BranchDto(b.Id, b.Name)).ToListAsync());
+        Results.Ok(await db.Branches.OrderBy(b => b.Name).Select(b => new BranchDto(b.Id, b.Name, b.QrOrderingPaused)).ToListAsync());
 
     private static async Task<IResult> Create(CreateBranchRequest req, AppDbContext db)
     {
@@ -27,6 +27,6 @@ public static class BranchEndpoints
         var branch = new Branch { Name = req.Name.Trim() };
         db.Branches.Add(branch);
         await db.SaveChangesAsync();
-        return Results.Created($"/api/v1/branches/{branch.Id}", new BranchDto(branch.Id, branch.Name));
+        return Results.Created($"/api/v1/branches/{branch.Id}", new BranchDto(branch.Id, branch.Name, branch.QrOrderingPaused));
     }
 }

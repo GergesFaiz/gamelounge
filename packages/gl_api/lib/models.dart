@@ -101,10 +101,23 @@ class Me {
 }
 
 class Branch {
-  const Branch({required this.id, required this.name});
-  factory Branch.fromJson(Json j) => Branch(id: j['id'] as String, name: j['name'] as String);
+  const Branch({required this.id, required this.name, this.qrOrderingPaused = false});
+  factory Branch.fromJson(Json j) =>
+      Branch(id: j['id'] as String, name: j['name'] as String, qrOrderingPaused: j['qrOrderingPaused'] as bool? ?? false);
   final String id;
   final String name;
+  final bool qrOrderingPaused;
+}
+
+/// A device's printable order code. [url] is what the QR sticker encodes.
+class OrderCodeDto {
+  const OrderCodeDto({required this.deviceId, required this.deviceName, required this.code, required this.url});
+  factory OrderCodeDto.fromJson(Json j) => OrderCodeDto(
+      deviceId: j['deviceId'] as String, deviceName: j['deviceName'] as String, code: j['code'] as String, url: j['url'] as String);
+  final String deviceId;
+  final String deviceName;
+  final String code;
+  final String url;
 }
 
 class Staff {

@@ -8,11 +8,13 @@ namespace GameLounge.Api.Http;
 public static class Hardening
 {
     public const string AuthPolicy = "auth";
+    public const string PublicPolicy = "public";
     public const string CorsPolicy = "apps";
 
     public static IServiceCollection AddGameLoungeHardening(this IServiceCollection services, IConfiguration config)
     {
         var permits = config.GetValue("RateLimiting:AuthPermitsPerMinute", 10);
+        var publicPermits = config.GetValue("RateLimiting:PublicPermitsPerMinute", 60);
         services.AddRateLimiter(o =>
         {
             o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -26,6 +28,9 @@ public static class Hardening
             o.AddPolicy(AuthPolicy, ctx => RateLimitPartition.GetFixedWindowLimiter(
                 ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = permits, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+            o.AddPolicy(PublicPolicy, ctx => RateLimitPartition.GetFixedWindowLimiter(
+                ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = publicPermits, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
         });
 
         var origins = config.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];

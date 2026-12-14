@@ -18,4 +18,8 @@ public class Device : TenantEntity
     public bool IsActive { get; set; } = true;
     public decimal SingleRatePerHour { get; set; }
     public decimal MultiRatePerHour { get; set; }
+
+    /// <summary>Printed on the device's QR sticker; stored as is so owners can reprint without rotating.</summary>
+    public string? OrderCode { get; set; }
+    public DateTimeOffset? OrderCodeCreatedAtUtc { get; set; }
 }

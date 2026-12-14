@@ -22,11 +22,14 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     /// <summary>Generous by default so ordinary tests can log in freely; hardening tests lower it.</summary>
     protected virtual int AuthPermitsPerMinute => 100_000;
 
+    protected virtual int PublicPermitsPerMinute => 100_000;
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseSetting("ConnectionStrings:Default", Database.ConnectionString);
         builder.UseSetting("Jwt:SigningKey", "test-signing-key-test-signing-key-0123456789");
         builder.UseSetting("RateLimiting:AuthPermitsPerMinute", AuthPermitsPerMinute.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        builder.UseSetting("RateLimiting:PublicPermitsPerMinute", PublicPermitsPerMinute.ToString(System.Globalization.CultureInfo.InvariantCulture));
         builder.UseSetting("Cors:AllowedOrigins:0", "https://app.gamelounge.test");
         builder.ConfigureTestServices(services =>
         {

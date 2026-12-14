@@ -204,4 +204,36 @@ void main() {
       ],
     });
   });
+
+  test('order_code_methods_use_staff_routes', () async {
+    await tokens.write(const AuthTokens(accessToken: 'a1', refreshToken: 'r1'));
+    const dto = {'deviceId': 'd1', 'deviceName': 'PS5-1', 'code': 'abc', 'url': 'http://x/o/abc'};
+
+    adapter.handler = (r) => FakeResponse(200, dto);
+    final code = await api.createOrderCode('d1');
+    expect(code.url, 'http://x/o/abc');
+    expect(code.deviceName, 'PS5-1');
+    expect('${adapter.requests.last.method} ${adapter.requests.last.path}', 'POST /api/v1/devices/d1/order-code');
+
+    adapter.handler = (r) => FakeResponse(204);
+    await api.deleteOrderCode('d1');
+    expect('${adapter.requests.last.method} ${adapter.requests.last.path}', 'DELETE /api/v1/devices/d1/order-code');
+
+    await api.setQrOrderingPaused('b1', true);
+    expect('${adapter.requests.last.method} ${adapter.requests.last.path}', 'PUT /api/v1/branches/b1/qr-ordering');
+    expect(adapter.requests.last.data, {'paused': true});
+
+    adapter.handler = (r) => FakeResponse(200, [dto]);
+    expect((await api.orderCodes('b1')).single.code, 'abc');
+    expect(adapter.requests.last.path, '/api/v1/branches/b1/order-codes');
+  });
+
+  test('branch_reads_qr_ordering_paused', () async {
+    await tokens.write(const AuthTokens(accessToken: 'a1', refreshToken: 'r1'));
+    adapter.handler = (r) => FakeResponse(200, [
+          {'id': 'b1', 'name': 'Main', 'qrOrderingPaused': true},
+        ]);
+
+    expect((await api.branches()).single.qrOrderingPaused, isTrue);
+  });
 }

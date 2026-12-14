@@ -14,7 +14,9 @@ void main() {
   final doc = jsonDecode(File('../../contracts/openapi.v1.json').readAsStringSync()) as Map<String, dynamic>;
   final contractOps = <String>{
     for (final p in (doc['paths'] as Map<String, dynamic>).entries)
-      for (final m in (p.value as Map<String, dynamic>).keys) '${m.toUpperCase()} ${p.key}',
+      // The customer page calls /api/public/ itself; the app never does, so GlApi has no method for it.
+      if (!p.key.startsWith('/api/public/'))
+        for (final m in (p.value as Map<String, dynamic>).keys) '${m.toUpperCase()} ${p.key}',
   };
 
   test('route_table_matches_contract', () {
@@ -45,6 +47,10 @@ void main() {
       'createDevice': () => api.createDevice(id, name: 'PS5', kind: DeviceKind.ps5),
       'patchDevice': () => api.patchDevice(id, isActive: false),
       'setRates': () => api.setRates(id, single: Money.zero, multi: Money.zero),
+      'createOrderCode': () => api.createOrderCode(id),
+      'deleteOrderCode': () => api.deleteOrderCode(id),
+      'orderCodes': () => api.orderCodes(id),
+      'setQrOrderingPaused': () => api.setQrOrderingPaused(id, true),
       'startSession': () => api.startSession(deviceId: id, sessionId: id, mode: DeviceMode.single, controllers: 2),
       'bill': () => api.bill(id),
       'pause': () => api.pause(id),

@@ -158,6 +158,9 @@ namespace GameLounge.Api.Data.Migrations
                         .HasMaxLength(120)
                         .HasColumnType("character varying(120)");
 
+                    b.Property<bool>("QrOrderingPaused")
+                        .HasColumnType("boolean");
+
                     b.Property<Guid>("ShopId")
                         .HasColumnType("uuid");
 
@@ -194,6 +197,13 @@ namespace GameLounge.Api.Data.Migrations
                         .HasMaxLength(60)
                         .HasColumnType("character varying(60)");
 
+                    b.Property<string>("OrderCode")
+                        .HasMaxLength(43)
+                        .HasColumnType("character varying(43)");
+
+                    b.Property<DateTimeOffset?>("OrderCodeCreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<Guid>("ShopId")
                         .HasColumnType("uuid");
 
@@ -202,6 +212,10 @@ namespace GameLounge.Api.Data.Migrations
                         .HasColumnType("numeric(12,2)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("OrderCode")
+                        .IsUnique()
+                        .HasFilter("\"OrderCode\" IS NOT NULL");
 
                     b.HasIndex("ShopId");
 
