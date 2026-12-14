@@ -25,6 +25,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
     public DbSet<DrawerEntryRow> DrawerEntries => Set<DrawerEntryRow>();
     public DbSet<Sale> Sales => Set<Sale>();
     public DbSet<SaleLine> SaleLines => Set<SaleLine>();
+    public DbSet<Order> Orders => Set<Order>();
+    public DbSet<OrderLine> OrderLines => Set<OrderLine>();
     public DbSet<Payment> Payments => Set<Payment>();
     public DbSet<AttendanceRecord> Attendance => Set<AttendanceRecord>();
     public DbSet<Advance> Advances => Set<Advance>();
@@ -122,6 +124,26 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
         {
             e.Property(x => x.Name).HasMaxLength(80);
             e.HasIndex(x => x.SaleId);
+        });
+        modelBuilder.Entity<Order>(e =>
+        {
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.Property(x => x.Version).IsRowVersion();
+            e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.Note).HasMaxLength(140);
+            e.Property(x => x.RejectReason).HasMaxLength(40);
+            e.Property(x => x.RejectNote).HasMaxLength(200);
+            e.HasIndex(x => new { x.SessionId, x.Status });
+            e.HasIndex(x => new { x.BranchId, x.Status });
+            e.HasOne<Branch>().WithMany().HasForeignKey(x => x.BranchId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<Device>().WithMany().HasForeignKey(x => x.DeviceId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<Session>().WithMany().HasForeignKey(x => x.SessionId).OnDelete(DeleteBehavior.Restrict);
+            e.HasMany(x => x.Lines).WithOne().HasForeignKey(x => x.OrderId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<OrderLine>(e =>
+        {
+            e.Property(x => x.Name).HasMaxLength(80);
+            e.HasIndex(x => x.OrderId);
         });
         modelBuilder.Entity<AttendanceRecord>(e =>
         {

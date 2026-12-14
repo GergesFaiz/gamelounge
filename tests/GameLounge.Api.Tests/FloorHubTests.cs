@@ -108,6 +108,60 @@ public class FloorHubTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal(75m, (await ch.Reader.ReadAsync(cts.Token))!.OpeningCash);
     }
 
+    private sealed record PushedLine(Guid ProductId, string Name, decimal UnitPrice, int Quantity);
+    private sealed record PushedOrder(Guid Id, Guid DeviceId, string DeviceName, Guid SessionId, string Status, decimal Total, PushedLine[] Lines);
+
+    [Fact]
+    public async Task Placed_order_reaches_branch_group_within_2_seconds()
+    {
+        var (owner, token, branch) = await ShopAsync();
+        var device = await TestClients.CreateDeviceAsync(owner, branch);
+        var code = (await OrderCodeTests.IssueAsync(owner, device.Id)).Code;
+        var session = await TestClients.StartSessionAsync(owner, device.Id);
+        var tea = await PublicOrderHelpers.ProductAsync(owner, "Tea", 5m);
+        await using var c = Connect(token);
+        var ch = Channel.CreateUnbounded<PushedOrder>();
+        c.On<PushedOrder>("OrderPlaced", o => ch.Writer.TryWrite(o));
+        await c.StartAsync();
+        await c.InvokeAsync("JoinBranch", branch);
+        var id = Guid.NewGuid();
+
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        var r = await PublicOrderHelpers.PlaceAsync(factory.CreateClient(), code, id, [PublicOrderHelpers.Line(tea, 2)]);
+        r.EnsureSuccessStatusCode();
+        using var cts = new CancellationTokenSource(Wait);
+        var pushed = await ch.Reader.ReadAsync(cts.Token);
+        watch.Stop();
+
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(2), $"took {watch.Elapsed}");
+        Assert.Equal((id, device.Id, "PS5-1", session.Id, "Pending", 10m), (pushed.Id, pushed.DeviceId, pushed.DeviceName, pushed.SessionId, pushed.Status, pushed.Total));
+        Assert.Equal([("Tea", 5m, 2)], pushed.Lines.Select(l => (l.Name, l.UnitPrice, l.Quantity)));
+    }
+
+    [Fact]
+    public async Task Cancelled_order_pushes_OrderUpdated()
+    {
+        var (owner, token, branch) = await ShopAsync();
+        var device = await TestClients.CreateDeviceAsync(owner, branch);
+        var code = (await OrderCodeTests.IssueAsync(owner, device.Id)).Code;
+        await TestClients.StartSessionAsync(owner, device.Id);
+        var tea = await PublicOrderHelpers.ProductAsync(owner, "Tea", 5m);
+        var http = factory.CreateClient();
+        var id = Guid.NewGuid();
+        (await PublicOrderHelpers.PlaceAsync(http, code, id, [PublicOrderHelpers.Line(tea)])).EnsureSuccessStatusCode();
+        await using var c = Connect(token);
+        var ch = Channel.CreateUnbounded<PushedOrder>();
+        c.On<PushedOrder>("OrderUpdated", o => ch.Writer.TryWrite(o));
+        await c.StartAsync();
+        await c.InvokeAsync("JoinBranch", branch);
+
+        (await http.PostAsync($"/api/public/v1/o/{code}/orders/{id}/cancel", null)).EnsureSuccessStatusCode();
+
+        using var cts = new CancellationTokenSource(Wait);
+        var pushed = await ch.Reader.ReadAsync(cts.Token);
+        Assert.Equal((id, "Cancelled"), (pushed.Id, pushed.Status));
+    }
+
     [Fact]
     public async Task Client_of_shop_B_receives_nothing_from_shop_A()
     {

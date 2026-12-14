@@ -1,4 +1,5 @@
 using GameLounge.Api.Features.Floor;
+using GameLounge.Api.Features.Orders;
 using GameLounge.Api.Features.Shifts;
 using Microsoft.AspNetCore.SignalR;
 
@@ -12,6 +13,12 @@ public sealed class FloorNotifier(IHubContext<FloorHub> hub, ILogger<FloorNotifi
 
     public Task ShiftChanged(Guid shopId, Guid branchId, ShiftSummaryDto? shift) =>
         Send(shopId, branchId, "ShiftChanged", shift);
+
+    public Task OrderPlaced(Guid shopId, Guid branchId, OrderDto order) =>
+        Send(shopId, branchId, "OrderPlaced", order);
+
+    public Task OrderUpdated(Guid shopId, Guid branchId, OrderDto order) =>
+        Send(shopId, branchId, "OrderUpdated", order);
 
     private async Task Send(Guid shopId, Guid branchId, string method, object? payload)
     {

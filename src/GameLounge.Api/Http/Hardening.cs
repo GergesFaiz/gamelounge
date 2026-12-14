@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Threading.RateLimiting;
+using GameLounge.Api.Features.PublicOrders;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,12 +10,16 @@ public static class Hardening
 {
     public const string AuthPolicy = "auth";
     public const string PublicPolicy = "public";
+    public const string PublicOrderPolicy = "publicOrder";
+    public const string PublicStatusPolicy = "publicStatus";
     public const string CorsPolicy = "apps";
 
     public static IServiceCollection AddGameLoungeHardening(this IServiceCollection services, IConfiguration config)
     {
         var permits = config.GetValue("RateLimiting:AuthPermitsPerMinute", 10);
         var publicPermits = config.GetValue("RateLimiting:PublicPermitsPerMinute", 60);
+        var statusPermits = config.GetValue("RateLimiting:PublicStatusPermitsPerMinute", 300);
+        var ordersPerCode = config.GetValue("RateLimiting:OrdersPerCodePer10Minutes", 10);
         services.AddRateLimiter(o =>
         {
             o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -31,6 +36,21 @@ public static class Hardening
             o.AddPolicy(PublicPolicy, ctx => RateLimitPartition.GetFixedWindowLimiter(
                 ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = publicPermits, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+            // The page polls the status route every few seconds, and a café's phones share one public IP.
+            o.AddPolicy(PublicStatusPolicy, ctx => RateLimitPartition.GetFixedWindowLimiter(
+                ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = statusPermits, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+            // Per order code, on the public POST routes. An endpoint's policy replaces its group's, so the
+            // per-IP limit of those POSTs sits in the global limiter below and both apply.
+            o.AddPolicy(PublicOrderPolicy, ctx => RateLimitPartition.GetFixedWindowLimiter(
+                "code:" + (ctx.Request.RouteValues["code"] is string code && OrderCode.IsWellFormed(code) ? code : "malformed"),
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = ordersPerCode, Window = TimeSpan.FromMinutes(10), QueueLimit = 0 }));
+            o.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(ctx =>
+                HttpMethods.IsPost(ctx.Request.Method) && ctx.Request.Path.StartsWithSegments("/api/public/v1/o")
+                    ? RateLimitPartition.GetFixedWindowLimiter(
+                        "post-ip:" + (ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown"),
+                        _ => new FixedWindowRateLimiterOptions { PermitLimit = publicPermits, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 })
+                    : RateLimitPartition.GetNoLimiter("none"));
         });
 
         var origins = config.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
