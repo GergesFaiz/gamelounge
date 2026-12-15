@@ -4,6 +4,7 @@ import 'package:gl_api/gl_api.dart';
 
 class FakeRealtime implements FloorRealtime {
   final changes = StreamController<DeviceStateDto>.broadcast(sync: true);
+  final orders = StreamController<OrderDto>.broadcast(sync: true);
   final statuses = StreamController<ConnectionStatus>.broadcast(sync: true);
   final joined = <String>[];
   var closed = false;
@@ -18,6 +19,8 @@ class FakeRealtime implements FloorRealtime {
   @override
   Stream<DeviceStateDto> deviceChanges() => changes.stream;
   @override
+  Stream<OrderDto> orderChanges() => orders.stream;
+  @override
   Stream<ConnectionStatus> status() => statuses.stream;
   @override
   Future<void> join(String branchId) async => joined.add(branchId);
@@ -26,11 +29,12 @@ class FakeRealtime implements FloorRealtime {
 }
 
 /// A device as the floor endpoint returns it; [startedAt] gives it a running session.
-Json deviceJson(String id, {String status = 'Available', DateTime? startedAt, String kind = 'Ps5'}) => {
+Json deviceJson(String id, {String status = 'Available', DateTime? startedAt, String kind = 'Ps5', int pendingOrders = 0}) => {
       'deviceId': id,
       'name': 'PS $id',
       'kind': kind,
       'status': status,
+      'pendingOrders': pendingOrders,
       'session': startedAt == null
           ? null
           : {

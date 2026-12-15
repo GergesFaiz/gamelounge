@@ -8,6 +8,7 @@ import 'package:gl_ui/gl_ui.dart';
 import '../../app/error_text.dart';
 import '../../app/providers.dart';
 import '../floor/floor_controller.dart';
+import '../orders/orders_controller.dart';
 import '../shift/shift_providers.dart';
 
 /// What the cashier typed, kept per session for the life of the app: a sign-in in the middle of a checkout
@@ -70,7 +71,8 @@ class CheckoutArgs {
 }
 
 class CheckoutState {
-  const CheckoutState({this.bill, this.loadError, this.submitting = false, this.error, this.needsOpenShift = false, this.receipt});
+  const CheckoutState(
+      {this.bill, this.loadError, this.submitting = false, this.error, this.needsOpenShift = false, this.pendingOrders = false, this.receipt});
 
   /// Items total and discount come from here; time cost is recomputed locally every second.
   final BillDto? bill;
@@ -78,15 +80,20 @@ class CheckoutState {
   final bool submitting;
   final String? error;
   final bool needsOpenShift;
+
+  /// The server refused because the session still has orders waiting for a decision.
+  final bool pendingOrders;
   final ReceiptDto? receipt;
 
-  CheckoutState copyWith({BillDto? bill, Object? loadError, bool? submitting, String? error, bool? needsOpenShift, ReceiptDto? receipt}) =>
+  CheckoutState copyWith(
+          {BillDto? bill, Object? loadError, bool? submitting, String? error, bool? needsOpenShift, bool? pendingOrders, ReceiptDto? receipt}) =>
       CheckoutState(
         bill: bill ?? this.bill,
         loadError: loadError,
         submitting: submitting ?? this.submitting,
         error: error,
         needsOpenShift: needsOpenShift ?? this.needsOpenShift,
+        pendingOrders: pendingOrders ?? this.pendingOrders,
         receipt: receipt ?? this.receipt,
       );
 }
@@ -143,7 +150,7 @@ class CheckoutController extends Notifier<CheckoutState> {
       state = state.copyWith(error: c.message(t));
       return;
     }
-    state = state.copyWith(submitting: true, needsOpenShift: false);
+    state = state.copyWith(submitting: true, needsOpenShift: false, pendingOrders: false);
     final api = ref.read(apiProvider);
     try {
       final receipt = await api.checkout(
@@ -162,6 +169,11 @@ class CheckoutController extends Notifier<CheckoutState> {
       state = state.copyWith(submitting: false);
       ref.read(authControllerProvider.notifier).sessionExpired(returnTo: '/checkout/${args.sessionId}');
     } on ApiError catch (e) {
+      if (e.status == 409 && e.code == 'pendingOrders') {
+        state = state.copyWith(submitting: false, pendingOrders: true);
+        unawaited(ref.read(ordersControllerProvider(args.branchId).notifier).reload()); // the list may be behind
+        return;
+      }
       if (e.status == 409 && await _noOpenShift(api)) {
         state = state.copyWith(submitting: false, needsOpenShift: true);
         return;

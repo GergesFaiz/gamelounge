@@ -41,6 +41,8 @@ class _SessionActionsSheetState extends ConsumerState<SessionActionsSheet> {
   String? _notice;
   // Units of each product on the session, known once an add or remove has answered.
   Map<String, int> _itemCounts = const {};
+  // Products whose units came from an accepted QR order.
+  Set<String> _qrItems = const {};
 
   /// Runs [call], reloads the floor, and closes the sheet unless [stay].
   Future<void> _act(Future<void> Function(GlApi api) call, {bool stay = false, String? notice}) async {
@@ -202,6 +204,7 @@ class _SessionActionsSheetState extends ConsumerState<SessionActionsSheet> {
           counts[i.productId] = (counts[i.productId] ?? 0) + i.quantity;
         }
         _itemCounts = counts;
+        _qrItems = {for (final i in items) if (i.fromOrder) i.productId};
       }, stay: true, notice: notice);
 
   Widget _items(GlLocalizations t, ActiveSession s) => switch (ref.watch(activeProductsProvider)) {
@@ -221,6 +224,11 @@ class _SessionActionsSheetState extends ConsumerState<SessionActionsSheet> {
                           padding: const EdgeInsetsDirectional.only(end: 8),
                           child: Text('×${localizeDigits('${_itemCounts[p.id]}', Localizations.localeOf(context).languageCode)}',
                               style: const TextStyle(color: GlColors.teal, fontWeight: FontWeight.w600)),
+                        ),
+                      if (_qrItems.contains(p.id))
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(end: 8),
+                          child: Icon(Icons.qr_code_2_rounded, key: Key('qr-mark-${p.id}'), size: 18, color: GlColors.teal, semanticLabel: t.orderFromQr),
                         ),
                       MoneyText(p.price),
                       IconButton(

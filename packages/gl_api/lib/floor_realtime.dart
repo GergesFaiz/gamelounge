@@ -11,6 +11,9 @@ enum ConnectionStatus { connecting, connected, reconnecting, closed }
 abstract class FloorRealtime {
   Stream<DeviceStateDto> deviceChanges();
 
+  /// A QR order placed or decided (`OrderPlaced`, `OrderUpdated`).
+  Stream<OrderDto> orderChanges();
+
   /// Emits on every change; [current] is the latest value.
   Stream<ConnectionStatus> status();
   ConnectionStatus get current;
@@ -73,6 +76,7 @@ class SignalRFloorRealtime implements FloorRealtime {
   static const _rs = '\x1e';
 
   final _changes = StreamController<DeviceStateDto>.broadcast();
+  final _orders = StreamController<OrderDto>.broadcast();
   final _status = StreamController<ConnectionStatus>.broadcast();
   var _current = ConnectionStatus.connecting;
   String? _branchId;
@@ -85,6 +89,9 @@ class SignalRFloorRealtime implements FloorRealtime {
 
   @override
   Stream<DeviceStateDto> deviceChanges() => _changes.stream;
+
+  @override
+  Stream<OrderDto> orderChanges() => _orders.stream;
 
   @override
   Stream<ConnectionStatus> status() => _status.stream;
@@ -114,6 +121,7 @@ class SignalRFloorRealtime implements FloorRealtime {
     if (!(_wait?.isCompleted ?? true)) _wait!.complete();
     _setStatus(ConnectionStatus.closed);
     await _changes.close();
+    await _orders.close();
     await _status.close();
   }
 
@@ -201,6 +209,13 @@ class SignalRFloorRealtime implements FloorRealtime {
                 _changes.add(DeviceStateDto.fromJson(args.first as Map<String, dynamic>));
               } on Object {
                 // A payload this version cannot read is skipped; the next snapshot reload corrects the floor.
+              }
+            case 1 when m['target'] == 'OrderPlaced' || m['target'] == 'OrderUpdated':
+              try {
+                final args = m['arguments'] as List<dynamic>;
+                _orders.add(OrderDto.fromJson(args.first as Map<String, dynamic>));
+              } on Object {
+                // Skipped like a device push: the next orders reload (reconnect or poll) corrects the panel.
               }
             case 3 when m['invocationId'] == joinId:
               if (m['error'] != null) {

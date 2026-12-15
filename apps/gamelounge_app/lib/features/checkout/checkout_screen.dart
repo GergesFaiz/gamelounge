@@ -8,6 +8,8 @@ import '../../app/error_text.dart';
 import '../../app/providers.dart';
 import '../floor/floor_controller.dart';
 import '../floor/live.dart';
+import '../orders/orders_controller.dart';
+import '../orders/orders_panel.dart';
 import '../shift/open_shift_sheet.dart';
 import 'checkout_controller.dart';
 import 'payment_entry.dart';
@@ -70,6 +72,7 @@ class _CheckoutFormState extends ConsumerState<_CheckoutForm> {
         context.go('/floor');
       });
 
+    final sessionOrders = ref.watch(ordersControllerProvider(widget.args.branchId)).value?.where((o) => o.sessionId == widget.args.sessionId).toList() ?? const [];
     final bill = state.bill;
     if (bill == null) {
       return Center(
@@ -131,6 +134,20 @@ class _CheckoutFormState extends ConsumerState<_CheckoutForm> {
               onProblem: (_) {},
               onEdited: (m, v) => setState(() => ctl.draft.amounts[m] = v),
             ),
+            if (state.pendingOrders && sessionOrders.isNotEmpty)
+              Card(
+                key: const Key('checkout-pending-orders'),
+                color: GlColors.amber.withValues(alpha: 0.15),
+                child: Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: Column(
+                    children: [
+                      ListTile(leading: const Icon(Icons.receipt_long_rounded, color: GlColors.amber), title: Text(t.checkoutPendingOrders)),
+                      for (final o in sessionOrders) OrderCard(key: Key('order-${o.id}'), branchId: widget.args.branchId, order: o),
+                    ],
+                  ),
+                ),
+              ),
             if (state.needsOpenShift)
               Card(
                 key: const Key('open-shift-prompt'),

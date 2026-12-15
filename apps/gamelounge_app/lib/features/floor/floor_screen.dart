@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gl_api/gl_api.dart';
+import 'package:gl_core/gl_core.dart';
 import 'package:gl_ui/gl_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,6 +8,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/error_text.dart';
 import '../../app/providers.dart';
 import '../auth/logout_button.dart';
+import '../orders/orders_controller.dart';
+import '../orders/orders_panel.dart';
 import '../sale/quick_sale_sheet.dart';
 import '../shift/shift_bar.dart';
 import 'floor_controller.dart';
@@ -26,6 +29,7 @@ class FloorScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(t.floorTitle),
         actions: [
+          if (branchId != null) _OrdersButton(branchId: branchId),
           if (branchId != null)
             IconButton(
               key: const Key('nav-quick-sale'),
@@ -50,6 +54,33 @@ class FloorScreen extends ConsumerWidget {
         ],
       ),
       body: branchId == null ? _Message(t.floorNoBranch) : _Floor(branchId: branchId),
+    );
+  }
+}
+
+/// Opens the orders panel; the badge counts the branch's pending orders. Watching the orders keeps
+/// their alerts running while the floor is on screen.
+class _OrdersButton extends ConsumerWidget {
+  const _OrdersButton({required this.branchId});
+  final String branchId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = GlLocalizations.of(context);
+    final lang = Localizations.localeOf(context).languageCode;
+    final count = ref.watch(ordersControllerProvider(branchId).select((o) => o.value?.length ?? 0));
+    return IconButton(
+      key: const Key('nav-orders'),
+      tooltip: t.ordersTitle,
+      icon: Semantics(
+        label: t.ordersPendingSemantics(count),
+        child: Badge(
+          isLabelVisible: count > 0,
+          label: Text(localizeDigits('$count', lang)),
+          child: const Icon(Icons.receipt_long_rounded),
+        ),
+      ),
+      onPressed: () => showOrdersPanel(context, branchId: branchId),
     );
   }
 }

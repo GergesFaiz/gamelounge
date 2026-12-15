@@ -108,6 +108,34 @@ void main() {
     });
   });
 
+  test('order_placed_frame_emits_order', () {
+    fakeAsync((async) {
+      final rt = make();
+      final got = <OrderDto>[];
+      rt.orderChanges().listen(got.add);
+      rt.join('b1');
+      async.flushMicrotasks();
+      sockets.single.accept();
+      async.flushMicrotasks();
+
+      final order = {
+        'id': 'o1', 'deviceId': 'd1', 'deviceName': 'PS d1', 'sessionId': 's1', 'status': 'Pending', 'note': null,
+        'rejectReason': null, 'rejectNote': null, 'total': 30, 'createdAtUtc': '2026-12-14T20:00:00Z', 'decidedAtUtc': null,
+        'lines': [
+          {'productId': 'p1', 'name': 'Tea', 'unitPrice': 10, 'quantity': 3},
+        ],
+      };
+      sockets.single.serverSends({'type': 1, 'target': 'OrderPlaced', 'arguments': [order]});
+      sockets.single.serverSends({'type': 1, 'target': 'OrderUpdated', 'arguments': [{...order, 'status': 'Accepted'}]});
+      sockets.single.serverSends({'type': 1, 'target': 'OrderPlaced', 'arguments': ['garbage']});
+      async.flushMicrotasks();
+
+      expect(got.map((o) => (o.id, o.status)), [('o1', OrderStatus.pending), ('o1', OrderStatus.accepted)]);
+      expect(got.first.lines.single.quantity, 3);
+      rt.close();
+    });
+  });
+
   test('dropped_connection_reports_reconnecting_then_reconnects_and_rejoins', () {
     fakeAsync((async) {
       final rt = make();

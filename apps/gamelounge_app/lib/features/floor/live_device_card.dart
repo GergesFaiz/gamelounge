@@ -37,6 +37,7 @@ class LiveDeviceCard extends ConsumerWidget {
       state: visualStateOf(device.status),
       elapsed: elapsed,
       accrued: accrued,
+      pendingOrders: device.pendingOrders,
       onTap: readOnly
           ? null
           : switch (device.status) {

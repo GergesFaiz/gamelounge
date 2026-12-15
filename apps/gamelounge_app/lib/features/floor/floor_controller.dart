@@ -7,7 +7,7 @@ import 'package:gl_core/gl_core.dart';
 import '../../app/providers.dart';
 
 class FloorState {
-  const FloorState({required this.devices, required this.clock, required this.connection});
+  const FloorState({required this.devices, required this.clock, required this.connection, this.reloads = 0});
 
   final List<DeviceStateDto> devices;
 
@@ -15,8 +15,11 @@ class FloorState {
   final ServerClock clock;
   final ConnectionStatus connection;
 
-  FloorState copyWith({List<DeviceStateDto>? devices, ServerClock? clock, ConnectionStatus? connection}) =>
-      FloorState(devices: devices ?? this.devices, clock: clock ?? this.clock, connection: connection ?? this.connection);
+  /// How many reloads succeeded (reconnects, polls, manual); other state follows these to resync itself.
+  final int reloads;
+
+  FloorState copyWith({List<DeviceStateDto>? devices, ServerClock? clock, ConnectionStatus? connection, int? reloads}) => FloorState(
+      devices: devices ?? this.devices, clock: clock ?? this.clock, connection: connection ?? this.connection, reloads: reloads ?? this.reloads);
 }
 
 /// Poll interval while the realtime hub is down.
@@ -31,17 +34,25 @@ class FloorController extends AsyncNotifier<FloorState> {
   FloorController(this.branchId);
 
   final String branchId;
+
+  // Order pushes of the current connection, relayed on one stream that outlives a rebuild of this
+  // controller. Never closed: it holds no resource, and its listeners cancel themselves.
+  final _orderPushes = StreamController<OrderDto>.broadcast(sync: true);
   Timer? _poll;
   bool _loading = false;
   bool _reloadAgain = false;
   // Pushes that arrived while a snapshot was in flight; they may be newer than it.
   final List<DeviceStateDto> _pushedDuringLoad = [];
 
+  /// QR orders placed or decided, from the same hub connection as the floor.
+  Stream<OrderDto> get orderPushes => _orderPushes.stream;
+
   @override
   Future<FloorState> build() async {
     final rt = ref.read(floorRealtimeFactoryProvider)();
     final subs = [
       rt.deviceChanges().listen(_merge),
+      rt.orderChanges().listen(_orderPushes.add),
       rt.status().listen(_onStatus),
     ];
     ref.onDispose(() {
@@ -82,7 +93,7 @@ class FloorController extends AsyncNotifier<FloorState> {
       final fresh = await _snapshot(current.connection);
       final now = state.value;
       if (now != null) {
-        state = AsyncData(_withDevices(fresh.copyWith(connection: now.connection), _pushedDuringLoad));
+        state = AsyncData(_withDevices(fresh.copyWith(connection: now.connection, reloads: now.reloads + 1), _pushedDuringLoad));
       }
     } on SessionExpired {
       ref.read(authControllerProvider.notifier).sessionExpired();

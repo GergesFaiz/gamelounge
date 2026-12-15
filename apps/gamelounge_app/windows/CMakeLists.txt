@@ -89,6 +89,9 @@ endif()
 
 # Copy the native assets provided by the hook/build.dart from all packages.
 set(NATIVE_ASSETS_DIR "${PROJECT_BUILD_DIR}native_assets/windows/")
+# The jni package (pulled in by flutter_local_notifications) has a build hook, so Flutter no longer creates
+# this folder when the app itself has no native assets; install(DIRECTORY) fails without it.
+file(MAKE_DIRECTORY "${NATIVE_ASSETS_DIR}")
 install(DIRECTORY "${NATIVE_ASSETS_DIR}"
    DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
    COMPONENT Runtime)
