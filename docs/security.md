@@ -6,7 +6,7 @@ Last reviewed: 2026-12-12, branch `phase1a-backend-core`. A manual review of the
 
 | Area | Control | Test |
 |---|---|---|
-| Tenant isolation | Global query filter on every `TenantEntity`; `SaveChanges` stamps `ShopId` and refuses cross-tenant writes. The only `IgnoreQueryFilters` calls are on login, register, refresh (by phone or id, before a tenant exists) and the hub's explicit shop check. | `TenancyTests`, the `*_other_shop*_404` tests |
+| Tenant isolation | Global query filter on every `TenantEntity`; `SaveChanges` stamps `ShopId` and refuses cross-tenant writes. The only `IgnoreQueryFilters` calls are on login, register, refresh (by phone or id, before a tenant exists), the hub's explicit shop check and, since Phase 2, the order-code lookup (`OrderCode.ResolveAsync`). | `TenancyTests`, the `*_other_shop*_404` tests |
 | Realtime | `/hubs/floor` requires a JWT; `JoinBranch` checks the branch against the caller's `shop` claim; groups are keyed `shop:{shopId}:branch:{branchId}`. | `FloorHubTests` |
 | Tokens | HS256 access tokens (15 min), validated against the app clock. Refresh tokens: 32 random bytes, stored as SHA-256 only, rotated on use; reuse revokes the whole family. Deactivated users can't log in or refresh. | `AuthTests` |
 | Query-string tokens | `access_token` is accepted only under `/hubs` (browsers can't set WebSocket headers). | `Token_in_access_token_query_is_accepted_for_hub` |
@@ -57,3 +57,29 @@ Last reviewed: 2026-12-13, branch `phase1b-flutter-apps`. A manual review of the
 - **Web keeps the tokens in browser storage**, encrypted with a WebCrypto key that sits in the same storage, so a script running on the page (XSS) could read them. Web is used only for the e2e check, not shipped. If it ever is: serve it with a strict Content-Security-Policy and move the refresh token to an `HttpOnly` cookie.
 - **`lib/main_e2e.dart` turns on the accessibility tree and reads `?lang=`.** It is for tests only; the release workflow builds `lib/main.dart`.
 - **Hub tokens in the query string** can end up in reverse-proxy access logs. Strip `access_token` from proxy logs in production.
+
+# Security notes — orders and QR ordering (Phase 2)
+
+Last reviewed: 2026-12-15, branch `worktree-phase-2`. Written from the code at the end of Phase 2; the whole-branch security review runs before the merge.
+
+Public endpoints, all anonymous, under `/api/public/v1/o/{code}`: `GET menu`, `POST orders` (place), `GET orders/{orderId}` (status), `POST orders/{orderId}/cancel`. The customer page is plain HTML/JS served at `/o/{code}` (assets in `/order/`). Staff endpoints added in this phase need a token as before: sales, order codes, the QR-ordering pause, orders list/accept/reject, `GET /sessions/{id}/items` and the voids report.
+
+| Area | Control | Test |
+|---|---|---|
+| Tenant from the code | A public request has no token: the shop is the shop of the device whose order code is in the URL (`OrderCode.ResolveAsync`, the only new `IgnoreQueryFilters()`; every query after it is tenant-filtered). `TenantContext.ShopId` prefers that shop over any bearer token's shop claim, so a token of another shop sent along changes nothing. An id from another shop (product, order) is 404 or 422. | `Bearer_token_of_another_shop_does_not_change_the_menu`, `Other_shops_product_422`, `Other_shops_order_id_404` |
+| Order code | 32 random bytes, base64url, 43 characters. Stored as is, so a sticker can be reprinted from the app. Malformed codes are rejected before any database query; unknown, rotated and revoked codes all give the same 404. Rotate = new code, the old one is 404 at once. Managing codes needs Manager or above and the device must be in the caller's shop. | `Unknown_or_malformed_code_is_404`, `Malformed_code_404_without_db_hit`, `Rotating_code_kills_the_old_one`, `Deleting_code_makes_it_404`, `Cashier_cannot_manage_codes_403` |
+| Idempotent orders | The client generates `orderId`; repeating it (double tap, retry after a timeout) returns the stored order. An id used on another device is 404. | `Repeating_order_id_returns_the_same_order`, `Same_order_id_from_another_device_404` |
+| Input limits | At most 20 lines, 10 per line, 20 units, a 140-character note, 3 pending orders per session. Names and prices are copied from the product when the order is placed. | `Limits_422` |
+| Rate limits | `PublicPolicy`: per client IP, `RateLimiting:PublicPermitsPerMinute` (default 60), on the whole group. `PublicStatusPolicy`: per client IP, `RateLimiting:PublicStatusPermitsPerMinute` (default 300), on the status route only (the page polls it). `PublicOrderPolicy`: per order code, `RateLimiting:OrdersPerCodePer10Minutes` (default 10), on the two POST routes; those POSTs also keep a per-IP limit through the global limiter. 429 with `Retry-After`. | `Public_menu_rate_limited_429`, `Order_posts_rate_limited_per_code_429`, `Order_posts_keep_the_per_ip_limit`, `Status_route_still_answers_after_the_menu_limit_is_spent` |
+| Page headers | `/o/*` and `/order/*` carry `Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'` (no inline script or style) and `Cache-Control: no-cache`; the global `nosniff`, `X-Frame-Options: DENY` and `Referrer-Policy: no-referrer` apply too. The code is in the page URL, so `no-referrer` keeps it out of outgoing requests. | `OrderPageTests` |
+| Page code | Every string from the API is written with `textContent`, never `innerHTML`. | review |
+| Staff side | Accepting or rejecting is a single winning save (the order's row version), so two tills cannot add the lines twice. Rejections and removed items are logged with who and when, and the owner reads them in the voids report (Manager or above). | `Parallel_accepts_add_lines_once`, `VoidsReportTests` |
+| End to end | A real browser runs the QR flow against a real API (accept, reject, the 2 s budget, both languages). | `e2e/qr-order.spec.ts` |
+
+## Accepted risks and follow-ups
+
+- **The code is the only secret on the page.** Whoever can see the sticker can place orders for that device until the owner rotates the code. Orders still wait for a cashier, and a spammer is bounded by the limits above; rotate the code (Dashboard, QR codes) if a sticker leaks.
+- **Rate limits per client IP see the proxy's address** behind a reverse proxy, like the login limit: a café's phones share one public IP anyway, which is why the status limit is higher. Configure `ForwardedHeaders` with the proxy's address before production.
+- **The code appears in the URL**, so it can end up in access logs of a reverse proxy. Do not forward `/o/` URLs to third-party analytics, and keep proxy logs private.
+- **The page has no login or captcha:** a player at the café is not identified, only the device. An unauthenticated order can be cancelled by anyone holding the same code and order id (a random GUID the page keeps in session storage).
+- **Dynamic testing of the public routes (Strix) is not run yet**, for the same reason as above.

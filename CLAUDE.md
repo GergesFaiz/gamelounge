@@ -14,7 +14,10 @@ Then make sure the tests run here (see Commands) before any new work, and tell t
 
 - Phase 1A (backend) and Phase 1B (Flutter apps) are done, reviewed and merged into `main`.
   Remote: https://github.com/GergesFaiz/gamelounge (private). Push after every finished piece of work.
-- Next: **Phase 2 — orders and QR ordering** (see the roadmap). Its plan is not written yet: brainstorm → spec update → plan first.
+- Phase 2 (counter sales, QR ordering, order alerts, voids report) is implemented and reviewed on branch `worktree-phase-2`;
+  it waits for the owner's merge into `main`. Plan: `docs/superpowers/plans/2026-12-14-phase2-orders-qr.md`.
+  Phase 2b (phone push) is blocked on the Firebase project and store accounts.
+- Next: **Phase 3 — offline-first cashier** (see the roadmap). Its plan is not written yet: brainstorm → spec update → plan first.
 - Read before working:
   - Spec: `docs/superpowers/specs/2026-12-12-gamelounge-design.md`
   - Roadmap and working method: `docs/superpowers/plans/00-roadmap.md`
@@ -45,7 +48,7 @@ Then make sure the tests run here (see Commands) before any new work, and tell t
 - `packages/gl_api`: typed HTTP client and the in-house SignalR client (pure Dart).
 - `packages/gl_ui`: theme, widgets, translations (Flutter).
 - `apps/gamelounge_app`: the app (Riverpod + go_router).
-- `e2e/`: Playwright happy path against a real API and the web build (how to run: `docs/release.md`).
+- `e2e/`: Playwright happy path and QR-order flow against a real API and the web build (how to run: `docs/release.md`).
 - `.github/workflows`: `backend.yml`, `flutter.yml` (on push), `release.yml` (on `v*` tags).
 
 ## Commands (Windows PowerShell)
