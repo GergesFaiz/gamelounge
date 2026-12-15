@@ -164,6 +164,20 @@ void main() {
       expect(labelsPerPage, 6);
     });
 
+    test('each_label_carries_its_own_device_and_url', () {
+      final pages = qrLabelPages(codes(7));
+
+      expect(pages.map((p) => p.length), [6, 1]);
+      final labels = pages.expand((p) => p).toList();
+      final input = codes(7);
+      expect(labels.length, input.length);
+      for (var i = 0; i < input.length; i++) {
+        expect(labels[i], (deviceName: input[i].deviceName, url: input[i].url));
+      }
+      expect(labels.map((l) => l.url).toSet().length, 7);
+      expect(labels.map((l) => l.deviceName).toSet().length, 7);
+    });
+
     test('the_font_is_in_the_bundle', () async {
       TestWidgetsFlutterBinding.ensureInitialized();
       expect((await rootBundle.load('packages/gl_ui/fonts/IBMPlexSansArabic-Regular.ttf')).lengthInBytes, greaterThan(1000));

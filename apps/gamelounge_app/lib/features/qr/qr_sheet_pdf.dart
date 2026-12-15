@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:gl_api/gl_api.dart';
 import 'package:gl_ui/gl_ui.dart';
@@ -11,6 +12,16 @@ const labelsPerPage = 6;
 const _columns = 2;
 const _fontRegular = 'packages/gl_ui/fonts/IBMPlexSansArabic-Regular.ttf';
 const _fontBold = 'packages/gl_ui/fonts/IBMPlexSansArabic-Bold.ttf';
+
+/// What one sticker shows: the device and the address its QR encodes.
+typedef QrLabel = ({String deviceName, String url});
+
+/// The labels in print order, [labelsPerPage] to a page. The builder draws exactly these.
+@visibleForTesting
+List<List<QrLabel>> qrLabelPages(List<OrderCodeDto> codes) {
+  final labels = [for (final c in codes) (deviceName: c.deviceName, url: c.url)];
+  return [for (var i = 0; i < labels.length; i += labelsPerPage) labels.sublist(i, i + labelsPerPage > labels.length ? labels.length : i + labelsPerPage)];
+}
 
 final _arabic = RegExp(r'[\u0600-\u06FF]');
 
@@ -30,7 +41,7 @@ Future<Uint8List> buildQrSheetPdf(List<OrderCodeDto> codes, {required String sho
         style: pw.TextStyle(fontSize: size, fontWeight: strong ? pw.FontWeight.bold : pw.FontWeight.normal, color: color),
       );
 
-  pw.Widget label(OrderCodeDto c) => pw.Expanded(
+  pw.Widget label(QrLabel c) => pw.Expanded(
         child: pw.Container(
           margin: const pw.EdgeInsets.all(6),
           padding: const pw.EdgeInsets.all(10),
@@ -50,8 +61,7 @@ Future<Uint8List> buildQrSheetPdf(List<OrderCodeDto> codes, {required String sho
         ),
       );
 
-  for (var start = 0; start < codes.length; start += labelsPerPage) {
-    final page = codes.sublist(start, start + labelsPerPage > codes.length ? codes.length : start + labelsPerPage);
+  for (final page in qrLabelPages(codes)) {
     doc.addPage(pw.Page(
       pageFormat: PdfPageFormat.a4,
       margin: const pw.EdgeInsets.all(24),
