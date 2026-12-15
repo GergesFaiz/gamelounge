@@ -1175,6 +1175,12 @@ abstract class GlLocalizations {
   /// **'مفيش كود للجهاز ده'**
   String get qrNoCode;
 
+  /// No description provided for @qrLabelHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتمسح الكود واطلب من مكانك'**
+  String get qrLabelHint;
+
   /// No description provided for @voidsTitle.
   ///
   /// In ar, this message translates to:

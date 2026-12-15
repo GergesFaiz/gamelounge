@@ -243,6 +243,7 @@
   "qrPrintSheet": "Print code sheet",
   "qrPausedSwitch": "Pause incoming orders",
   "qrNoCode": "No code for this device",
+  "qrLabelHint": "Scan to order from where you sit",
   "voidsTitle": "Removed items",
   "voidsRemovedItem": "Item removed",
   "voidsRejectedOrder": "Order rejected",

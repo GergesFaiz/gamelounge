@@ -582,6 +582,9 @@ class GlLocalizationsAr extends GlLocalizations {
   String get qrNoCode => 'مفيش كود للجهاز ده';
 
   @override
+  String get qrLabelHint => 'اتمسح الكود واطلب من مكانك';
+
+  @override
   String get voidsTitle => 'المحذوفات';
 
   @override

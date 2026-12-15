@@ -8,6 +8,7 @@ import '../../app/error_text.dart';
 import '../../app/providers.dart';
 import '../dashboard/dashboard_providers.dart';
 import 'range_picker.dart';
+import 'voids_tab.dart';
 
 typedef RevenueQuery = ({DateTime from, DateTime to, RevenueGroupBy groupBy});
 
@@ -37,6 +38,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       (key: 'tab-deviceKind', label: t.tabByKind),
       (key: 'tab-paymentMethod', label: t.tabByMethod),
       (key: 'tab-shifts', label: t.tabShifts),
+      (key: 'tab-voids', label: t.voidsTitle),
     ];
     return DefaultTabController(
       length: tabs.length,
@@ -69,6 +71,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                 children: [
                   for (final g in RevenueGroupBy.values) _RevenueTab(query: (from: _range.from, to: _range.to, groupBy: g)),
                   _ShiftsTab(range: _range),
+                  VoidsTab(range: _range),
                 ],
               ),
             ),

@@ -7,13 +7,14 @@ import '../features/checkout/checkout_screen.dart';
 import '../features/auth/login_screen.dart';
 import '../features/dashboard/dashboard_screen.dart';
 import '../features/floor/floor_screen.dart';
+import '../features/qr/qr_codes_screen.dart';
 import '../features/reports/reports_screen.dart';
 import '../features/shift/shift_screen.dart';
 import '../features/staff/staff_detail_screen.dart';
 import '../features/staff/staff_list_screen.dart';
 
 /// Locations only owners and managers may open.
-const managerOnly = ['/dashboard', '/staff', '/reports'];
+const managerOnly = ['/dashboard', '/staff', '/reports', '/qr'];
 
 String homeFor(AuthState s) => s.role.canManage ? '/dashboard' : '/floor';
 
@@ -47,6 +48,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/floor', builder: (context, state) => const FloorScreen()),
       GoRoute(path: '/dashboard', builder: (context, state) => const DashboardScreen()),
       GoRoute(path: '/reports', builder: (context, state) => const ReportsScreen()),
+      GoRoute(path: '/qr', builder: (context, state) => const QrCodesScreen()),
       GoRoute(path: '/staff', builder: (context, state) => const StaffListScreen()),
       GoRoute(path: '/staff/:id', builder: (context, state) => StaffDetailScreen(staffId: state.pathParameters['id']!)),
       GoRoute(path: '/shift', builder: (context, state) => const ShiftScreen()),

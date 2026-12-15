@@ -582,6 +582,9 @@ class GlLocalizationsEn extends GlLocalizations {
   String get qrNoCode => 'No code for this device';
 
   @override
+  String get qrLabelHint => 'Scan to order from where you sit';
+
+  @override
   String get voidsTitle => 'Removed items';
 
   @override

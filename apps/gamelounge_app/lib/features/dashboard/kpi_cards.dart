@@ -20,6 +20,7 @@ class KpiCards extends ConsumerWidget {
     final revenue = ref.watch(last7DaysRevenueProvider);
     final shift = ref.watch(currentShiftProvider(branchId));
     final names = ref.watch(staffNamesProvider);
+    final voids = ref.watch(voidsTodayProvider);
     final running = ref.watch(floorControllerProvider(branchId)
         .select((f) => f.value?.devices.where((d) => d.status == DeviceStatus.running || d.status == DeviceStatus.paused).length));
 
@@ -38,6 +39,12 @@ class KpiCards extends ConsumerWidget {
           icon: Icons.sports_esports_rounded,
           label: t.dashRunning,
           value: running == null ? null : localizeDigits('$running', lang),
+        ),
+        _Tile(
+          key: const Key('kpi-voids'),
+          icon: Icons.remove_shopping_cart_outlined,
+          label: t.voidsTitle,
+          value: voids.whenOrNull(data: (n) => t.voidsToday(n)),
         ),
         _Tile(key: const Key('kpi-cashier'), icon: Icons.badge_outlined, label: t.dashCashier, value: cashier.value),
       ],

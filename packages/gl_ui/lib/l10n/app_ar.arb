@@ -243,6 +243,7 @@
   "qrPrintSheet": "اطبع ورقة الأكواد",
   "qrPausedSwitch": "إيقاف استقبال الطلبات مؤقتًا",
   "qrNoCode": "مفيش كود للجهاز ده",
+  "qrLabelHint": "اتمسح الكود واطلب من مكانك",
   "voidsTitle": "المحذوفات",
   "voidsRemovedItem": "صنف اتشال",
   "voidsRejectedOrder": "طلب مرفوض",

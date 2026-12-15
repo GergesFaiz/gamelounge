@@ -24,5 +24,12 @@ final last7DaysRevenueProvider = FutureProvider.autoDispose<DailyRevenue>((ref) 
   return DailyRevenue(days, [for (final d in days) byKey[formatApiDate(d)]]);
 });
 
+/// Items removed from bills plus orders rejected today.
+final voidsTodayProvider = FutureProvider.autoDispose<int>((ref) async {
+  final today = shopToday(ref.watch(deviceClockProvider));
+  final r = await ref.watch(apiProvider).voids(from: today, to: today);
+  return r.removedUnits + r.rejectedOrders;
+});
+
 final staffNamesProvider = FutureProvider.autoDispose<Map<String, String>>(
     (ref) async => {for (final s in await ref.watch(apiProvider).staff()) s.id: s.name});
