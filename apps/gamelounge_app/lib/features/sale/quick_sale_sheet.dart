@@ -70,6 +70,7 @@ class _QuickSaleSheetState extends ConsumerState<QuickSaleSheet> {
     });
 
     final check = _check(state.subtotal);
+    final frozen = state.busy || state.retryLocked;
     final canPay = state.lines.isNotEmpty && check.problem == null && !state.busy;
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.92),
@@ -80,9 +81,9 @@ class _QuickSaleSheetState extends ConsumerState<QuickSaleSheet> {
         children: [
           Text(t.quickSale, style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 8),
-          _products(t, state, ctl),
+          _products(t, frozen, ctl),
           const Divider(height: 24),
-          for (final l in state.lines) _lineTile(t, l, state.busy, ctl),
+          for (final l in state.lines) _lineTile(t, l, frozen, ctl),
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: Row(children: [
@@ -95,13 +96,13 @@ class _QuickSaleSheetState extends ConsumerState<QuickSaleSheet> {
               key: const Key('qs-mode-pay'),
               label: Text(t.quickSalePayNow),
               selected: _mode == _Mode.payNow,
-              onSelected: (_) => setState(() => _mode = _Mode.payNow),
+              onSelected: state.retryLocked ? null : (_) => setState(() => _mode = _Mode.payNow),
             ),
             ChoiceChip(
               key: const Key('qs-mode-device'),
               label: Text(t.quickSaleAddToDevice),
               selected: _mode == _Mode.addToDevice,
-              onSelected: (_) => setState(() => _mode = _Mode.addToDevice),
+              onSelected: state.retryLocked ? null : (_) => setState(() => _mode = _Mode.addToDevice),
             ),
           ]),
           if (_mode == _Mode.payNow) ..._payNowBody(t, state, ctl, check, canPay) else ..._deviceBody(t, state, ctl),
@@ -111,7 +112,7 @@ class _QuickSaleSheetState extends ConsumerState<QuickSaleSheet> {
     );
   }
 
-  Widget _products(GlLocalizations t, QuickSaleState state, QuickSaleController ctl) => switch (ref.watch(activeProductsProvider)) {
+  Widget _products(GlLocalizations t, bool frozen, QuickSaleController ctl) => switch (ref.watch(activeProductsProvider)) {
         AsyncValue(:final List<Product> value) when value.isEmpty => Padding(padding: const EdgeInsets.all(16), child: Text(t.noProducts)),
         AsyncValue(:final List<Product> value) => Column(children: [
             for (final p in value)
@@ -120,7 +121,7 @@ class _QuickSaleSheetState extends ConsumerState<QuickSaleSheet> {
                 dense: true,
                 title: Text(p.name),
                 trailing: MoneyText(p.price),
-                enabled: !state.busy,
+                enabled: !frozen,
                 onTap: () => ctl.add(p),
               ),
           ]),
@@ -128,7 +129,7 @@ class _QuickSaleSheetState extends ConsumerState<QuickSaleSheet> {
         _ => const Padding(padding: EdgeInsets.all(16), child: Center(child: CircularProgressIndicator())),
       };
 
-  Widget _lineTile(GlLocalizations t, QuickSaleLine l, bool busy, QuickSaleController ctl) => ListTile(
+  Widget _lineTile(GlLocalizations t, QuickSaleLine l, bool frozen, QuickSaleController ctl) => ListTile(
         key: Key('qs-line-${l.product.id}'),
         dense: true,
         title: Text('${l.product.name} ×${localizeDigits('${l.quantity}', Localizations.localeOf(context).languageCode)}'),
@@ -138,7 +139,7 @@ class _QuickSaleSheetState extends ConsumerState<QuickSaleSheet> {
             key: Key('qs-remove-${l.product.id}'),
             tooltip: t.removeOneItem,
             icon: const Icon(Icons.remove_circle_outline_rounded),
-            onPressed: busy ? null : () => ctl.remove(l.product),
+            onPressed: frozen ? null : () => ctl.remove(l.product),
           ),
         ]),
       );
@@ -150,7 +151,7 @@ class _QuickSaleSheetState extends ConsumerState<QuickSaleSheet> {
             child: TextField(
               key: const Key('discount-field'),
               controller: _discount,
-              enabled: !state.busy,
+              enabled: !state.busy && !state.retryLocked,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               textDirection: TextDirection.ltr,
               decoration: InputDecoration(
@@ -164,7 +165,7 @@ class _QuickSaleSheetState extends ConsumerState<QuickSaleSheet> {
           total: check.total,
           check: check,
           controllers: _pay,
-          enabled: !state.busy,
+          enabled: !state.busy && !state.retryLocked,
           typedElsewhere: _discount.text.trim().isNotEmpty,
           onProblem: (_) {},
           onEdited: (_, _) => setState(() {}),
@@ -186,7 +187,7 @@ class _QuickSaleSheetState extends ConsumerState<QuickSaleSheet> {
         const SizedBox(height: 16),
         PrimaryButton(
           key: const Key('quick-sale-confirm'),
-          label: t.checkoutConfirm,
+          label: state.retryLocked ? t.retry : t.checkoutConfirm,
           busy: state.busy,
           onPressed: canPay ? () => _payNow(ctl) : null,
         ),

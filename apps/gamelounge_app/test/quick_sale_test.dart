@@ -98,6 +98,36 @@ void main() {
     expect(find.byKey(const Key('quick-sale-sheet')), findsNothing);
   });
 
+  testWidgets('timeout_locks_the_sale_and_retry_sends_the_identical_body', (tester) async {
+    await openSheet(tester, [deviceJson('d1')], role: Role.owner);
+    var calls = 0;
+    backend.on('POST', salesPath, (r) {
+      calls++;
+      if (calls == 1) throw DioException.connectionTimeout(requestOptions: r, timeout: const Duration(seconds: 1));
+      return FakeResponse(201, saleOk(r.data as Json, total: 30));
+    });
+    await fillCart(tester);
+    await tester.enterText(find.byKey(const Key('discount-field')), '5');
+    await payCash(tester, '30');
+
+    await confirm(tester);
+
+    expect(find.byKey(const Key('quick-sale-error')), findsOneWidget);
+    expect(tester.widget<TextField>(find.byKey(const Key('discount-field'))).enabled, isFalse);
+    expect(tester.widget<TextField>(find.byKey(const Key('pay-cash'))).enabled, isFalse);
+    await tester.tap(find.byKey(const Key('qs-product-p1')));
+    await tester.tap(find.byKey(const Key('qs-remove-p2')), warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('qs-line-p2')), findsOneWidget);
+
+    await confirm(tester);
+
+    final sent = backend.requests.where((r) => r.path == salesPath).map((r) => r.data).toList();
+    expect(sent, hasLength(2));
+    expect(sent.last, sent.first);
+    expect(find.byKey(const Key('quick-sale-sheet')), findsNothing);
+  });
+
   testWidgets('add_to_device_lists_only_running_or_paused_devices_and_adds_each_line', (tester) async {
     final started = serverNow.subtract(const Duration(minutes: 30));
     await openSheet(tester, [
