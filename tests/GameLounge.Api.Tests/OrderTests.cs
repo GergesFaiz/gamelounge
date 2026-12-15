@@ -54,6 +54,34 @@ public class OrderTests(ApiFactory factory) : IClassFixture<ApiFactory>
     private static async Task<int> PendingOn(HttpClient owner, Guid branch, Guid device) =>
         (await FloorDevicesAsync(owner, branch)).Single(d => d.GetProperty("deviceId").GetGuid() == device).GetProperty("pendingOrders").GetInt32();
 
+    private sealed record ItemView(Guid ProductId, string Name, decimal UnitPrice, int Quantity, bool FromOrder);
+
+    [Fact]
+    public async Task Session_items_list_marks_lines_from_accepted_orders()
+    {
+        var s = await SetupAsync(factory, shop: "Items List Shop");
+        var tea = await PublicOrderHelpers.ProductAsync(s.Owner, "Tea", 5m);
+        var juice = await PublicOrderHelpers.ProductAsync(s.Owner, "Juice", 8m);
+        (await s.Owner.PostAsJsonAsync($"/api/v1/sessions/{s.Session!.Id}/items", new { productId = tea, quantity = 1 })).EnsureSuccessStatusCode();
+        (await Accept(s.Owner, await PlaceOrderAsync(s.Code, Line(tea, 2), Line(juice)))).EnsureSuccessStatusCode();
+
+        var r = await s.Owner.GetAsync($"/api/v1/sessions/{s.Session.Id}/items");
+
+        Assert.Equal(HttpStatusCode.OK, r.StatusCode);
+        var items = (await r.Content.ReadFromJsonAsync<ItemView[]>())!;
+        Assert.Equal([("Juice", 1, true), ("Tea", 1, false), ("Tea", 2, true)], items.Select(i => (i.Name, i.Quantity, i.FromOrder)));
+    }
+
+    [Fact]
+    public async Task Session_items_list_of_another_shop_or_unknown_session_is_404()
+    {
+        var mine = await SetupAsync(factory, shop: "Items Mine Shop");
+        var other = await SetupAsync(factory, shop: "Items Other Shop");
+
+        Assert.Equal(HttpStatusCode.NotFound, (await other.Owner.GetAsync($"/api/v1/sessions/{mine.Session!.Id}/items")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await mine.Owner.GetAsync($"/api/v1/sessions/{Guid.NewGuid()}/items")).StatusCode);
+    }
+
     [Fact]
     public async Task Accept_adds_lines_to_the_bill()
     {

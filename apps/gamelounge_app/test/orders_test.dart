@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gamelounge_app/features/orders/order_alert.dart';
 import 'package:gl_api/gl_api.dart';
+import 'package:gl_core/gl_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/fake_backend.dart';
@@ -106,6 +109,49 @@ void main() {
     expect(find.byKey(const Key('orders-empty')), findsOneWidget);
   });
 
+  testWidgets('a_reconnect_during_a_hung_fetch_reloads_again_when_it_ends', (tester) async {
+    final gate = Completer<void>();
+    var calls = 0;
+    await pumpOrders(tester, routes: (b) {
+      b.on('GET', ordersPath, (_) async {
+        final snapshot = [...pending]; // what the database held when this request read it
+        if (++calls == 1) await gate.future;
+        return FakeResponse(200, snapshot);
+      });
+    });
+    expect(calls, 1);
+
+    pending = [orderJson('o1')]; // placed after the hung fetch read the database, before the hub rejoined
+    rt.set(ConnectionStatus.connected);
+    await tester.pump(const Duration(milliseconds: 50)); // the floor reloads, and asks for the orders again, while the fetch hangs
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await tester.pump();
+    gate.complete();
+    await tester.pumpAndSettle();
+
+    expect(calls, 2);
+    expect(alert.ids, ['o1']);
+    expect(badgeText('١'), findsOneWidget);
+  });
+
+  testWidgets('a_push_after_a_failed_first_load_retries_the_load', (tester) async {
+    var failing = true;
+    await pumpOrders(tester, routes: (b) {
+      b.on('GET', ordersPath, (_) => failing ? FakeResponse(404, {'title': 'Not Found', 'status': 404}) : FakeResponse(200, pending));
+    });
+    failing = false;
+    pending = [orderJson('o1')];
+
+    // No time passes, so only the push itself can bring the order in (not the provider's own retry timer).
+    rt.orders.add(OrderDto.fromJson(orderJson('o1')));
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 5));
+    }
+
+    expect(alert.ids, ['o1']);
+    expect(badgeText('١'), findsOneWidget);
+  });
+
   testWidgets('accept_answered_not_pending_reloads_the_panel_without_an_error', (tester) async {
     await pumpOrders(tester, initial: [orderJson('o1')], routes: (b) {
       b.on('POST', '/api/v1/orders/o1/accept', (_) {
@@ -208,13 +254,17 @@ void main() {
   });
 
   testWidgets('checkout_with_pending_orders_offers_to_decide_them', (tester) async {
+    var itemsTotal = 0;
     await pumpOrders(tester, initial: [orderJson('o1'), orderJson('o2', sessionId: 's-other', deviceId: 'd2')], routes: (b) {
       b
         ..on('GET', billPath, (_) => FakeResponse(200, {
-              'sessionId': 's-d1', 'timeCost': 0, 'itemsTotal': 0, 'discount': 0, 'total': 0, 'serverNowUtc': serverNow.toIso8601String(),
+              'sessionId': 's-d1', 'timeCost': 0, 'itemsTotal': itemsTotal, 'discount': 0, 'total': itemsTotal, 'serverNowUtc': serverNow.toIso8601String(),
             }))
         ..on('POST', checkoutPath, (_) => FakeResponse(409, {'title': 'Conflict', 'status': 409, 'code': 'pendingOrders'}))
-        ..on('POST', '/api/v1/orders/o1/accept', (_) => FakeResponse(200, orderJson('o1', status: 'Accepted')));
+        ..on('POST', '/api/v1/orders/o1/accept', (_) {
+          itemsTotal = 30; // the accepted lines are now on the bill
+          return FakeResponse(200, orderJson('o1', status: 'Accepted'));
+        });
     });
     await tester.tap(card('d1'));
     await tester.pumpAndSettle();
@@ -236,28 +286,41 @@ void main() {
 
     expect(find.byKey(const Key('checkout-pending-orders')), findsNothing);
     expect(find.byKey(const Key('checkout-confirm')), findsOneWidget); // the cashier can retry
+    expect(find.descendant(of: find.byKey(const Key('checkout-total')), matching: find.text(Money(3000).format('ar'))), findsOneWidget);
   });
 
   testWidgets('accepted_items_show_qr_mark_in_session_sheet', (tester) async {
-    await pumpOrders(tester, routes: (b) {
+    var accepted = false;
+    await pumpOrders(tester, initial: [orderJson('o1')], routes: (b) {
       b
         ..on('GET', '/api/v1/products', (_) => FakeResponse(200, [
               {'id': 'p1', 'name': 'Tea', 'price': 10, 'category': null, 'isActive': true},
               {'id': 'p2', 'name': 'Chips', 'price': 15, 'category': null, 'isActive': true},
             ]))
-        ..on('POST', itemsPath, (_) => FakeResponse(200, [
-              {'productId': 'p1', 'name': 'Tea', 'unitPrice': 10, 'quantity': 3, 'fromOrder': true},
+        ..on('POST', '/api/v1/orders/o1/accept', (_) {
+          accepted = true;
+          return FakeResponse(200, orderJson('o1', status: 'Accepted'));
+        })
+        ..on('GET', itemsPath, (_) => FakeResponse(200, [
+              if (accepted) {'productId': 'p1', 'name': 'Tea', 'unitPrice': 10, 'quantity': 3, 'fromOrder': true},
               {'productId': 'p2', 'name': 'Chips', 'unitPrice': 15, 'quantity': 1, 'fromOrder': false},
             ]));
     });
+    await openPanel(tester);
+    await tester.tap(find.byKey(const Key('order-accept-o1')));
+    await tester.pumpAndSettle();
+    Navigator.of(tester.element(find.byKey(const Key('orders-panel')))).pop();
+    await tester.pumpAndSettle();
+
+    // Opening the sheet is enough: nothing is added first.
     await tester.tap(card('d1'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('action-items')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('product-p2')));
-    await tester.pumpAndSettle();
 
+    expect(backend.count('POST', itemsPath), 0);
     expect(find.byKey(const Key('qr-mark-p1')), findsOneWidget);
     expect(find.byKey(const Key('qr-mark-p2')), findsNothing);
+    expect(find.descendant(of: find.byKey(const Key('product-p1')), matching: find.text('×٣')), findsOneWidget);
   });
 }

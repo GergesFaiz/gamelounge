@@ -18,6 +18,7 @@ class OrdersController extends AsyncNotifier<List<OrderDto>> {
   final String branchId;
 
   bool _loading = false;
+  bool _reloadAgain = false;
   // Pushes that arrived while a list was in flight; they may be newer than it.
   final List<OrderDto> _pushedDuringLoad = [];
 
@@ -29,7 +30,13 @@ class OrdersController extends AsyncNotifier<List<OrderDto>> {
     ref.listen(floorControllerProvider(branchId).select((f) => f.value?.reloads), (before, after) {
       if (before != null && after != before) unawaited(reload());
     });
-    return _fetch();
+    final first = await _fetch();
+    if (_reloadAgain) {
+      // A reconnect arrived during the first fetch.
+      _reloadAgain = false;
+      unawaited(Future.microtask(reload));
+    }
+    return first;
   }
 
   Future<List<OrderDto>> _fetch() async {
@@ -46,9 +53,13 @@ class OrdersController extends AsyncNotifier<List<OrderDto>> {
     }
   }
 
-  /// Reloads the list; on failure the last known list stays.
+  /// Reloads the list; on failure the last known list stays. A reload asked for while one is in flight
+  /// (a reconnect during a hung fetch) runs again once it ends, so it is never lost.
   Future<void> reload() async {
-    if (_loading) return; // the load in flight already ends with the pushes it missed
+    if (_loading) {
+      _reloadAgain = true;
+      return;
+    }
     try {
       state = AsyncData(await _fetch());
     } on SessionExpired {
@@ -56,12 +67,20 @@ class OrdersController extends AsyncNotifier<List<OrderDto>> {
     } on Exception {
       // Offline or server error: the next floor reload retries.
     }
+    if (_reloadAgain) {
+      _reloadAgain = false;
+      await reload();
+    }
   }
 
   void _onPush(OrderDto o) {
     if (_loading) _pushedDuringLoad.add(o);
     final current = state.value;
-    if (current == null) return;
+    if (current == null) {
+      // The first load failed: this push is the cue to try again (an alert needs the list).
+      if (!_loading) unawaited(reload());
+      return;
+    }
     final merged = _merge(current, [o]);
     state = AsyncData(merged);
     _alertNew(merged);

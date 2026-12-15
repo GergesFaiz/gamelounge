@@ -109,6 +109,13 @@ class CheckoutController extends Notifier<CheckoutState> {
 
   @override
   CheckoutState build() {
+    // Deciding one of this session's orders (here or on another till) changes its items: re-read the bill.
+    ref.listen(
+      ordersControllerProvider(args.branchId).select((o) => o.value?.where((x) => x.sessionId == args.sessionId).length),
+      (before, after) {
+        if (before != null && after != null && after < before) unawaited(load());
+      },
+    );
     unawaited(Future.microtask(load));
     return const CheckoutState();
   }

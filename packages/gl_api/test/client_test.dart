@@ -315,6 +315,21 @@ void main() {
     expect(floor.devices.map((d) => d.pendingOrders), [3, 0]);
   });
 
+  test('session_items_gets_the_lines_with_their_origin', () async {
+    await tokens.write(const AuthTokens(accessToken: 'a1', refreshToken: 'r1'));
+    adapter.handler = (r) {
+      expect((r.method, r.path), ('GET', '/api/v1/sessions/s1/items'));
+      return FakeResponse(200, [
+        {'productId': 'p1', 'name': 'Tea', 'unitPrice': 5, 'quantity': 2, 'fromOrder': true},
+      ]);
+    };
+
+    final items = await api.sessionItems('s1');
+
+    expect(items.single.fromOrder, isTrue);
+    expect(items.single.quantity, 2);
+  });
+
   test('branch_reads_qr_ordering_paused', () async {
     await tokens.write(const AuthTokens(accessToken: 'a1', refreshToken: 'r1'));
     adapter.handler = (r) => FakeResponse(200, [

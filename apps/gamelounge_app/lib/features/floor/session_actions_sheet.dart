@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gl_api/gl_api.dart';
 import 'package:gl_core/gl_core.dart';
@@ -39,10 +41,40 @@ class _SessionActionsSheetState extends ConsumerState<SessionActionsSheet> {
   var _busy = false;
   String? _error;
   String? _notice;
-  // Units of each product on the session, known once an add or remove has answered.
+  // Units of each product on the session, read when the sheet opens and after every add or remove.
   Map<String, int> _itemCounts = const {};
-  // Products whose units came from an accepted QR order.
+  // Products with units that came from an accepted QR order.
   Set<String> _qrItems = const {};
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_loadItems());
+  }
+
+  void _setItems(List<SessionItem> items) {
+    final counts = <String, int>{};
+    for (final i in items) {
+      counts[i.productId] = (counts[i.productId] ?? 0) + i.quantity;
+    }
+    _itemCounts = counts;
+    _qrItems = {for (final i in items) if (i.fromOrder) i.productId};
+  }
+
+  Future<void> _loadItems() async {
+    final sessionId = ref.read(floorControllerProvider(widget.branchId)).value?.devices
+        .where((d) => d.deviceId == widget.deviceId)
+        .firstOrNull
+        ?.session
+        ?.sessionId;
+    if (sessionId == null) return;
+    try {
+      final items = await ref.read(apiProvider).sessionItems(sessionId);
+      if (mounted) setState(() => _setItems(items));
+    } on Exception {
+      // The marks are an extra; adding or removing an item shows the counts anyway.
+    }
+  }
 
   /// Runs [call], reloads the floor, and closes the sheet unless [stay].
   Future<void> _act(Future<void> Function(GlApi api) call, {bool stay = false, String? notice}) async {
@@ -198,13 +230,7 @@ class _SessionActionsSheetState extends ConsumerState<SessionActionsSheet> {
   /// Adds ([delta] > 0) or removes units; the server never goes below zero, so removing an item
   /// that is not on the session changes nothing.
   Future<void> _changeItem(ActiveSession s, Product p, int delta, String notice) => _act((api) async {
-        final items = await api.addItem(s.sessionId, productId: p.id, quantity: delta);
-        final counts = <String, int>{};
-        for (final i in items) {
-          counts[i.productId] = (counts[i.productId] ?? 0) + i.quantity;
-        }
-        _itemCounts = counts;
-        _qrItems = {for (final i in items) if (i.fromOrder) i.productId};
+        _setItems(await api.addItem(s.sessionId, productId: p.id, quantity: delta));
       }, stay: true, notice: notice);
 
   Widget _items(GlLocalizations t, ActiveSession s) => switch (ref.watch(activeProductsProvider)) {

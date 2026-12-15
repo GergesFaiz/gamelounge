@@ -25,6 +25,7 @@ public static class ProductEndpoints
         g.MapGet("/", List).Returns<ProductDto[]>().RequireAuthorization(Policies.AnyStaff);
         g.MapPost("/", Create).Returns<ProductDto>(201).RequireAuthorization(Policies.ManagerUp);
         g.MapPatch("/{id:guid}", Patch).Returns<ProductDto>().RequireAuthorization(Policies.ManagerUp);
+        app.MapGet("/api/v1/sessions/{id:guid}/items", Items).Returns<SessionItemDto[]>().RequireAuthorization(Policies.AnyStaff);
         app.MapPost("/api/v1/sessions/{id:guid}/items", AddItem).Returns<SessionItemDto[]>().RequireAuthorization(Policies.AnyStaff);
     }
 
@@ -89,7 +90,16 @@ public static class ProductEndpoints
 
         SessionItemsService.Touch(db, session);
         await db.SaveChangesAsync();
-        var items = await db.SessionItems.Where(i => i.SessionId == id).OrderBy(i => i.Name).ToListAsync();
-        return Results.Ok(items.Select(ToDto));
+        return Results.Ok((await ItemsOf(db, id)).Select(ToDto));
     }
+
+    /// <summary>The session's lines, counter lines before QR-order lines of the same product.</summary>
+    private static async Task<IResult> Items(Guid id, AppDbContext db)
+    {
+        if (!await db.Sessions.AnyAsync(s => s.Id == id)) return ApiResults.NotFound();
+        return Results.Ok((await ItemsOf(db, id)).Select(ToDto));
+    }
+
+    private static Task<List<SessionItem>> ItemsOf(AppDbContext db, Guid sessionId) =>
+        db.SessionItems.Where(i => i.SessionId == sessionId).OrderBy(i => i.Name).ThenBy(i => i.FromOrder).ThenBy(i => i.UnitPrice).ToListAsync();
 }

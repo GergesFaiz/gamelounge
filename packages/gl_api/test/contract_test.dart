@@ -58,6 +58,7 @@ void main() {
       'changeMode': () => api.changeMode(id, DeviceMode.multi),
       'move': () => api.move(id, id),
       'checkout': () => api.checkout(id, discount: Money.zero, payments: const []),
+      'sessionItems': () => api.sessionItems(id),
       'addItem': () => api.addItem(id, productId: id, quantity: 1),
       'createSale': () => api.createSale(id, saleId: id, lines: const [], discount: Money.zero, payments: const []),
       'products': () => api.products(),

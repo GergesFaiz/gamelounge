@@ -51,6 +51,7 @@ class GlApi {
     'POST $_v1/sessions/{id}/mode': 'changeMode',
     'POST $_v1/sessions/{id}/move': 'move',
     'POST $_v1/sessions/{id}/checkout': 'checkout',
+    'GET $_v1/sessions/{id}/items': 'sessionItems',
     'POST $_v1/sessions/{id}/items': 'addItem',
     'POST $_v1/branches/{branchId}/sales': 'createSale',
     'GET $_v1/products': 'products',
@@ -190,6 +191,9 @@ class GlApi {
         'discount': discount.toJson(),
         'payments': [for (final p in payments) p.toJson()],
       }));
+
+  /// The session's lines; a line from an accepted QR order has `fromOrder` set.
+  Future<List<SessionItem>> sessionItems(String sessionId) async => _jsonList(await _send('GET', '$_v1/sessions/$sessionId/items'), SessionItem.fromJson);
 
   /// Positive [quantity] adds, negative removes. Returns the session's items.
   Future<List<SessionItem>> addItem(String sessionId, {required String productId, required int quantity}) async => _jsonList(
