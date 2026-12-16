@@ -1295,6 +1295,12 @@ abstract class GlLocalizations {
   /// **'استقبال الطلبات واقف مؤقتًا. اطلب من الكاشير.'**
   String get orderPageClosedPaused;
 
+  /// No description provided for @orderPageTillAway.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكاشير مش متصل دلوقتي. اطلب من الكاونتر.'**
+  String get orderPageTillAway;
+
   /// No description provided for @orderPageInvalidCode.
   ///
   /// In ar, this message translates to:

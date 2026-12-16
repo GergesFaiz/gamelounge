@@ -21,6 +21,10 @@ public static class PublicOrderEndpoints
 {
     public const string Paused = "paused";
     public const string TooManyPending = "tooManyPending";
+    public const string TillAway = "tillAway";
+
+    /// <summary>How long after the till's last heartbeat ordering stays open.</summary>
+    public static readonly TimeSpan TillAwayAfter = TimeSpan.FromSeconds(90);
 
     public const int MaxLines = 20;
     public const int MaxQuantityPerLine = 10;
@@ -49,10 +53,13 @@ public static class PublicOrderEndpoints
     /// <summary>Why ordering is closed for this device (null when open) and the session an order would join.</summary>
     private static async Task<(string? ClosedReason, Guid? SessionId)> OpenStateAsync(AppDbContext db, Device device)
     {
-        var paused = await db.Branches.Where(b => b.Id == device.BranchId).Select(b => b.QrOrderingPaused).SingleAsync();
+        var branch = await db.Branches.Where(b => b.Id == device.BranchId)
+            .Select(b => new { b.QrOrderingPaused, b.TillSeenAtUtc }).SingleAsync();
+        // A till that stopped calling can't see new orders; say so instead of letting them wait.
+        var away = branch.TillSeenAtUtc is { } seen && db.Clock.GetUtcNow() - seen > TillAwayAfter;
         var sessionId = await db.Sessions.Where(s => s.DeviceId == device.Id && s.Status != SessionStatus.Closed)
             .Select(s => (Guid?)s.Id).FirstOrDefaultAsync();
-        return (paused ? Paused : sessionId is null ? OrderErrorCodes.NoSession : null, sessionId);
+        return (branch.QrOrderingPaused ? Paused : sessionId is null ? OrderErrorCodes.NoSession : away ? TillAway : null, sessionId);
     }
 
     private static async Task<IResult> Menu(string code, AppDbContext db, HttpContext ctx)
@@ -87,7 +94,12 @@ public static class PublicOrderEndpoints
         if (Validate(req) is { } invalid) return invalid;
 
         var (reason, sessionId) = await OpenStateAsync(db, device);
-        if (reason is not null) return ApiResults.ConflictCode(reason, reason == Paused ? "Ordering is paused." : "No session is open on this device.");
+        if (reason is not null) return ApiResults.ConflictCode(reason, reason switch
+        {
+            Paused => "Ordering is paused.",
+            TillAway => "The cashier is offline; order at the counter.",
+            _ => "No session is open on this device.",
+        });
 
         var pending = await db.Orders.CountAsync(o => o.SessionId == sessionId && o.Status == OrderStatus.Pending);
         if (pending >= MaxPending) return ApiResults.ConflictCode(TooManyPending, "Too many orders are waiting; wait for the cashier.");

@@ -291,6 +291,7 @@
   "orderPageOrderAgain": "اطلب تاني",
   "orderPageClosedNoSession": "الطلب مش متاح دلوقتي. اطلب من الكاشير يشغّل جهازك.",
   "orderPageClosedPaused": "استقبال الطلبات واقف مؤقتًا. اطلب من الكاشير.",
+  "orderPageTillAway": "الكاشير مش متصل دلوقتي. اطلب من الكاونتر.",
   "orderPageInvalidCode": "الكود ده مش شغال. راجع الملصق أو اسأل الكاشير.",
   "orderPageTooMany": "طلبات كتير دلوقتي. استنى شوية وجرّب تاني.",
   "orderPageRejectOutOfStock": "الصنف خلص",

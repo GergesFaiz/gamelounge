@@ -164,6 +164,9 @@ namespace GameLounge.Api.Data.Migrations
                     b.Property<Guid>("ShopId")
                         .HasColumnType("uuid");
 
+                    b.Property<DateTimeOffset?>("TillSeenAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ShopId");

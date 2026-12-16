@@ -660,6 +660,10 @@ class GlLocalizationsEn extends GlLocalizations {
       'Orders are paused for now. Please ask the cashier.';
 
   @override
+  String get orderPageTillAway =>
+      'The cashier is offline right now. Please order at the counter.';
+
+  @override
   String get orderPageInvalidCode =>
       'This code does not work. Check the sticker or ask the cashier.';
 

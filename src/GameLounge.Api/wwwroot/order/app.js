@@ -180,7 +180,8 @@
 
   function renderClosed(reason) {
     var box = el('div', 'state');
-    box.appendChild(messageBox(reason === 'paused' ? 'orderPageClosedPaused' : 'orderPageClosedNoSession', 'warn'));
+    var key = reason === 'paused' ? 'orderPageClosedPaused' : reason === 'tillAway' ? 'orderPageTillAway' : 'orderPageClosedNoSession';
+    box.appendChild(messageBox(key, 'warn'));
     show(header(), box);
   }
 
@@ -304,7 +305,7 @@
 
   function sendFailed(r) {
     var c = r.status === 409 ? problemCode(r) : null;
-    if (c === 'noSession' || c === 'paused') {
+    if (c === 'noSession' || c === 'paused' || c === 'tillAway') {
       state.menu.orderingOpen = false;
       state.menu.closedReason = c;
       state.attemptId = null;

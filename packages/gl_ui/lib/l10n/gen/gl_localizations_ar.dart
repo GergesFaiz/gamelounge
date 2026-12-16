@@ -663,6 +663,9 @@ class GlLocalizationsAr extends GlLocalizations {
       'استقبال الطلبات واقف مؤقتًا. اطلب من الكاشير.';
 
   @override
+  String get orderPageTillAway => 'الكاشير مش متصل دلوقتي. اطلب من الكاونتر.';
+
+  @override
   String get orderPageInvalidCode =>
       'الكود ده مش شغال. راجع الملصق أو اسأل الكاشير.';
 

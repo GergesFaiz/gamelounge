@@ -12,6 +12,7 @@ using GameLounge.Api.Features.Sessions;
 using GameLounge.Api.Features.Shifts;
 using GameLounge.Api.Features.Staff;
 using GameLounge.Api.Features.StaffMoney;
+using GameLounge.Api.Features.Till;
 using GameLounge.Api.Http;
 using GameLounge.Api.Realtime;
 using GameLounge.Api.Tenancy;
@@ -68,6 +69,7 @@ app.MapShiftEndpoints();
 app.MapStaffMoneyEndpoints();
 app.MapReportEndpoints();
 app.MapFloorEndpoints();
+app.MapTillEndpoints();
 app.MapHub<FloorHub>(FloorHub.Path);
 
 // The contract is served in Development only; contracts/openapi.v1.json is the published copy.
