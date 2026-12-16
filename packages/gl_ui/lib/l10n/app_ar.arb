@@ -223,8 +223,17 @@
   "orderRejectReasonWrongOrder": "الطلب غلط",
   "orderRejectReasonDuplicate": "الطلب مكرر",
   "orderRejectReasonOther": "سبب تاني",
-  "orderRejectNoteHint": "اكتب ملاحظة للزبون (اختياري)",
+  "orderRejectNoteHint": "ملاحظة للمالك (لازم لو اخترت سبب تاني)",
   "orderFromQr": "طلب من الـQR",
+  "orderAgeNow": "دلوقتي",
+  "orderAgeMinutes": "من {minutes} د",
+  "@orderAgeMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
   "orderNewNotificationTitle": "طلب جديد",
   "orderNewNotificationBody": "طلب جديد من {device}",
   "@orderNewNotificationBody": {
@@ -240,10 +249,11 @@
   "qrRotate": "غيّر الكود",
   "qrRotateConfirm": "الكود القديم هيبطل يشتغل. تكمل؟",
   "qrDisable": "وقّف الكود",
+  "qrDisableConfirm": "الكود هيبطل يشتغل لحد ما تعمل واحد جديد. تكمل؟",
   "qrPrintSheet": "اطبع ورقة الأكواد",
   "qrPausedSwitch": "إيقاف استقبال الطلبات مؤقتًا",
   "qrNoCode": "مفيش كود للجهاز ده",
-  "qrLabelHint": "اتمسح الكود واطلب من مكانك",
+  "qrLabelHint": "امسح الكود واطلب من مكانك",
   "voidsTitle": "المحذوفات",
   "voidsRemovedItem": "صنف اتشال",
   "voidsRejectedOrder": "طلب مرفوض",

@@ -15,8 +15,6 @@ public sealed record RejectOrderRequest(string Reason, string? Note);
 /// <summary>Staff side of orders: the list, accept (lines go on the session's bill) and reject.</summary>
 public static class OrderEndpoints
 {
-    public const string NotPending = "notPending";
-    public const string NoSession = "noSession";
     public const int MaxRejectNoteLength = 100;
     public static readonly string[] RejectReasons = ["outOfStock", "wrongOrder", "duplicate", "other"];
 
@@ -66,7 +64,7 @@ public static class OrderEndpoints
 
         var session = await db.Sessions.SingleOrDefaultAsync(s => s.Id == order.SessionId);
         if (session is null || session.Status == SessionStatus.Closed)
-            return ApiResults.ConflictCode(NoSession, "The order's session is no longer open.");
+            return ApiResults.ConflictCode(OrderErrorCodes.NoSession, "The order's session is no longer open.");
 
         // Two tills racing: the order's xmin lets only one save win, so the lines are added once.
         foreach (var line in order.Lines)
@@ -104,7 +102,7 @@ public static class OrderEndpoints
         return Results.Ok(await OrderService.ToStaffDtoAsync(db, order));
     }
 
-    private static IResult NotPendingConflict() => ApiResults.ConflictCode(NotPending, "The order was already decided.");
+    private static IResult NotPendingConflict() => ApiResults.ConflictCode(OrderErrorCodes.NotPending, "The order was already decided.");
 
     private static void Decide(Order order, AppDbContext db, ClaimsPrincipal user)
     {

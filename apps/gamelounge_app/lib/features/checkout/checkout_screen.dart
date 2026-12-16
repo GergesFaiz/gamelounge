@@ -131,7 +131,6 @@ class _CheckoutFormState extends ConsumerState<_CheckoutForm> {
               controllers: _pay,
               enabled: !state.submitting,
               typedElsewhere: _discount.text.trim().isNotEmpty,
-              onProblem: (_) {},
               onEdited: (m, v) => setState(() => ctl.draft.amounts[m] = v),
             ),
             if (state.pendingOrders && sessionOrders.isNotEmpty)

@@ -19,10 +19,8 @@ public sealed record PublicOrderDto(Guid Id, string Status, string? RejectReason
 /// <summary>Anonymous routes for players. The tenant comes from the order code, never from a token.</summary>
 public static class PublicOrderEndpoints
 {
-    public const string NoSession = "noSession";
     public const string Paused = "paused";
     public const string TooManyPending = "tooManyPending";
-    public const string NotPending = "notPending";
 
     public const int MaxLines = 20;
     public const int MaxQuantityPerLine = 10;
@@ -54,7 +52,7 @@ public static class PublicOrderEndpoints
         var paused = await db.Branches.Where(b => b.Id == device.BranchId).Select(b => b.QrOrderingPaused).SingleAsync();
         var sessionId = await db.Sessions.Where(s => s.DeviceId == device.Id && s.Status != SessionStatus.Closed)
             .Select(s => (Guid?)s.Id).FirstOrDefaultAsync();
-        return (paused ? Paused : sessionId is null ? NoSession : null, sessionId);
+        return (paused ? Paused : sessionId is null ? OrderErrorCodes.NoSession : null, sessionId);
     }
 
     private static async Task<IResult> Menu(string code, AppDbContext db, HttpContext ctx)
@@ -153,7 +151,7 @@ public static class PublicOrderEndpoints
         if (device is null) return ApiResults.NotFound();
         var order = await LoadAsync(db, orderId, device.Id);
         if (order is null) return ApiResults.NotFound();
-        if (order.Status != OrderStatus.Pending) return ApiResults.ConflictCode(NotPending, "The order was already decided.");
+        if (order.Status != OrderStatus.Pending) return ApiResults.ConflictCode(OrderErrorCodes.NotPending, "The order was already decided.");
 
         order.Status = OrderStatus.Cancelled;
         order.DecidedAtUtc = db.Clock.GetUtcNow();
@@ -164,7 +162,7 @@ public static class PublicOrderEndpoints
         catch (DbUpdateConcurrencyException)
         {
             // A till decided it at the same moment and won.
-            return ApiResults.ConflictCode(NotPending, "The order was already decided.");
+            return ApiResults.ConflictCode(OrderErrorCodes.NotPending, "The order was already decided.");
         }
 
         // After a move the order counts on the session's current device; refresh both badges.

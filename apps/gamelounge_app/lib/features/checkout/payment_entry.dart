@@ -7,14 +7,12 @@ import 'checkout_controller.dart';
 
 /// The payment fields (one per method), what was paid, the change, and the live problem message.
 /// Shared by checkout and the quick sale. [total] is what is due after any discount; [check], when given,
-/// replaces the check computed from [total] (checkout also folds its discount into it). [onProblem] gets
-/// the message shown, or null, whenever it changes.
+/// replaces the check computed from [total] (checkout also folds its discount into it).
 class PaymentEntry extends StatefulWidget {
   const PaymentEntry({
     super.key,
     required this.total,
     required this.controllers,
-    required this.onProblem,
     this.check,
     this.enabled = true,
     this.typedElsewhere = false,
@@ -23,7 +21,6 @@ class PaymentEntry extends StatefulWidget {
 
   final Money total;
   final Map<PaymentMethod, TextEditingController> controllers;
-  final ValueChanged<String?> onProblem;
   final PayCheck? check;
   final bool enabled;
 
@@ -42,8 +39,6 @@ class PaymentEntry extends StatefulWidget {
 }
 
 class _PaymentEntryState extends State<PaymentEntry> {
-  String? _reported;
-
   @override
   Widget build(BuildContext context) {
     final t = GlLocalizations.of(context);
@@ -59,12 +54,6 @@ class _PaymentEntryState extends State<PaymentEntry> {
             );
         final typed = widget.typedElsewhere || widget.controllers.values.any((c) => c.text.trim().isNotEmpty);
         final problem = typed || check.problem == PayProblem.invalidAmount ? check.message(t) : null;
-        if (problem != _reported) {
-          _reported = problem;
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted) widget.onProblem(problem);
-          });
-        }
 
         Widget row(String label, Widget value, {Key? key}) => Padding(
               key: key,

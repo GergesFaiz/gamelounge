@@ -45,4 +45,34 @@ public class OrderPageTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal(mediaType, r.Content.Headers.ContentType?.MediaType);
         Assert.NotEmpty(await r.Content.ReadAsByteArrayAsync());
     }
+
+    // The page has no JS test harness; these pin two behaviours of the served script (the e2e run covers the rest).
+    private async Task<string> ScriptAsync() => await factory.CreateClient().GetStringAsync("/order/app.js");
+
+    private static string Between(string text, string from, string to)
+    {
+        var start = text.IndexOf(from, StringComparison.Ordinal);
+        Assert.True(start >= 0, $"'{from}' not found");
+        var end = text.IndexOf(to, start, StringComparison.Ordinal);
+        Assert.True(end > start, $"'{to}' not found after '{from}'");
+        return text[start..end];
+    }
+
+    [Fact]
+    public async Task Order_page_api_turns_a_rejected_body_read_into_status_zero()
+    {
+        var api = Between(await ScriptAsync(), "function api(", "function orderPath(");
+
+        Assert.Contains(".catch(function () { return { status: 0, data: null }; })", api);
+    }
+
+    [Fact]
+    public async Task Order_page_poll_stops_and_shows_invalid_on_404()
+    {
+        var poll = Between(await ScriptAsync(), "function poll()", "function cancelOrder(");
+
+        var notFound = Between(poll, "r.status === 404", "} else if");
+        Assert.Contains("clearTimeout(pollTimer)", notFound);
+        Assert.Contains("renderInvalid()", notFound);
+    }
 }

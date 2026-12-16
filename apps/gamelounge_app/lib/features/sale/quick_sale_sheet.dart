@@ -17,6 +17,9 @@ Future<void> showQuickSaleSheet(BuildContext context, {required String branchId,
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
+      // Closing mid-sale would drop the sale id; the sheet closes itself (see PopScope below).
+      isDismissible: false,
+      enableDrag: false,
       builder: (_) => QuickSaleSheet(branchId: branchId, canDiscount: canDiscount),
     );
 
@@ -72,14 +75,19 @@ class _QuickSaleSheetState extends ConsumerState<QuickSaleSheet> {
     final check = _check(state.subtotal);
     final frozen = state.busy || state.retryLocked;
     final canPay = state.lines.isNotEmpty && check.problem == null && !state.busy;
-    return ConstrainedBox(
+    return PopScope(
+      canPop: !frozen,
+      child: ConstrainedBox(
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.92),
       child: ListView(
         key: const Key('quick-sale-sheet'),
         padding: EdgeInsetsDirectional.fromSTEB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
         shrinkWrap: true,
         children: [
-          Text(t.quickSale, style: Theme.of(context).textTheme.titleLarge),
+          Row(children: [
+            Expanded(child: Text(t.quickSale, style: Theme.of(context).textTheme.titleLarge)),
+            if (!frozen) TextButton(key: const Key('quick-sale-close'), onPressed: () => Navigator.of(context).pop(), child: Text(t.back)),
+          ]),
           const SizedBox(height: 8),
           _products(t, frozen, ctl),
           const Divider(height: 24),
@@ -109,7 +117,7 @@ class _QuickSaleSheetState extends ConsumerState<QuickSaleSheet> {
           if (state.error != null) ErrorLine(errorText(state.error!, t), key: const Key('quick-sale-error')),
         ],
       ),
-    );
+    ));
   }
 
   Widget _products(GlLocalizations t, bool frozen, QuickSaleController ctl) => switch (ref.watch(activeProductsProvider)) {
@@ -167,7 +175,6 @@ class _QuickSaleSheetState extends ConsumerState<QuickSaleSheet> {
           controllers: _pay,
           enabled: !state.busy && !state.retryLocked,
           typedElsewhere: _discount.text.trim().isNotEmpty,
-          onProblem: (_) {},
           onEdited: (_, _) => setState(() {}),
         ),
         if (state.needsOpenShift)

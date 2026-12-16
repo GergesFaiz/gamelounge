@@ -541,10 +541,18 @@ class GlLocalizationsEn extends GlLocalizations {
   String get orderRejectReasonOther => 'Other reason';
 
   @override
-  String get orderRejectNoteHint => 'Add a note for the player (optional)';
+  String get orderRejectNoteHint => 'Note for the owner (required for Other)';
 
   @override
   String get orderFromQr => 'QR order';
+
+  @override
+  String get orderAgeNow => 'Just now';
+
+  @override
+  String orderAgeMinutes(String minutes) {
+    return '$minutes min ago';
+  }
 
   @override
   String get orderNewNotificationTitle => 'New order';
@@ -571,6 +579,10 @@ class GlLocalizationsEn extends GlLocalizations {
 
   @override
   String get qrDisable => 'Turn off code';
+
+  @override
+  String get qrDisableConfirm =>
+      'This code will stop working until you create a new one. Continue?';
 
   @override
   String get qrPrintSheet => 'Print code sheet';

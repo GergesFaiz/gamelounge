@@ -541,10 +541,18 @@ class GlLocalizationsAr extends GlLocalizations {
   String get orderRejectReasonOther => 'سبب تاني';
 
   @override
-  String get orderRejectNoteHint => 'اكتب ملاحظة للزبون (اختياري)';
+  String get orderRejectNoteHint => 'ملاحظة للمالك (لازم لو اخترت سبب تاني)';
 
   @override
   String get orderFromQr => 'طلب من الـQR';
+
+  @override
+  String get orderAgeNow => 'دلوقتي';
+
+  @override
+  String orderAgeMinutes(String minutes) {
+    return 'من $minutes د';
+  }
 
   @override
   String get orderNewNotificationTitle => 'طلب جديد';
@@ -573,6 +581,10 @@ class GlLocalizationsAr extends GlLocalizations {
   String get qrDisable => 'وقّف الكود';
 
   @override
+  String get qrDisableConfirm =>
+      'الكود هيبطل يشتغل لحد ما تعمل واحد جديد. تكمل؟';
+
+  @override
   String get qrPrintSheet => 'اطبع ورقة الأكواد';
 
   @override
@@ -582,7 +594,7 @@ class GlLocalizationsAr extends GlLocalizations {
   String get qrNoCode => 'مفيش كود للجهاز ده';
 
   @override
-  String get qrLabelHint => 'اتمسح الكود واطلب من مكانك';
+  String get qrLabelHint => 'امسح الكود واطلب من مكانك';
 
   @override
   String get voidsTitle => 'المحذوفات';

@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/error_text.dart';
 import '../floor/action_error.dart';
+import '../floor/floor_controller.dart';
+import '../floor/live.dart';
 import 'orders_controller.dart';
 import 'reject_sheet.dart';
 
@@ -98,6 +100,9 @@ class _OrderCardState extends ConsumerState<OrderCard> {
     final t = GlLocalizations.of(context);
     final lang = Localizations.localeOf(context).languageCode;
     final o = widget.order;
+    ref.watch(secondTickerProvider); // rebuild every second, so the age keeps counting
+    final clock = ref.watch(floorControllerProvider(widget.branchId).select((f) => f.value?.clock));
+    final minutes = clock?.nowUtc().difference(o.createdAtUtc).inMinutes;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(14),
@@ -107,6 +112,15 @@ class _OrderCardState extends ConsumerState<OrderCard> {
             Row(
               children: [
                 Expanded(child: Text(o.deviceName, style: Theme.of(context).textTheme.titleMedium)),
+                if (minutes != null)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 8),
+                    child: Text(
+                      minutes < 1 ? t.orderAgeNow : t.orderAgeMinutes(localizeDigits('$minutes', lang)),
+                      key: Key('order-age-${o.id}'),
+                      style: const TextStyle(color: GlColors.textMuted),
+                    ),
+                  ),
                 Icon(Icons.qr_code_2_rounded, size: 18, semanticLabel: t.orderFromQr),
               ],
             ),

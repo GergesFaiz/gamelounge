@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gamelounge_app/features/orders/order_alert.dart';
 import 'package:gl_api/gl_api.dart';
 import 'package:gl_core/gl_core.dart';
+import 'package:gl_ui/gl_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/fake_backend.dart';
@@ -83,6 +84,40 @@ void main() {
     await openPanel(tester);
     expect(find.byKey(const Key('order-o1')), findsOneWidget);
     expect(find.text('no sugar'), findsOneWidget);
+  });
+
+  testWidgets('an_order_push_alerts_on_the_dashboard_too', (tester) async {
+    tester.view
+      ..physicalSize = const Size(1000, 2400)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    alert = RecordingAlert();
+    await pumpFloor(tester, [deviceJson('d1')], role: Role.owner, routes: (b) {
+      b
+        ..on('GET', ordersPath, (_) => FakeResponse(200, <Json>[]))
+        ..on('GET', '/api/v1/reports/revenue', (_) => FakeResponse(200, {'rows': <Object>[], 'grandTotal': 0}))
+        ..on('GET', '/api/v1/staff', (_) => FakeResponse(200, <Object>[]));
+    }, overrides: [orderAlertProvider.overrideWithValue(alert)]);
+    expect(find.byKey(const Key('dashboard-screen')), findsOneWidget);
+
+    rt.orders.add(OrderDto.fromJson(orderJson('o1')));
+    await tester.pumpAndSettle();
+
+    expect(alert.ids, ['o1']);
+  });
+
+  testWidgets('order_card_shows_its_age_from_the_server_clock', (tester) async {
+    final ar = lookupGlLocalizations(const Locale('ar'));
+    await pumpOrders(tester, initial: [orderJson('o1')], pendingOnD1: 1);
+    await openPanel(tester);
+    String age() => tester.widget<Text>(find.byKey(const Key('order-age-o1'))).data!;
+    expect(age(), ar.orderAgeNow);
+
+    deviceNow = serverNow.add(const Duration(hours: 9)); // a wrong device clock must not matter
+    mono = const Duration(minutes: 3);
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(age(), ar.orderAgeMinutes('٣'));
   });
 
   testWidgets('a_decided_order_never_alerts', (tester) async {

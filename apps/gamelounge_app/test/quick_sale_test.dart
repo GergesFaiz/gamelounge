@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gl_api/gl_api.dart';
@@ -95,6 +97,69 @@ void main() {
     final ids = backend.requests.where((r) => r.path == salesPath).map((r) => (r.data as Json)['saleId']).toList();
     expect(ids, hasLength(2));
     expect(ids.last, ids.first);
+    expect(find.byKey(const Key('quick-sale-sheet')), findsNothing);
+  });
+
+  testWidgets('sheet_cannot_be_dismissed_while_the_sale_is_in_flight', (tester) async {
+    await openSheet(tester, [deviceJson('d1')]);
+    final gate = Completer<void>();
+    backend.on('POST', salesPath, (r) async {
+      await gate.future;
+      return FakeResponse(201, saleOk(r.data as Json));
+    });
+    await fillCart(tester);
+    await payCash(tester, '35');
+    await tester.tap(find.byKey(const Key('quick-sale-confirm')));
+    await tester.pump();
+
+    await tester.tapAt(const Offset(5, 5)); // the barrier
+    await tester.pump();
+    await tester.binding.handlePopRoute(); // system back
+    await tester.pump();
+    expect(find.byKey(const Key('quick-sale-sheet')), findsOneWidget);
+    expect(find.byKey(const Key('quick-sale-close')), findsNothing);
+
+    gate.complete();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('quick-sale-sheet')), findsNothing);
+  });
+
+  testWidgets('sheet_stays_when_retry_locked_and_the_retry_reuses_the_sale_id', (tester) async {
+    await openSheet(tester, [deviceJson('d1')]);
+    var calls = 0;
+    backend.on('POST', salesPath, (r) {
+      if (++calls == 1) throw DioException.connectionError(requestOptions: r, reason: 'offline');
+      return FakeResponse(201, saleOk(r.data as Json));
+    });
+    await fillCart(tester);
+    await payCash(tester, '35');
+    await confirm(tester);
+    expect(find.byKey(const Key('quick-sale-error')), findsOneWidget);
+
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pumpAndSettle();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('quick-sale-sheet')), findsOneWidget);
+    expect(find.byKey(const Key('quick-sale-close')), findsNothing);
+
+    await confirm(tester);
+
+    final ids = backend.requests.where((r) => r.path == salesPath).map((r) => (r.data as Json)['saleId']).toList();
+    expect(ids, hasLength(2));
+    expect(ids.last, ids.first);
+    expect(find.byKey(const Key('quick-sale-sheet')), findsNothing);
+  });
+
+  testWidgets('an_idle_sheet_closes_with_the_close_button_or_back_but_not_the_barrier', (tester) async {
+    await openSheet(tester, [deviceJson('d1')]);
+
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('quick-sale-sheet')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('quick-sale-close')));
+    await tester.pumpAndSettle();
     expect(find.byKey(const Key('quick-sale-sheet')), findsNothing);
   });
 

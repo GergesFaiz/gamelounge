@@ -88,7 +88,6 @@ public static class ProductEndpoints
             await SessionItemsService.RemoveAsync(db, session, product.Id, -req.Quantity, Guid.Parse(user.FindFirstValue("sub")!));
         }
 
-        SessionItemsService.Touch(db, session);
         await db.SaveChangesAsync();
         return Results.Ok((await ItemsOf(db, id)).Select(ToDto));
     }

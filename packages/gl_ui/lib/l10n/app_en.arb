@@ -223,8 +223,17 @@
   "orderRejectReasonWrongOrder": "Wrong order",
   "orderRejectReasonDuplicate": "Duplicate order",
   "orderRejectReasonOther": "Other reason",
-  "orderRejectNoteHint": "Add a note for the player (optional)",
+  "orderRejectNoteHint": "Note for the owner (required for Other)",
   "orderFromQr": "QR order",
+  "orderAgeNow": "Just now",
+  "orderAgeMinutes": "{minutes} min ago",
+  "@orderAgeMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
   "orderNewNotificationTitle": "New order",
   "orderNewNotificationBody": "New order from {device}",
   "@orderNewNotificationBody": {
@@ -240,6 +249,7 @@
   "qrRotate": "Replace code",
   "qrRotateConfirm": "The old code will stop working. Continue?",
   "qrDisable": "Turn off code",
+  "qrDisableConfirm": "This code will stop working until you create a new one. Continue?",
   "qrPrintSheet": "Print code sheet",
   "qrPausedSwitch": "Pause incoming orders",
   "qrNoCode": "No code for this device",

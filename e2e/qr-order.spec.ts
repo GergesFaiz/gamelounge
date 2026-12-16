@@ -16,13 +16,13 @@ const ui = {
     phone: 'رقم الموبايل', password: 'كلمة المرور', signIn: 'دخول', openShift: 'فتح وردية', openingCash: 'الفلوس اللي في الدرج دلوقتي',
     openShiftSubmit: 'افتح الوردية', start: 'ابدأ', checkout: 'الحساب', logout: 'تسجيل الخروج', reports: 'التقارير', today: 'النهارده',
     back: 'رجوع', accept: 'قبول', reject: 'رفض', outOfStock: 'خلص من عندنا', removed: 'المحذوفات', rejectedOrder: 'طلب مرفوض',
-    onePending: /^الطلبات\s+طلب واحد معلّق/, noPending: /^الطلبات\s+مفيش طلبات معلّقة/, total: '٣١٫٠٠ ج.م',
+    onePending: /^الطلبات\s+طلب واحد معلّق/, noPending: /^الطلبات\s+مفيش طلبات معلّقة/, items: '٣٠٫٠٠ ج.م', totalLabel: 'الإجمالي',
   },
   en: {
     phone: 'Mobile number', password: 'Password', signIn: 'Sign in', openShift: 'Open shift', openingCash: 'Cash in the drawer now',
     openShiftSubmit: 'Open shift', start: 'Start', checkout: 'Checkout', logout: 'Sign out', reports: 'Reports', today: 'Today',
     back: 'Back', accept: 'Accept', reject: 'Reject', outOfStock: 'Out of stock', removed: 'Removed items', rejectedOrder: 'Order rejected',
-    onePending: /^Orders\s+1 pending order/, noPending: /^Orders\s+No pending orders/, total: '31.00 EGP',
+    onePending: /^Orders\s+1 pending order/, noPending: /^Orders\s+No pending orders/, items: '30.00 EGP', totalLabel: 'Total',
   },
 } as const;
 
@@ -137,11 +137,13 @@ test('qr_order_reaches_the_till_and_the_bill', async ({ page, browser }, info) =
     await expect(player.getByText(p.orderPageStatusAccepted)).toBeVisible({ timeout: 15_000 });
     await snap(player, lang, 'player-accepted');
 
-    // The bill: 2 x 15 EGP of Cola plus the 1 EGP minimum of play time.
+    // The bill: the items are exactly 2 x 15 EGP of Cola; the total adds play time (at least the 1 EGP minimum,
+    // more the longer the test took), so it is only checked to be at least the items.
     await page.keyboard.press('Escape');
     await page.getByRole('button', { name: /PS 1/ }).click();
     await page.getByRole('button', { name: t.checkout }).click();
-    await expect(page.getByText(t.total).first()).toBeVisible();
+    await expect(page.getByText(t.items).first()).toBeVisible();
+    expect(await moneyAfter(page, t.totalLabel)).toBeGreaterThanOrEqual(30);
     await snap(page, lang, 'till-checkout');
   } finally {
     await context.close();
@@ -176,9 +178,10 @@ test('rejected_order_shows_reason_to_player_and_owner', async ({ page, browser }
     await expect(player.getByText(p.orderPageRejectOutOfStock)).toBeVisible();
     await snap(player, lang, 'player-rejected');
 
-    // The owner's removed-items report lists the rejected order (API, then the screen).
-    const today = new Date().toLocaleDateString('en-CA');
-    const report = await (await shop.http.get(`/api/v1/reports/voids?from=${today}&to=${today}`, { headers: shop.ownerAuth })).json();
+    // The owner's removed-items report lists the rejected order (API, then the screen). The server filters by its
+    // own date, which can differ from the runner's near midnight or across time zones: ask for yesterday to tomorrow.
+    const day = (offset: number) => new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+    const report = await (await shop.http.get(`/api/v1/reports/voids?from=${day(-1)}&to=${day(1)}`, { headers: shop.ownerAuth })).json();
     expect(report.rejectedOrders).toBe(1);
     expect(report.rows[0].items).toEqual([{ name: 'Cola', quantity: 2 }]);
 
@@ -196,6 +199,15 @@ test('rejected_order_shows_reason_to_player_and_owner', async ({ page, browser }
     await shop.http.dispose();
   }
 });
+
+/** The amount (in EGP) printed right after [label] in the page's accessibility tree; digits may be Arabic-Indic. */
+async function moneyAfter(page: Page, label: string): Promise<number> {
+  const text = (await page.locator('flt-semantics').allInnerTexts()).join('\n');
+  const m = new RegExp(`${label}\\s+([0-9٠-٩]+(?:[.٫][0-9٠-٩]+)?)`).exec(text);
+  expect(m, `no amount after "${label}" in ${JSON.stringify(text)}`).not.toBeNull();
+  const latin = m![1].replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace('٫', '.');
+  return Number(latin);
+}
 
 async function http_get(shop: Shop, path: string) {
   expect((await shop.http.get(path)).ok()).toBeTruthy();

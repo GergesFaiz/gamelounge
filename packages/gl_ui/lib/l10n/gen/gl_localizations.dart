@@ -1100,7 +1100,7 @@ abstract class GlLocalizations {
   /// No description provided for @orderRejectNoteHint.
   ///
   /// In ar, this message translates to:
-  /// **'اكتب ملاحظة للزبون (اختياري)'**
+  /// **'ملاحظة للمالك (لازم لو اخترت سبب تاني)'**
   String get orderRejectNoteHint;
 
   /// No description provided for @orderFromQr.
@@ -1108,6 +1108,18 @@ abstract class GlLocalizations {
   /// In ar, this message translates to:
   /// **'طلب من الـQR'**
   String get orderFromQr;
+
+  /// No description provided for @orderAgeNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'دلوقتي'**
+  String get orderAgeNow;
+
+  /// No description provided for @orderAgeMinutes.
+  ///
+  /// In ar, this message translates to:
+  /// **'من {minutes} د'**
+  String orderAgeMinutes(String minutes);
 
   /// No description provided for @orderNewNotificationTitle.
   ///
@@ -1157,6 +1169,12 @@ abstract class GlLocalizations {
   /// **'وقّف الكود'**
   String get qrDisable;
 
+  /// No description provided for @qrDisableConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكود هيبطل يشتغل لحد ما تعمل واحد جديد. تكمل؟'**
+  String get qrDisableConfirm;
+
   /// No description provided for @qrPrintSheet.
   ///
   /// In ar, this message translates to:
@@ -1178,7 +1196,7 @@ abstract class GlLocalizations {
   /// No description provided for @qrLabelHint.
   ///
   /// In ar, this message translates to:
-  /// **'اتمسح الكود واطلب من مكانك'**
+  /// **'امسح الكود واطلب من مكانك'**
   String get qrLabelHint;
 
   /// No description provided for @voidsTitle.

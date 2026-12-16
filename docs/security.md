@@ -1,6 +1,6 @@
 # Security notes — backend (Phase 1A)
 
-Last reviewed: 2026-12-12, branch `phase1a-backend-core`. A manual review of the whole branch (the `security-review` skill needs a git remote, and this repository has none yet).
+Last reviewed: 2026-12-12, branch `phase1a-backend-core`. A manual review of the whole Phase 1A branch; the Phase 2 additions are covered in their own section below (the `security-review` skill needs a git remote, and this repository has none yet).
 
 ## Controls in place
 
@@ -60,7 +60,7 @@ Last reviewed: 2026-12-13, branch `phase1b-flutter-apps`. A manual review of the
 
 # Security notes — orders and QR ordering (Phase 2)
 
-Last reviewed: 2026-12-15, branch `worktree-phase-2`. Written from the code at the end of Phase 2; the whole-branch security review runs before the merge.
+Last reviewed: 2026-12-15, branch `worktree-phase-2`. Written from the code at the end of Phase 2 and re-read in the final whole-branch code review (2026-12-15); a dedicated security review still runs before the merge.
 
 Public endpoints, all anonymous, under `/api/public/v1/o/{code}`: `GET menu`, `POST orders` (place), `GET orders/{orderId}` (status), `POST orders/{orderId}/cancel`. The customer page is plain HTML/JS served at `/o/{code}` (assets in `/order/`). Staff endpoints added in this phase need a token as before: sales, order codes, the QR-ordering pause, orders list/accept/reject, `GET /sessions/{id}/items` and the voids report.
 
@@ -82,4 +82,5 @@ Public endpoints, all anonymous, under `/api/public/v1/o/{code}`: `GET menu`, `P
 - **Rate limits per client IP see the proxy's address** behind a reverse proxy, like the login limit: a café's phones share one public IP anyway, which is why the status limit is higher. Configure `ForwardedHeaders` with the proxy's address before production.
 - **The code appears in the URL**, so it can end up in access logs of a reverse proxy. Do not forward `/o/` URLs to third-party analytics, and keep proxy logs private.
 - **The page has no login or captcha:** a player at the café is not identified, only the device. An unauthenticated order can be cancelled by anyone holding the same code and order id (a random GUID the page keeps in session storage).
-- **Dynamic testing of the public routes (Strix) is not run yet**, for the same reason as above.
+- **Anyone holding a code can use up its per-code budget** (10 order POSTs per 10 minutes; rejected requests such as 422 count too) and lock the real player at that device into "too many requests", without any message to the cashier. Remedy: rotate the code (Dashboard, QR codes) if players report it.
+- **Dynamic testing of the public routes (Strix) is not run yet:** Strix needs Docker and an LLM API key, and this machine has neither.

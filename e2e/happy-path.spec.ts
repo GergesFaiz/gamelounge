@@ -132,7 +132,12 @@ async function signIn(page: Page, t: (typeof ui)[Lang], phone: string, password:
   await typeInto(page, t.password, password);
   await page.getByRole('button', { name: t.signIn }).click();
   await expect(page.getByRole('button', { name: t.signIn })).toHaveCount(0);
-  // Security: the password must not linger in the page's DOM once signed in.
-  const leaked = await page.evaluate((p) => Array.from(document.querySelectorAll('input')).some((e) => e.value === p), password);
-  expect(leaked, 'password left in a DOM input after sign-in').toBe(false);
+  // Security: the password must not linger in the page's DOM once signed in. Flutter removes the input a few frames
+  // after the route changes, so give it a moment instead of racing it.
+  await expect
+    .poll(() => page.evaluate((p) => Array.from(document.querySelectorAll('input')).some((e) => e.value === p), password), {
+      message: 'password left in a DOM input after sign-in',
+      timeout: 2000,
+    })
+    .toBe(false);
 }

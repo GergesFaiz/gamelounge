@@ -58,8 +58,8 @@ class FloorScreen extends ConsumerWidget {
   }
 }
 
-/// Opens the orders panel; the badge counts the branch's pending orders. Watching the orders keeps
-/// their alerts running while the floor is on screen.
+/// Opens the orders panel; the badge counts the branch's pending orders. The alerts run app-wide
+/// (`OrderAlertsHost`), not only while the floor is on screen.
 class _OrdersButton extends ConsumerWidget {
   const _OrdersButton({required this.branchId});
   final String branchId;

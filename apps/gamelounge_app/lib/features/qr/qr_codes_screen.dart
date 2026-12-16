@@ -72,6 +72,21 @@ class _QrCodesScreenState extends ConsumerState<QrCodesScreen> {
     if (ok == true && mounted) await _run(branchId, () => ref.read(apiProvider).createOrderCode(deviceId));
   }
 
+  Future<void> _disable(String branchId, String deviceId) async {
+    final t = GlLocalizations.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        content: Text(t.qrDisableConfirm),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(t.back)),
+          FilledButton(key: const Key('qr-disable-confirm'), onPressed: () => Navigator.pop(ctx, true), child: Text(t.qrDisable)),
+        ],
+      ),
+    );
+    if (ok == true && mounted) await _run(branchId, () => ref.read(apiProvider).deleteOrderCode(deviceId));
+  }
+
   Future<void> _print(QrData data, String shopName) async {
     final t = GlLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
@@ -122,7 +137,7 @@ class _QrCodesScreenState extends ConsumerState<QrCodesScreen> {
                         busy: _busy,
                         onCreate: () => _run(branchId, () => ref.read(apiProvider).createOrderCode(d.id)),
                         onRotate: () => _rotate(branchId, d.id),
-                        onDisable: () => _run(branchId, () => ref.read(apiProvider).deleteOrderCode(d.id)),
+                        onDisable: () => _disable(branchId, d.id),
                       ),
                   ],
                 ),

@@ -112,7 +112,7 @@
         try { data = text ? JSON.parse(text) : null; } catch (e) { /* not JSON */ }
         return { status: res.status, data: data };
       });
-    }, function () { return { status: 0, data: null }; });
+    }, function () { return { status: 0, data: null }; }).catch(function () { return { status: 0, data: null }; });
   }
 
   function orderPath(id) { return '/orders/' + encodeURIComponent(id); }
@@ -383,6 +383,10 @@
         pollDelay = POLL_MS;
         state.notice = null;
         state.order = r.data;
+      } else if (r.status === 404) {
+        // The order or its code is gone: stop asking.
+        clearTimeout(pollTimer);
+        return renderInvalid();
       } else if (r.status === 429) {
         pollDelay = Math.min(pollDelay * 2, POLL_MAX_MS);
         state.notice = { key: 'orderPageTooMany', kind: 'warn' };

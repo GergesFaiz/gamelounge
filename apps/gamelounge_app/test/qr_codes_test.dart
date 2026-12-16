@@ -95,13 +95,23 @@ void main() {
     expect(backend.count('POST', '/api/v1/devices/d2/order-code'), 1);
   });
 
-  testWidgets('disable_deletes_the_code', (tester) async {
+  testWidgets('disable_asks_first_then_deletes_the_code', (tester) async {
     await openQr(tester, codes: [codeJson('d1', 'abc')]);
     backend.on('DELETE', '/api/v1/devices/d1/order-code', (_) => FakeResponse(204));
 
     await tester.tap(find.byKey(const Key('qr-disable-d1')));
     await tester.pumpAndSettle();
+    expect(find.byKey(const Key('qr-disable-confirm')), findsOneWidget);
+    expect(backend.count('DELETE', '/api/v1/devices/d1/order-code'), 0);
 
+    await tester.tap(find.text(ar.back)); // declined
+    await tester.pumpAndSettle();
+    expect(backend.count('DELETE', '/api/v1/devices/d1/order-code'), 0);
+
+    await tester.tap(find.byKey(const Key('qr-disable-d1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('qr-disable-confirm')));
+    await tester.pumpAndSettle();
     expect(backend.count('DELETE', '/api/v1/devices/d1/order-code'), 1);
   });
 
