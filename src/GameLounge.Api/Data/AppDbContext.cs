@@ -31,6 +31,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
     public DbSet<Payment> Payments => Set<Payment>();
     public DbSet<AttendanceRecord> Attendance => Set<AttendanceRecord>();
     public DbSet<Advance> Advances => Set<Advance>();
+    public DbSet<TillCommandLog> TillCommands => Set<TillCommandLog>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder builder)
     {
@@ -166,6 +167,18 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
             e.Property(x => x.Note).HasMaxLength(200);
             e.HasIndex(x => new { x.UserId, x.Date });
             e.HasOne<AppUser>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
+        });
+        modelBuilder.Entity<TillCommandLog>(e =>
+        {
+            e.ToTable("TillCommands");
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.Property(x => x.Type).HasMaxLength(20);
+            e.Property(x => x.Outcome).HasMaxLength(20);
+            e.Property(x => x.Code).HasMaxLength(30);
+            e.Property(x => x.Detail).HasMaxLength(200);
+            e.Property(x => x.Flags).HasMaxLength(200);
+            e.HasIndex(x => new { x.BranchId, x.AtUtc });
+            e.HasOne<Branch>().WithMany().HasForeignKey(x => x.BranchId).OnDelete(DeleteBehavior.Restrict);
         });
         modelBuilder.Entity<RefreshToken>(e =>
         {

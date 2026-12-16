@@ -841,6 +841,61 @@ namespace GameLounge.Api.Data.Migrations
                     b.ToTable("Shops");
                 });
 
+            modelBuilder.Entity("GameLounge.Api.Data.Entities.TillCommandLog", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("AtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("BranchId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Code")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<string>("Detail")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("Flags")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("Outcome")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTimeOffset>("ReceivedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("SentByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ShopId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ShopId");
+
+                    b.HasIndex("BranchId", "AtUtc");
+
+                    b.ToTable("TillCommands", (string)null);
+                });
+
             modelBuilder.Entity("GameLounge.Api.Data.Entities.Advance", b =>
                 {
                     b.HasOne("GameLounge.Api.Data.Entities.AppUser", null)
@@ -993,6 +1048,15 @@ namespace GameLounge.Api.Data.Migrations
                 });
 
             modelBuilder.Entity("GameLounge.Api.Data.Entities.Shift", b =>
+                {
+                    b.HasOne("GameLounge.Api.Data.Entities.Branch", null)
+                        .WithMany()
+                        .HasForeignKey("BranchId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("GameLounge.Api.Data.Entities.TillCommandLog", b =>
                 {
                     b.HasOne("GameLounge.Api.Data.Entities.Branch", null)
                         .WithMany()

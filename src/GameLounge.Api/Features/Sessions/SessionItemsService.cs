@@ -27,12 +27,12 @@ public static class SessionItemsService
     }
 
     /// <summary>Removes units (the lines at the product's current price first, never below zero) and logs each slice. Callers save.</summary>
-    public static async Task RemoveAsync(AppDbContext db, Session s, Guid productId, int quantity, Guid userId)
+    public static async Task RemoveAsync(AppDbContext db, Session s, Guid productId, int quantity, Guid userId, DateTimeOffset? at = null)
     {
         var price = await db.Products.Where(p => p.Id == productId).Select(p => p.Price).SingleAsync();
         var lines = await db.SessionItems.Where(i => i.SessionId == s.Id && i.ProductId == productId).ToListAsync();
         var toRemove = quantity;
-        var now = db.Clock.GetUtcNow();
+        var now = at ?? db.Clock.GetUtcNow();
         foreach (var line in lines.OrderByDescending(l => l.UnitPrice == price))
         {
             var take = Math.Min(toRemove, line.Quantity);

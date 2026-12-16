@@ -21,11 +21,11 @@ public static class ShiftService
     }
 
     public static void AddEntry(AppDbContext db, Shift shift, DrawerEntryKind kind, decimal amount, Guid userId,
-        string? note = null, Guid? sessionId = null, Guid? saleId = null) =>
+        string? note = null, Guid? sessionId = null, Guid? saleId = null, DateTimeOffset? at = null) =>
         db.DrawerEntries.Add(new DrawerEntryRow
         {
             ShiftId = shift.Id, Kind = kind, Amount = amount, Note = note, CreatedByUserId = userId,
-            CreatedAtUtc = db.Clock.GetUtcNow(), SessionId = sessionId, SaleId = saleId,
+            CreatedAtUtc = at ?? db.Clock.GetUtcNow(), SessionId = sessionId, SaleId = saleId,
         });
 
     public static async Task<ShiftDto> ToDtoAsync(AppDbContext db, Shift s) =>
