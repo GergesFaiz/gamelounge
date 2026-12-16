@@ -149,7 +149,9 @@ public class TillCommandTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var live = t.Command("checkout", now, checkout);
         live["live"] = true;
         Assert.Equal(["rejected:pendingOrders"], Till.Outcomes(await t.SendAsync(live)));
-        Assert.Equal(["applied"], Till.Outcomes(await t.SendAsync(t.Command("checkout", now, checkout))));
+        // The answer to a live send may be lost: the resend, no longer live, is decided afresh.
+        live["live"] = false;
+        Assert.Equal(["applied"], Till.Outcomes(await t.SendAsync(live)));
 
         var stored = await Db(db => db.Orders.IgnoreQueryFilters().SingleAsync(o => o.Id == order));
         Assert.Equal(OrderStatus.Rejected, stored.Status);
@@ -284,6 +286,73 @@ public class TillCommandTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal(60m, (await Session(session)).TotalAtClose);
         Assert.Equal(1, await Db(db => db.ItemRemovals.IgnoreQueryFilters().CountAsync(r => r.SessionId == session && r.AtUtc == from.AddMinutes(31))));
         Assert.All(await Log(t), l => Assert.Equal("", l.Flags));
+    }
+
+    [Fact]
+    public async Task A_shift_run_offline_matches_the_drawer()
+    {
+        var t = await Till.CreateAsync(factory, "Shift Replay", openShift: false);
+        var from = factory.Clock.GetUtcNow();
+        factory.Clock.Advance(TimeSpan.FromHours(2));
+        var shift = Guid.NewGuid();
+        var sale = Guid.NewGuid();
+        object sell = new { saleId = sale, lines = new[] { new { productId = t.Tea, quantity = 4, unitPrice = 5m } }, total = 20m, payments = new[] { new { method = "Cash", amount = 20m } } };
+
+        var response = await t.SendAsync(
+            t.Command("openShift", from, new { shiftId = shift, amount = 100m }),
+            t.Command("sale", from.AddMinutes(10), sell),
+            t.Command("expense", from.AddMinutes(20), new { amount = 30m, note = "ice" }),
+            t.Command("sale", from.AddMinutes(30), sell),
+            t.Command("closeShift", from.AddMinutes(60), new { shiftId = shift, amount = 90m }));
+
+        Assert.Equal(Enumerable.Repeat("applied", 5), Till.Outcomes(response));
+        Assert.Equal(JsonValueKind.Null, response.GetProperty("snapshot").GetProperty("shift").ValueKind);
+        var stored = await Db(db => db.Shifts.IgnoreQueryFilters().SingleAsync(s => s.Id == shift));
+        Assert.Equal(from, stored.OpenedAtUtc);
+        Assert.Equal(from.AddMinutes(60), stored.ClosedAtUtc);
+        // 100 + one sale of 20 (the repeat sold nothing) - 30
+        Assert.Equal(90m, stored.ExpectedCashAtClose);
+        Assert.Equal(90m, stored.CountedCash);
+        Assert.Equal(1, await Db(db => db.Sales.IgnoreQueryFilters().CountAsync(s => s.Id == sale)));
+    }
+
+    [Fact]
+    public async Task A_second_open_shift_and_money_without_a_shift_are_refused()
+    {
+        var open = await Till.CreateAsync(factory, "Open Already");
+        var closed = await Till.CreateAsync(factory, "No Shift", openShift: false);
+        var now = factory.Clock.GetUtcNow();
+
+        Assert.Equal(["rejected:shiftOpen"], Till.Outcomes(await open.SendAsync(open.Command("openShift", now, new { shiftId = Guid.NewGuid(), amount = 1m }))));
+        Assert.Equal(["rejected:noShift", "rejected:noShift"], Till.Outcomes(await closed.SendAsync(
+            closed.Command("expense", now, new { amount = 30m, note = "ice" }),
+            closed.Command("sale", now, new { saleId = Guid.NewGuid(), lines = new[] { new { productId = closed.Tea, quantity = 1 } }, total = 5m, payments = new[] { new { method = "Cash", amount = 5m } } }))));
+    }
+
+    [Fact]
+    public async Task Flags_report_lists_flagged_and_refused_commands_for_managers_only()
+    {
+        var t = await Till.CreateAsync(factory, "Report Shop");
+        var (cashier, _, _) = await TestClients.AsRole(factory, t.Owner, "Cashier");
+        var now = factory.Clock.GetUtcNow();
+        var live = t.Command("pause", now, new { sessionId = Guid.NewGuid() });
+        live["live"] = true;
+        await t.SendAsync(
+            t.Command("start", now, new { sessionId = Guid.NewGuid(), deviceId = t.Device.Id, mode = "single", controllers = 2, ratePerHour = 1m }),
+            t.Command("expense", now, new { amount = 5m, note = "ok" }),
+            t.Command("pause", now, new { sessionId = Guid.NewGuid() }),
+            live);
+        var day = DateOnly.FromDateTime(now.UtcDateTime).ToString("yyyy-MM-dd");
+
+        var rows = JsonDocument.Parse(await t.Owner.GetStringAsync($"/api/v1/reports/flags?from={day}&to={day}")).RootElement.EnumerateArray().ToArray();
+
+        // The clean expense and the live refusal (the cashier saw it happen) are not listed.
+        Assert.Equal(["start", "pause"], rows.Select(r => r.GetProperty("type").GetString()));
+        Assert.Equal("Owner", rows[0].GetProperty("userName").GetString());
+        Assert.Equal(["rateChanged"], rows[0].GetProperty("flags").EnumerateArray().Select(f => f.GetString()));
+        Assert.Equal("rejected", rows[1].GetProperty("outcome").GetString());
+        Assert.Equal("notFound", rows[1].GetProperty("detail").GetString());
+        Assert.Equal(HttpStatusCode.Forbidden, (await cashier.GetAsync($"/api/v1/reports/flags?from={day}&to={day}")).StatusCode);
     }
 
 }

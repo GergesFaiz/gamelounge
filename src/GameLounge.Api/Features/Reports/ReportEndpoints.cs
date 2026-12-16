@@ -11,6 +11,8 @@ namespace GameLounge.Api.Features.Reports;
 
 public sealed record RevenueRow(string Key, decimal Total, int Sessions, int Sales);
 public sealed record RevenueReport(IReadOnlyList<RevenueRow> Rows, decimal GrandTotal);
+/// <summary>A till command worth a look. <c>Detail</c> is the refusal code for a rejected one.</summary>
+public sealed record FlagRow(DateTimeOffset AtUtc, string Type, string UserName, string Outcome, string[] Flags, string? Detail);
 
 public static class ReportEndpoints
 {
@@ -25,6 +27,7 @@ public static class ReportEndpoints
         g.MapGet("/revenue", Revenue).Returns<RevenueReport>();
         g.MapGet("/shifts", Shifts).Returns<ShiftSummaryDto[]>();
         g.MapGet("/voids", Voids).Returns<VoidsReport>();
+        g.MapGet("/flags", Flags).Returns<FlagRow[]>();
     }
 
     /// <summary>Parses an inclusive local-date range; returns null and an error result when invalid.</summary>
@@ -106,6 +109,18 @@ public static class ReportEndpoints
         var list = new List<ShiftSummaryDto>(shifts.Count);
         foreach (var s in shifts) list.Add(await ShiftService.SummaryAsync(db, s));
         return Results.Ok(list);
+    }
+
+    private static async Task<IResult> Flags(string? from, string? to, AppDbContext db)
+    {
+        if (ParseRange(from, to, out var error) is not { } range) return error!;
+        var (_, startUtc, endUtc) = await BoundsAsync(db, range.From, range.To);
+        var logs = await db.TillCommands
+            .Where(c => c.AtUtc >= startUtc && c.AtUtc < endUtc && (c.Flags != "" || c.Outcome == "rejected"))
+            .OrderBy(c => c.AtUtc).ThenBy(c => c.ReceivedAtUtc).ToListAsync();
+        var names = await db.Users.ToDictionaryAsync(u => u.Id, u => u.Name);
+        return Results.Ok(logs.Select(c => new FlagRow(c.AtUtc, c.Type, names.GetValueOrDefault(c.ByUserId, ""), c.Outcome,
+            c.Flags.Split(',', StringSplitOptions.RemoveEmptyEntries), c.Code)));
     }
 
     private static async Task<IResult> Voids(string? from, string? to, AppDbContext db)

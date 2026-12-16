@@ -3,6 +3,7 @@ using GameLounge.Api.Data.Entities;
 using GameLounge.Api.Features.Orders;
 using GameLounge.Api.Features.Payments;
 using GameLounge.Api.Features.Products;
+using GameLounge.Api.Features.Sales;
 using GameLounge.Api.Features.Sessions;
 using GameLounge.Api.Features.Shifts;
 using GameLounge.Domain.Billing;
@@ -90,8 +91,13 @@ public sealed partial class CommandApplier(AppDbContext db, Guid branchId, Guid 
     private async Task<CommandResult> RefuseAsync(TillCommand c, DateTimeOffset at, DateTimeOffset now, string code, string detail, SortedSet<string> flags)
     {
         db.ChangeTracker.Clear();
-        Log(c, at, now, Rejected, code, detail, flags);
-        await db.SaveChangesAsync();
+        // A live refusal is shown to the cashier at once. Not storing it lets a resend after a lost answer
+        // (no longer live, already reported done) be decided afresh.
+        if (!c.Live)
+        {
+            Log(c, at, now, Rejected, code, detail, flags);
+            await db.SaveChangesAsync();
+        }
         return new CommandResult(c.Id, Rejected, code, detail);
     }
 
@@ -113,6 +119,10 @@ public sealed partial class CommandApplier(AppDbContext db, Guid branchId, Guid 
         "accept" => AcceptAsync(s),
         "reject" => RejectAsync(s),
         "checkout" => CheckoutAsync(s),
+        "sale" => SaleAsync(s),
+        "openShift" => OpenShiftCommandAsync(s),
+        "expense" => ExpenseAsync(s),
+        "closeShift" => CloseShiftAsync(s),
         _ => throw new Refused("unknownType", "Unknown command."),
     };
 
@@ -383,6 +393,85 @@ public sealed partial class CommandApplier(AppDbContext db, Guid branchId, Guid 
             Orders.Add(order.Id);
         }
         if (pending.Count > 0) s.Flags.Add("autoRejectedOrders");
+        ShiftChanged = true;
+    }
+
+    private async Task SaleAsync(Step s)
+    {
+        var c = s.Command;
+        var id = Required(c.SaleId, "saleId");
+        if (await db.Sales.SingleOrDefaultAsync(x => x.Id == id) is { } existing)
+        {
+            if (existing.BranchId == branchId) return;
+            throw new Refused("conflict", "This sale id is already used.");
+        }
+        if (c.Lines is not { Length: > 0 and <= SaleEndpoints.MaxLines }
+            || c.Lines.Any(l => l.Quantity is < 1 or > ProductEndpoints.MaxQuantityPerCall))
+            throw new Refused("invalid", "Lines out of range.");
+
+        var shift = await OpenShiftAsync();
+        var ids = c.Lines.Select(l => l.ProductId).ToList();
+        var products = await db.Products.Where(p => ids.Contains(p.Id)).ToDictionaryAsync(p => p.Id);
+        var lines = c.Lines.Select(l =>
+        {
+            var product = products.GetValueOrDefault(l.ProductId) ?? throw new Refused("notFound", "Unknown product.");
+            return new SaleLine { ProductId = product.Id, Name = product.Name, UnitPrice = Price(s, product, l.UnitPrice), Quantity = l.Quantity };
+        }).ToList();
+
+        var discount = Discount(s);
+        var subtotal = lines.Sum(l => l.UnitPrice * l.Quantity);
+        if (discount > subtotal) throw new Refused("invalid", "Discount is larger than the bill.");
+        var total = Total(s, subtotal - discount);
+        var paid = Payments(s, total);
+
+        db.Sales.Add(new Sale
+        {
+            Id = id, BranchId = branchId, ShiftId = shift.Id, CreatedByUserId = s.By.Id, CreatedAtUtc = s.At,
+            Discount = discount, Total = total, Paid = paid.Paid, Change = paid.Change, Lines = lines,
+        });
+        PaymentRules.AddPayments(db, paid, shift.Id, s.At, saleId: id);
+        if (paid.NetCash > 0) ShiftService.AddEntry(db, shift, DrawerEntryKind.CashPayment, paid.NetCash, s.By.Id, saleId: id, at: s.At);
+        ShiftChanged = true;
+    }
+
+    // --- shift ---
+
+    private static decimal Money(decimal? value) =>
+        value is { } v && v >= 0 && v <= MaxMoney ? v : throw new Refused("invalid", "Amount out of range.");
+
+    private async Task OpenShiftCommandAsync(Step s)
+    {
+        var id = Required(s.Command.ShiftId, "shiftId");
+        var cash = Money(s.Command.Amount);
+        if (await ShiftService.OpenShiftAsync(db, branchId) is not null) throw new Refused("shiftOpen", "A shift is already open.");
+        db.Shifts.Add(new Shift { Id = id, BranchId = branchId, OpenedByUserId = s.By.Id, OpenedAtUtc = s.At, OpeningCash = cash });
+        ShiftChanged = true;
+    }
+
+    private async Task ExpenseAsync(Step s)
+    {
+        var amount = Money(s.Command.Amount);
+        var note = s.Command.Note?.Trim() ?? "";
+        if (amount == 0 || note.Length is 0 or > 200) throw new Refused("invalid", "An expense needs an amount and a note.");
+        ShiftService.AddEntry(db, await OpenShiftAsync(), DrawerEntryKind.Expense, amount, s.By.Id, note, at: s.At);
+        ShiftChanged = true;
+    }
+
+    private async Task CloseShiftAsync(Step s)
+    {
+        var counted = Money(s.Command.Amount);
+        var shift = await OpenShiftAsync();
+        // Never close a shift other than the one the till was looking at.
+        if (s.Command.ShiftId is { } id && id != shift.Id) throw new Refused("noShift", "That shift is no longer open.");
+        if (s.By.Role == Role.Cashier && senderIsCashier && shift.OpenedByUserId != s.By.Id)
+            throw new Refused("forbidden", "A cashier closes only their own shift.");
+        if (await db.Sessions.AnyAsync(x => x.BranchId == branchId && x.Status != SessionStatus.Closed))
+            throw new Refused("activeSessions", "Check out all sessions before closing the shift.");
+
+        shift.ExpectedCashAtClose = await ShiftService.ExpectedCashAsync(db, shift);
+        shift.CountedCash = counted;
+        shift.ClosedAtUtc = NotBefore(s.At, shift.OpenedAtUtc);
+        shift.ClosedByUserId = s.By.Id;
         ShiftChanged = true;
     }
 }
