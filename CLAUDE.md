@@ -14,8 +14,8 @@ Then make sure the tests run here (see Commands) before any new work, and tell t
 
 - Phase 1A (backend) and Phase 1B (Flutter apps) are done, reviewed and merged into `main`.
   Remote: https://github.com/GergesFaiz/gamelounge (private). Push after every finished piece of work.
-- Phase 2 (counter sales, QR ordering, order alerts, voids report) is implemented and reviewed on branch `worktree-phase-2`;
-  it waits for the owner's merge into `main`. Plan: `docs/superpowers/plans/2026-12-14-phase2-orders-qr.md`.
+- Phase 2 (counter sales, QR ordering, order alerts, voids report) is done, reviewed and merged into `main`.
+  Plan: `docs/superpowers/plans/2026-12-14-phase2-orders-qr.md`.
   Phase 2b (phone push) is blocked on the Firebase project and store accounts.
 - Next: **Phase 3 — offline-first cashier** (see the roadmap). Its plan is not written yet: brainstorm → spec update → plan first.
 - Read before working:
