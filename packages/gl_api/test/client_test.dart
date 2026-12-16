@@ -338,4 +338,27 @@ void main() {
 
     expect((await api.branches()).single.qrOrderingPaused, isTrue);
   });
+  test('till_commands_are_posted_unchanged', () async {
+    adapter.handler = (r) => FakeResponse(200, {'results': <Object>[], 'snapshot': <String, Object>{}});
+    final command = {'id': 'c1', 'type': 'start', 'atUtc': '2027-01-15T10:00:00.000Z', 'byUserId': 'u1', 'ratePerHour': 40};
+
+    final r = await api.sendTillCommands('b1', [command]);
+
+    expect(r['results'], isEmpty);
+    expect(adapter.requests.single.path, '/api/v1/branches/b1/till/commands');
+    expect((adapter.requests.single.data as Map)['commands'], [command]);
+  });
+
+  test('flags_report_parses_rows', () async {
+    adapter.handler = (r) => FakeResponse(200, [
+          {'atUtc': '2027-01-15T10:00:00Z', 'type': 'start', 'userName': 'Mona', 'outcome': 'rejected', 'flags': ['rateChanged'], 'detail': 'deviceBusy'},
+        ]);
+
+    final rows = await api.flags(from: DateTime(2027, 1, 15), to: DateTime(2027, 1, 15));
+
+    expect(rows.single.atUtc, DateTime.utc(2027, 1, 15, 10));
+    expect((rows.single.type, rows.single.userName, rows.single.rejected, rows.single.detail), ('start', 'Mona', true, 'deviceBusy'));
+    expect(rows.single.flags, ['rateChanged']);
+  });
+
 }

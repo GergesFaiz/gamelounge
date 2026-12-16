@@ -677,3 +677,24 @@ class VoidsReport {
   final Money removedValue;
   final int rejectedOrders;
 }
+
+/// A till action the owner should look at. [detail] is the refusal code of a rejected one.
+class FlagRow {
+  const FlagRow({required this.atUtc, required this.type, required this.userName, required this.rejected, required this.flags, this.detail});
+
+  factory FlagRow.fromJson(Json j) => FlagRow(
+        atUtc: _utc(j['atUtc']),
+        type: j['type'] as String,
+        userName: j['userName'] as String,
+        rejected: j['outcome'] == 'rejected',
+        flags: [for (final f in j['flags'] as List<dynamic>) f as String],
+        detail: j['detail'] as String?,
+      );
+
+  final DateTime atUtc;
+  final String type;
+  final String userName;
+  final bool rejected;
+  final List<String> flags;
+  final String? detail;
+}

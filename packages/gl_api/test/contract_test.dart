@@ -78,6 +78,9 @@ void main() {
       'acceptOrder': () => api.acceptOrder(id),
       'rejectOrder': () => api.rejectOrder(id, reason: RejectReason.outOfStock),
       'floor': () => api.floor(id),
+      'tillSnapshot': () => api.tillSnapshot(id, heartbeat: true),
+      'sendTillCommands': () => api.sendTillCommands(id, const []),
+      'flags': () => api.flags(from: day, to: day),
     };
 
     expect(calls.keys.toSet(), GlApi.routes.values.toSet(), reason: 'one invocation per route-table method');

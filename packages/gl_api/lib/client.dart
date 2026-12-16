@@ -71,6 +71,9 @@ class GlApi {
     'POST $_v1/orders/{id}/accept': 'acceptOrder',
     'POST $_v1/orders/{id}/reject': 'rejectOrder',
     'GET $_v1/branches/{branchId}/floor': 'floor',
+    'GET $_v1/branches/{branchId}/till': 'tillSnapshot',
+    'POST $_v1/branches/{branchId}/till/commands': 'sendTillCommands',
+    'GET $_v1/reports/flags': 'flags',
   };
 
   // ---- auth -------------------------------------------------------------------------------------
@@ -284,6 +287,21 @@ class GlApi {
       await _json('GET', '$_v1/reports/voids', query: {'from': formatApiDate(from), 'to': formatApiDate(to)}));
 
   Future<FloorDto> floor(String branchId) async => FloorDto.fromJson(await _json('GET', '$_v1/branches/$branchId/floor'));
+
+  // ---- offline till -----------------------------------------------------------------------------
+  // Raw JSON on purpose: the till stores exactly what the wire carries and edits it while offline.
+
+  /// Everything a till needs to work offline. [heartbeat] keeps customer ordering open for the branch.
+  Future<Json> tillSnapshot(String branchId, {required bool heartbeat}) =>
+      _json('GET', '$_v1/branches/$branchId/till', query: {'heartbeat': '$heartbeat'});
+
+  /// Applies queued commands in order, once each. Answers `{results, snapshot}`.
+  Future<Json> sendTillCommands(String branchId, List<Json> commands) =>
+      _json('POST', '$_v1/branches/$branchId/till/commands', body: {'commands': commands});
+
+  /// Till actions worth a look: flagged, or refused when replayed.
+  Future<List<FlagRow>> flags({required DateTime from, required DateTime to}) async => _jsonList(
+      await _send('GET', '$_v1/reports/flags', query: {'from': formatApiDate(from), 'to': formatApiDate(to)}), FlagRow.fromJson);
 
   // ---- plumbing ---------------------------------------------------------------------------------
 
