@@ -19,7 +19,8 @@ Then make sure the tests run here (see Commands) before any new work, and tell t
   Phase 2b (phone push) is blocked on the Firebase project and store accounts.
 - Phase 3 (offline-first cashier) is done and on `main`: the app's `lib/offline` holds the till (`TillApi` over the
   last snapshot plus a command queue); the API applies each command once (`Features/Till`).
-  Plan: `docs/superpowers/plans/2026-12-16-phase3-offline-first.md`.
+  Plan: `docs/superpowers/plans/2026-12-16-phase3-offline-first.md`; rulings and deferred items:
+  `docs/superpowers/plans/2026-12-16-phase3-execution-ledger.md`.
 - Next: **Phase 4 — vouchers, receipt printing, stock** (see the roadmap). Brainstorm → spec update → plan first.
 - Read before working:
   - Spec: `docs/superpowers/specs/2026-12-12-gamelounge-design.md`

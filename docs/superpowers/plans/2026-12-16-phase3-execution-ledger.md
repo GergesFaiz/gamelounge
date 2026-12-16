@@ -1,0 +1,30 @@
+# Phase 3 execution ledger
+
+- Ruling: work and commit on main — the owner asked for everything on one branch — if wrong, move the unpushed commits to a branch
+- Pre-flight: T1 TillSnapshotService.BuildAsync -> T2 endpoint returns it: consistent. T2 CommandApplier -> T3 extends: consistent. T2/T3 wire names -> T4/T5: the Wire format block. T5 TillApi -> T6 providers: consistent.
+- Task 1: Ruling: contracts/openapi.v1.json and the gl_api routes are regenerated in Task 4; OpenApiContractTests is expected red until then
+- Task 1: complete (commits 91570f0..88819d8, tests: dotnet test tests/GameLounge.Api.Tests --filter 'TillSnapshotTests|Public|OrderPage' --nologo → exit 0 — Passed!  - Failed:     0, Passed:    41, Skipped:     0, Total:    41, Duration: 3 s - GameLounge.Api.Tests.dll (net10.0) (log: task-1-tests.log))
+- Task 2: Ruling: command field 'live' added: a first immediate send may still be refused (pendingOrders, cancelled order) like the online endpoints — if wrong, live checkouts auto-reject unseen orders
+- Task 2: Ruling: a discount both done and sent by a cashier is refused (online forbids it); flags added disabledProduct, cancelledByPlayer — if wrong, one role check to remove
+- Task 2: Ruling: max batch is 200 commands
+- Task 2: complete (commits 88819d8..bfc56e7, tests: dotnet test tests/GameLounge.Api.Tests --filter FullyQualifiedName!~OpenApiContractTests --nologo → exit 0 — Passed!  - Failed:     0, Passed:   261, Skipped:     0, Total:   261, Duration: 12 s - GameLounge.Api.Tests.dll (net10.0) (log: task-2-tests.log))
+- Task 3: Ruling: a live refusal is neither stored nor reported, so a resend after a lost answer is decided afresh
+- Task 3: complete (commits bfc56e7..09c1253, tests: dotnet test tests/GameLounge.Api.Tests --filter FullyQualifiedName!~OpenApiContractTests --nologo → exit 0 — Passed!  - Failed:     0, Passed:   264, Skipped:     0, Total:   264, Duration: 13 s - GameLounge.Api.Tests.dll (net10.0) (log: task-3-tests.log))
+- Task 4: complete (commits 09c1253..567d818, tests: bash -c 'cd packages/gl_api && dart test' → exit 0 — +38 ~1: All other tests passed! (log: task-4-tests.log))
+- Task 5: Ruling: till-away delay is 60s (spec: one minute), not the plan's 90s
+- Task 5: complete (commits 567d818..7771c66, tests: bash -c 'cd apps/gamelounge_app && flutter test' → exit 0 — 00:11 +130: All tests passed! (log: task-5-tests.log))
+- Task 6: complete (commits 7771c66..4513b18, tests: bash -c 'cd apps/gamelounge_app && flutter analyze && flutter test && cd ../../packages/gl_ui && flutter test -x golden' → exit 0 — 00:01 +8: All tests passed! (log: task-6-tests.log))
+- Task 7: complete (commits 4513b18..99ddd41, tests: bash .superpowers/sdd/2026-12-16-phase3-offline-first/all.sh → exit 0 — all suites passed (log: task-7-tests.log))
+- Final: review by opus (fable needs usage credits): no Critical; I1, I2 Important; M1-M8 minor
+- Final: fixed I1 poisoned batch — A_command_that_breaks_the_server..., a_command_the_server_will_never_accept..., a_server_error_keeps_the_queue..., a_refused_batch... RED→GREEN, suite 268 API / 143 app
+- Final: fixed M2 (re-graded Important: a sale counted twice) — a_save_that_fails_after..., offline_an_action_that_cannot_be_saved... RED→GREEN
+- Final: fixed M3 (re-graded: queued money lost silently) — a_lost_till_file_is_reported..., file store test RED→GREEN
+- Final: fixed M4 (re-graded: QR ordering closed for an owner-run tablet till) — an_owner_device_that_works_the_floor... RED→GREEN
+- Final: M8 covered — an_expired_sign_in_keeps_the_queue...
+- Final: Ruling: I2 commits on main stand — the owner asked for one branch — if wrong, move the unpushed commits to a branch before pushing
+- Final: Ruling: a device that did a till action in the last 12h sends the heartbeat — if wrong, an owner acting remotely can mask a real till outage for up to 12h
+- Final: Ruling: declined-to-judge items (no shift handover offline, server trusts till price and actor, clock set forward, web tabs, second till, bill growing before confirm) stand as spec decisions or accepted risks
+- Final: minor (deferred): M1 flags report shows only the claimed actor, not who sent it
+- Final: minor (deferred): M5 order placed during a checkout can stay pending on the closed session (also online)
+- Final: minor (deferred): M6 first action on a half-dead connection can freeze up to 20s
+- Final: minor (deferred): M7 checkout total and command time read the clock twice
