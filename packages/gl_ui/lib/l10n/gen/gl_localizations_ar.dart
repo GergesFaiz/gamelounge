@@ -787,4 +787,23 @@ class GlLocalizationsAr extends GlLocalizations {
 
   @override
   String get flagRejected => 'اترفضت';
+
+  @override
+  String tillServerError(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'السيرفر فيه مشكلة · $count عملية مستنية',
+      many: 'السيرفر فيه مشكلة · $count عملية مستنية',
+      few: 'السيرفر فيه مشكلة · $count عمليات مستنية',
+      two: 'السيرفر فيه مشكلة · عمليتين مستنيين',
+      one: 'السيرفر فيه مشكلة · عملية واحدة مستنية',
+      zero: 'السيرفر فيه مشكلة، كمّل شغلك عادي',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tillLost =>
+      'مقدرناش نقرا بيانات الكاشير المحفوظة، واتحفظت على جنب. بلّغ المالك، واضغط هنا للإخفاء.';
 }

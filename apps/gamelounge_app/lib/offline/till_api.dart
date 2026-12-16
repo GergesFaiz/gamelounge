@@ -6,10 +6,13 @@ import 'local_store.dart';
 import 'till_projection.dart';
 
 /// [version] moves whenever what the screens show may have changed without the server pushing it.
-typedef TillStatus = ({bool offline, int pending, int failed, int version});
+typedef TillStatus = ({bool offline, bool serverError, bool lost, int pending, int failed, int version});
 
 /// Signing out would strand actions the server has not seen.
 class TillBusy implements Exception {}
+
+/// The action could not be saved on this device, so it was not done.
+class TillStorageError implements Exception {}
 
 /// A queued action the server refused when it was finally sent.
 typedef FailedAction = ({String type, DateTime atUtc, String code});
@@ -38,14 +41,16 @@ class TillApi extends GlApi {
   /// A desktop is a till whoever signs in; a phone only when a cashier does.
   final bool alwaysTill;
 
-  final status = ValueNotifier<TillStatus>((offline: false, pending: 0, failed: 0, version: 0));
+  final status = ValueNotifier<TillStatus>((offline: false, serverError: false, lost: false, pending: 0, failed: 0, version: 0));
 
   static const _batch = 100;
+  static const _tillFor = Duration(hours: 12);
 
   Json? _state;
   ServerClock? _clock;
   var _clockSuspect = false;
   var _offline = false;
+  var _serverError = false;
   var _version = 0;
   Future<void> _tail = Future<void>.value();
 
@@ -308,7 +313,8 @@ class TillApi extends GlApi {
     final branchId = s['branch'] as String?;
     final me = s['me'] as Json?;
     if (branchId == null || me == null) return;
-    final isTill = alwaysTill || Role.fromJson(me['role']) == Role.cashier;
+    final acted = DateTime.tryParse(s['actedAt'] as String? ?? '');
+    final isTill = alwaysTill || Role.fromJson(me['role']) == Role.cashier || (acted != null && _now().difference(acted) < _tillFor);
     final version = _version;
     try {
       // Outside the lock: waiting out a dead connection must not freeze the cashier's next action.
@@ -320,6 +326,8 @@ class TillApi extends GlApi {
       });
     } on ApiUnreachable {
       // Still away; remember how far the clock got.
+      await _locked(_persist);
+    } on ApiError {
       await _locked(_persist);
     } finally {
       _publish();
@@ -335,6 +343,8 @@ class TillApi extends GlApi {
       } on ApiUnreachable {
         // Counted below.
       } on SessionExpired {
+        // Counted below.
+      } on ApiError {
         // Counted below.
       }
       if (_mine().isNotEmpty) throw TillBusy();
@@ -367,11 +377,27 @@ class TillApi extends GlApi {
     return _state!;
   }
 
-  Future<void> _persist() async {
+  /// False when the device would not take it. After the server has applied something that changes nothing:
+  /// the old queue on disk is resent under the same ids.
+  Future<bool> _persist() async {
     final s = await _load();
     if (_clock != null) s['lastSeen'] = _now().toIso8601String();
-    await store.write(s);
+    for (var attempt = 1; attempt <= 3; attempt++) {
+      try {
+        await store.write(s);
+        return true;
+      } on Exception {
+        await Future<void>.delayed(Duration.zero); // a scanner or indexer can hold the file for a moment
+      }
+    }
+    return false;
   }
+
+  /// The cashier has read that the saved till could not be.
+  Future<void> clearLost() => _locked(() async {
+    (await _load()).remove('lost');
+    await _persist();
+  });
 
   Future<void> _remember(Me me) async {
     final s = await _load();
@@ -390,7 +416,14 @@ class TillApi extends GlApi {
 
   void _publish() {
     if (_state == null) return;
-    status.value = (offline: _offline, pending: _mine().length, failed: _failedMine().length, version: _version);
+    status.value = (
+      offline: _offline,
+      serverError: _serverError,
+      lost: _state!['lost'] == true,
+      pending: _mine().length,
+      failed: _failedMine().length,
+      version: _version,
+    );
   }
 
   /// Runs a server call, noting whether the server answers. A server error counts as no answer.
@@ -398,13 +431,16 @@ class TillApi extends GlApi {
     try {
       final result = await call();
       _online(true);
+      _serverError = false;
       return result;
     } on ApiUnreachable {
       _online(false);
+      _serverError = false;
       rethrow;
     } on ApiError catch (e) {
       if (e.status < 500) rethrow;
       _online(false);
+      _serverError = true;
       throw ApiUnreachable(e);
     }
   }
@@ -470,6 +506,9 @@ class TillApi extends GlApi {
         await _persist();
       } on ApiUnreachable {
         if (_view(branchId) == null) rethrow;
+      } on ApiError {
+        // The server refused the queue or the snapshot; the screens keep working on what the till has.
+        if (_view(branchId) == null) rethrow;
       }
     }
     return _view(branchId)!;
@@ -479,11 +518,30 @@ class TillApi extends GlApi {
   Future<bool> _flush() async {
     await _load();
     var sent = false;
+    var size = _batch;
     while (_mine().isNotEmpty) {
       final waiting = _mine();
       final branchId = waiting.first['branchId'] as String;
-      final batch = waiting.takeWhile((q) => q['branchId'] == branchId).take(_batch).toList();
-      final answer = await _call(() => super.sendTillCommands(branchId, [for (final q in batch) q['command'] as Json]));
+      final batch = waiting.takeWhile((q) => q['branchId'] == branchId).take(size).toList();
+      final Json answer;
+      try {
+        answer = await _call(() => super.sendTillCommands(branchId, [for (final q in batch) q['command'] as Json]));
+      } on ApiError catch (e) {
+        // Only a request the server can never read is worth giving up on; anything else waits.
+        if (e.status != 400 && e.status != 413 && e.status != 422) {
+          _serverError = true;
+          rethrow;
+        }
+        if (batch.length > 1) {
+          size = 1; // one at a time, to find which one it is
+          continue;
+        }
+        _queue.remove(batch.single);
+        (_state!['failed'] as List<dynamic>).add(<String, dynamic>{...batch.single, 'code': 'invalid'});
+        _version++;
+        await _persist();
+        continue;
+      }
       final results = {for (final r in (answer['results'] as List<dynamic>).cast<Json>()) r['id']: r};
       for (final q in batch) {
         final result = results[(q['command'] as Json)['id']];
@@ -530,6 +588,8 @@ class TillApi extends GlApi {
         await _persist();
         final result = (answer['results'] as List<dynamic>).cast<Json>().single;
         if (result['outcome'] == 'rejected') throw _refusal(result['code'] as String?, result['detail'] as String?);
+        _acted(s, at);
+        await _persist();
         return _view(branchId)!;
       } on ApiUnreachable {
         _queue.remove(entry); // checked against the local view below, then queued
@@ -543,10 +603,17 @@ class TillApi extends GlApi {
 
     _check(_view(branchId)!, command, me);
     _queue.add(entry);
+    _acted(s, at);
+    if (!await _persist()) {
+      _queue.remove(entry);
+      throw TillStorageError();
+    }
     _version++;
-    await _persist();
     return _view(branchId)!;
   }
+
+  /// A device someone works the floor on is a till, whoever is signed in.
+  void _acted(Json s, DateTime at) => s['actedAt'] = at.toIso8601String();
 
   static ApiError _refusal(String? code, [String? detail]) => ApiError(
     switch (code) {

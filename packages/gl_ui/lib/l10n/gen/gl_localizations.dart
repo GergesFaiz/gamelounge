@@ -1408,6 +1408,18 @@ abstract class GlLocalizations {
   /// In ar, this message translates to:
   /// **'اترفضت'**
   String get flagRejected;
+
+  /// No description provided for @tillServerError.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{السيرفر فيه مشكلة، كمّل شغلك عادي} =1{السيرفر فيه مشكلة · عملية واحدة مستنية} =2{السيرفر فيه مشكلة · عمليتين مستنيين} few{السيرفر فيه مشكلة · {count} عمليات مستنية} many{السيرفر فيه مشكلة · {count} عملية مستنية} other{السيرفر فيه مشكلة · {count} عملية مستنية}}'**
+  String tillServerError(int count);
+
+  /// No description provided for @tillLost.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقدرناش نقرا بيانات الكاشير المحفوظة، واتحفظت على جنب. بلّغ المالك، واضغط هنا للإخفاء.'**
+  String get tillLost;
 }
 
 class _GlLocalizationsDelegate extends LocalizationsDelegate<GlLocalizations> {

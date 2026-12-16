@@ -777,4 +777,20 @@ class GlLocalizationsEn extends GlLocalizations {
 
   @override
   String get flagRejected => 'Refused';
+
+  @override
+  String tillServerError(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Server problem · $count actions waiting',
+      one: 'Server problem · 1 action waiting',
+      zero: 'The server has a problem. Keep working.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tillLost =>
+      'The saved till could not be read and was set aside. Tell the owner, then tap to hide.';
 }

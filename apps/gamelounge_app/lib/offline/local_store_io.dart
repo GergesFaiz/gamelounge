@@ -20,9 +20,9 @@ class FileLocalStore implements LocalStore {
     try {
       return jsonDecode(await file.readAsString()) as Json;
     } on FormatException {
-      // Keep the unreadable file for recovery instead of overwriting it with an empty till.
-      await file.rename('${file.path}.bad');
-      return null;
+      // Keep the unreadable file for recovery, and say so: it may hold actions the server never saw.
+      await file.rename('${file.path}.bad-${DateTime.now().millisecondsSinceEpoch}');
+      return <String, dynamic>{'lost': true};
     }
   }
 

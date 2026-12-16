@@ -15,10 +15,14 @@ abstract class LocalStore {
 /// For tests; copies through JSON like the real ones.
 class MemoryLocalStore implements LocalStore {
   String? _text;
+  var broken = false;
 
   @override
   Future<Json?> read() async => _text == null ? null : jsonDecode(_text!) as Json;
 
   @override
-  Future<void> write(Json state) async => _text = jsonEncode(state);
+  Future<void> write(Json state) async {
+    if (broken) throw const FormatException('disk full');
+    _text = jsonEncode(state);
+  }
 }

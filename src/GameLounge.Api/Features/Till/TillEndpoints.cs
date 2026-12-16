@@ -21,13 +21,14 @@ public static class TillEndpoints
     }
 
     /// <summary>Applies the till's queued commands in order; each succeeds or fails on its own.</summary>
-    private static async Task<IResult> Commands(Guid branchId, TillCommandsRequest req, AppDbContext db, ClaimsPrincipal user, IFloorNotifier notifier)
+    private static async Task<IResult> Commands(
+        Guid branchId, TillCommandsRequest req, AppDbContext db, ClaimsPrincipal user, IFloorNotifier notifier, ILogger<CommandApplier> logger)
     {
         if (!await db.Branches.AnyAsync(b => b.Id == branchId)) return ApiResults.NotFound();
         if (req.Commands is not { Length: <= MaxBatch }) return ApiResults.Invalid("commands", $"At most {MaxBatch} per call.");
         if (req.Commands.Any(c => c is null || c.Id == Guid.Empty)) return ApiResults.Invalid("commands", "Every command needs an id.");
 
-        var applier = new CommandApplier(db, branchId, Guid.Parse(user.FindFirstValue("sub")!), user.IsInRole("Cashier"));
+        var applier = new CommandApplier(db, branchId, Guid.Parse(user.FindFirstValue("sub")!), user.IsInRole("Cashier"), logger);
         var results = new CommandResult[req.Commands.Length];
         for (var i = 0; i < results.Length; i++) results[i] = await applier.ApplyAsync(req.Commands[i]);
 

@@ -56,7 +56,7 @@ void main() {
     expect(await FileLocalStore(() async => file).read(), {'n': 2});
 
     await file.writeAsString('{"n":');
-    expect(await store.read(), isNull);
-    expect(File('${file.path}.bad').existsSync(), isTrue);
+    expect(await store.read(), {'lost': true});
+    expect(dir.listSync().map((f) => f.path), contains(contains('till.json.bad')));
   });
 }

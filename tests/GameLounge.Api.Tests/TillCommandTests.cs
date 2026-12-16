@@ -355,4 +355,26 @@ public class TillCommandTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal(HttpStatusCode.Forbidden, (await cashier.GetAsync($"/api/v1/reports/flags?from={day}&to={day}")).StatusCode);
     }
 
+    [Fact]
+    public async Task A_command_that_breaks_the_server_is_refused_and_the_rest_still_apply()
+    {
+        var other = await Till.CreateAsync(factory, "Poison A");
+        var taken = Guid.NewGuid();
+        await other.SendAsync(other.Command("start", factory.Clock.GetUtcNow(),
+            new { sessionId = taken, deviceId = other.Device.Id, mode = "single", controllers = 2, ratePerHour = 40m }));
+        var t = await Till.CreateAsync(factory, "Poison B");
+        var now = factory.Clock.GetUtcNow();
+
+        var response = await t.SendAsync(
+            // An id another shop holds: invisible to this one, and the database will refuse it every time.
+            t.Command("start", now, new { sessionId = taken, deviceId = t.Device.Id, mode = "single", controllers = 2, ratePerHour = 40m }),
+            t.Command("sale", now, new { saleId = Guid.NewGuid(), lines = new object?[] { null }, total = 5m, payments = new[] { new { method = "Cash", amount = 5m } } }),
+            t.Command("expense", now, new { amount = 10m, note = "ice" }));
+
+        var outcomes = Till.Outcomes(response);
+        Assert.StartsWith("rejected:", outcomes[0]);
+        Assert.StartsWith("rejected:", outcomes[1]);
+        Assert.Equal("applied", outcomes[2]);
+        Assert.Equal(3, (await Log(t)).Count);
+    }
 }

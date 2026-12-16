@@ -309,5 +309,7 @@
   "tillAction": "{type, select, openShift{Open shift} expense{Expense} closeShift{Close shift} start{Start device} pause{Pause} resume{Resume} mode{Change mode} move{Move session} item{Change items} accept{Accept order} reject{Reject order} checkout{Checkout} sale{Counter sale} other{Action}}",
   "tillFlag": "{flag, select, priceChanged{Price changed} rateChanged{Hourly rate changed} clockSuspect{Device clock in doubt} futureTime{Time in the future} totalMismatch{Total differs from the server's} disabledDevice{Disabled device} disabledProduct{Disabled product} cashierDiscount{Discount by a cashier} cancelledByPlayer{Player had cancelled the order} autoRejectedOrders{Orders rejected automatically} other{Note}}",
   "flagsTitle": "Offline actions to review",
-  "flagRejected": "Refused"
+  "flagRejected": "Refused",
+  "tillServerError": "{count, plural, =0{The server has a problem. Keep working.} =1{Server problem · 1 action waiting} other{Server problem · {count} actions waiting}}",
+  "tillLost": "The saved till could not be read and was set aside. Tell the owner, then tap to hide."
 }

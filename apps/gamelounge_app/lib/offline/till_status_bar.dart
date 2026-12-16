@@ -73,10 +73,10 @@ class _TillHostState extends ConsumerState<TillHost> {
     return ValueListenableBuilder(
       valueListenable: till.status,
       builder: (context, status, _) {
-        final shown = signedIn && (status.offline || status.pending > 0 || status.failed > 0);
+        final shown = signedIn && (status.offline || status.lost || status.pending > 0 || status.failed > 0);
         return Column(
           children: [
-            if (shown) _TillBar(status: status, onFailedTap: _showFailed),
+            if (shown) _TillBar(status: status, onFailedTap: _showFailed, onLostTap: () => unawaited(till.clearLost())),
             Expanded(
               // A container of its own: a route blocks the semantics of everything painted before it,
               // which would otherwise silence the bar. The bar also already covers the top system padding.
@@ -107,9 +107,10 @@ class _TillHostState extends ConsumerState<TillHost> {
 }
 
 class _TillBar extends StatelessWidget {
-  const _TillBar({required this.status, required this.onFailedTap});
+  const _TillBar({required this.status, required this.onFailedTap, required this.onLostTap});
   final TillStatus status;
   final VoidCallback onFailedTap;
+  final VoidCallback onLostTap;
 
   @override
   Widget build(BuildContext context) {
@@ -143,7 +144,10 @@ class _TillBar extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (status.offline)
+            if (status.lost) line(Icons.warning_amber_rounded, t.tillLost, GlColors.coral, onTap: onLostTap),
+            if (status.serverError)
+              line(Icons.cloud_off_rounded, t.tillServerError(status.pending), GlColors.coral)
+            else if (status.offline)
               line(Icons.cloud_off_rounded, t.tillOffline(status.pending), GlColors.amber)
             else if (status.pending > 0)
               line(Icons.cloud_upload_rounded, t.tillSending(status.pending), GlColors.teal),

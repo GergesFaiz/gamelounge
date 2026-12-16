@@ -31,6 +31,7 @@ String _apiErrorText(ApiError e, GlLocalizations t) {
 String codeText(String code, GlLocalizations t) => _coded(t)[code] ?? t.errorConflict;
 
 Map<String, String> _coded(GlLocalizations t) => {
+      'error': t.errorGeneric,
       'deviceBusy': t.errorDeviceBusy,
       'sessionClosed': t.errorSessionClosed,
       'noShift': t.errorNoOpenShift,

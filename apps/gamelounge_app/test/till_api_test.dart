@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gamelounge_app/offline/till_api.dart';
+import 'package:gamelounge_app/offline/till_projection.dart';
 import 'package:gl_api/gl_api.dart';
 import 'package:gl_core/gl_core.dart';
 
@@ -244,6 +245,131 @@ void main() {
   test('a_cashier_till_sends_the_heartbeat', () async {
     final api = await server.ready();
 
+    await api.tick();
+
+    expect(server.heartbeats.last, isTrue);
+  });
+
+  test('a_command_the_server_will_never_accept_is_set_aside_and_the_rest_go_through', () async {
+    final api = await server.ready();
+    server.down = true;
+    await start(api);
+    await api.addItem('s1', productId: 'tea', quantity: 1);
+    await api.pause('s1');
+
+    server
+      ..down = false
+      ..failWith = 400
+      ..poison.add('item');
+    await api.tick();
+
+    expect((api.status.value.pending, api.status.value.failed), (0, 1));
+    expect((await api.failedActions()).single.type, 'item');
+    expect(server.received.where((c) => c['type'] == 'pause'), isNotEmpty);
+  });
+
+  test('a_server_error_keeps_the_queue_and_does_not_freeze_the_till', () async {
+    final api = await server.ready();
+    server.down = true;
+    await start(api);
+
+    server
+      ..down = false
+      ..failWith = 500;
+    await api.tick();
+
+    expect((api.status.value.pending, api.status.value.serverError, api.status.value.failed), (1, true, 0));
+    expect((await device(api, 'd1')).status, DeviceStatus.running);
+    await api.pause('s1');
+    expect(api.status.value.pending, 2);
+
+    server.failWith = null;
+    await api.tick();
+    expect((api.status.value.pending, api.status.value.serverError), (0, false));
+  });
+
+  test('a_refused_batch_does_not_break_the_screens', () async {
+    final api = await server.ready();
+    server.down = true;
+    await start(api);
+
+    server
+      ..down = false
+      ..failWith = 403;
+
+    expect((await device(api, 'd1')).status, DeviceStatus.running);
+    await api.tick();
+    expect((api.status.value.pending, api.status.value.failed), (1, 0));
+  });
+
+  test('an_expired_sign_in_keeps_the_queue_and_sends_it_after_signing_in_again', () async {
+    final api = await server.ready();
+    server.down = true;
+    await start(api);
+
+    server
+      ..down = false
+      ..failWith = 401;
+    server.backend.on('POST', '/api/v1/auth/refresh', (_) => FakeResponse(401, {'title': 'no', 'status': 401}));
+    await expectLater(api.tick(), throwsA(isA<SessionExpired>()));
+    expect(api.status.value.pending, 1);
+
+    server.failWith = null;
+    await server.tokens.write(const AuthTokens(accessToken: 'a2', refreshToken: 'r2'));
+    await api.me();
+    await api.tick();
+
+    expect(server.received.last['type'], 'start');
+    expect(api.status.value.pending, 0);
+  });
+
+  test('a_save_that_fails_after_the_server_applied_is_not_reported_as_a_failed_action', () async {
+    final api = await server.ready();
+    server.backend.on('POST', '/api/v1/branches/$branch/till/commands', (r) {
+      server.store.broken = true;
+      final command = ((r.data as Json)['commands'] as List<dynamic>).single as Json;
+      server.snapshot = applyCommand(server.snapshot, command);
+      return FakeResponse(200, {
+        'results': [
+          {'id': command['id'], 'outcome': 'applied', 'code': null, 'detail': null},
+        ],
+        'snapshot': server.snapshot,
+      });
+    });
+
+    await start(api);
+
+    expect((await device(api, 'd1')).status, DeviceStatus.running);
+  });
+
+  test('offline_an_action_that_cannot_be_saved_is_reported_and_not_kept', () async {
+    final api = await server.ready();
+    server.down = true;
+    await start(api);
+    server.store.broken = true;
+
+    await expectLater(api.pause('s1'), throwsA(isA<TillStorageError>()));
+
+    expect(api.status.value.pending, 1);
+  });
+
+  test('a_lost_till_file_is_reported_until_dismissed', () async {
+    await server.store.write({'lost': true});
+    final api = await server.ready();
+    expect(api.status.value.lost, isTrue);
+
+    await api.clearLost();
+
+    expect(api.status.value.lost, isFalse);
+  });
+
+  test('an_owner_device_that_works_the_floor_sends_the_heartbeat', () async {
+    server = FakeTill(role: Role.owner);
+    final api = await server.ready();
+    await api.tick();
+    expect(server.heartbeats.last, isFalse);
+
+    await start(api);
     await api.tick();
 
     expect(server.heartbeats.last, isTrue);

@@ -93,6 +93,9 @@ class FakeTill {
       if (down) return _cut(r);
       final commands = [for (final c in (r.data as Json)['commands'] as List<dynamic>) c as Json];
       received.addAll(commands);
+      if (failWith != null && commands.any((c) => poison.isEmpty || poison.contains(c['type']))) {
+        return FakeResponse(failWith!, {'title': 'no', 'status': failWith});
+      }
       if (loseAnswer) {
         loseAnswer = false;
         down = true;
@@ -118,6 +121,10 @@ class FakeTill {
   final received = <Json>[];
   final heartbeats = <bool>[];
   final refuse = <String, String>{};
+
+  /// A batch with one of these types (any batch when empty) gets [failWith] as a whole.
+  int? failWith;
+  final poison = <String>{};
   Json snapshot;
   var down = false;
   var loseAnswer = false;

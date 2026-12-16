@@ -18,7 +18,7 @@ namespace GameLounge.Api.Features.Till;
 /// Refused are only commands that cannot be stored, and they never block the ones after them.
 /// Each command and its log row are saved in one transaction.
 /// </summary>
-public sealed partial class CommandApplier(AppDbContext db, Guid branchId, Guid senderId, bool senderIsCashier)
+public sealed partial class CommandApplier(AppDbContext db, Guid branchId, Guid senderId, bool senderIsCashier, ILogger logger)
 {
     public const decimal MaxMoney = 1_000_000m;
     public static readonly TimeSpan FutureTolerance = TimeSpan.FromMinutes(5);
@@ -52,7 +52,27 @@ public sealed partial class CommandApplier(AppDbContext db, Guid branchId, Guid 
             // Another request changed the same rows, or won the same unique key: read again and decide again.
             catch (DbUpdateConcurrencyException) when (attempt < 3) { }
             catch (DbUpdateException e) when (attempt < 3 && e.InnerException is PostgresException { SqlState: "23505" }) { }
+            // Something in this command fails every time: refuse it, or the till resends it forever and nothing
+            // behind it gets through. Trouble that passes (the database away, contention) still fails the batch.
+            catch (Exception e) when (e is not DbUpdateConcurrencyException && !IsTransient(e))
+            {
+                logger.LogError(e, "Till command {Id} could not be recorded", command.Id);
+                var now = db.Clock.GetUtcNow();
+                var at = command.AtUtc.ToUniversalTime();
+                return await RefuseAsync(command, at > now + FutureTolerance ? now : at, now,
+                    e is DbUpdateException ? "conflict" : "error", "Could not be recorded.", new SortedSet<string>(StringComparer.Ordinal));
+            }
         }
+    }
+
+    private static bool IsTransient(Exception? e)
+    {
+        for (; e is not null; e = e.InnerException)
+        {
+            if (e is PostgresException p) return p.IsTransient;
+            if (e is NpgsqlException or TimeoutException or OperationCanceledException) return true;
+        }
+        return false;
     }
 
     private async Task<CommandResult> ApplyOnceAsync(TillCommand c)
