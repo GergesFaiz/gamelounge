@@ -78,8 +78,13 @@ class _TillHostState extends ConsumerState<TillHost> {
           children: [
             if (shown) _TillBar(status: status, onFailedTap: _showFailed),
             Expanded(
-              // The bar already sits below the system status area.
-              child: MediaQuery.removePadding(context: context, removeTop: shown, child: widget.child),
+              // A container of its own: a route blocks the semantics of everything painted before it,
+              // which would otherwise silence the bar. The bar also already covers the top system padding.
+              child: Semantics(
+                container: true,
+                explicitChildNodes: true,
+                child: MediaQuery.removePadding(context: context, removeTop: shown, child: widget.child),
+              ),
             ),
           ],
         );
@@ -109,18 +114,24 @@ class _TillBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = GlLocalizations.of(context);
-    Widget line(IconData icon, String text, Color color, {VoidCallback? onTap}) => InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        child: Row(
-          children: [
-            Icon(icon, color: color, size: 18),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(text, style: TextStyle(color: color)),
-            ),
-          ],
+    // Each line is a node of its own, announced when it changes, never the label of the whole page.
+    Widget line(IconData icon, String text, Color color, {VoidCallback? onTap}) => Semantics(
+      container: true,
+      liveRegion: true,
+      button: onTap != null,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: Row(
+            children: [
+              Icon(icon, color: color, size: 18),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(text, style: TextStyle(color: color)),
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -84,3 +84,25 @@ Public endpoints, all anonymous, under `/api/public/v1/o/{code}`: `GET menu`, `P
 - **The page has no login or captcha:** a player at the café is not identified, only the device. An unauthenticated order can be cancelled by anyone holding the same code and order id (a random GUID the page keeps in session storage).
 - **Anyone holding a code can use up its per-code budget** (10 order POSTs per 10 minutes; rejected requests such as 422 count too) and lock the real player at that device into "too many requests", without any message to the cashier. Remedy: rotate the code (Dashboard, QR codes) if players report it.
 - **Dynamic testing of the public routes (Strix) is not run yet:** Strix needs Docker and an LLM API key, and this machine has neither.
+
+# Security notes — offline till (Phase 3)
+
+Last reviewed: 2026-12-16, on `main`. Written from the code at the end of Phase 3; a dedicated security review has not run.
+
+Staff endpoints added, all needing a token: `GET /api/v1/branches/{id}/till`, `POST /api/v1/branches/{id}/till/commands` (at most 200 per call), `GET /api/v1/reports/flags` (Manager or above).
+
+| Area | Control | Test |
+|---|---|---|
+| Exactly once | Every command has a client-made id, logged with its outcome; a repeat returns `duplicate` and changes nothing. | `TillCommandTests` |
+| Tenant | The routes run under the normal tenant filter; ids of another shop are not found. | `TillCommandTests` |
+| Input | Types, amounts (at most 1,000,000) and times (within 14 days back and 5 minutes ahead, else flagged) are checked; an unapplicable command is refused and logged, and the rest of the batch still runs. | `TillCommandTests` |
+| Audit | The log keeps who did each command and who sent it. Odd ones are flagged and listed for the owner. | `TillCommandTests` |
+| Till state | Holds the last snapshot, the queue and who is signed in. No password and no token: tokens stay in `flutter_secure_storage`. | `till_api_test` |
+| Sign-out | Blocked while actions wait, so another account's token does not send them. | `logout_is_refused_while_actions_wait` |
+
+## Accepted risks and follow-ups
+
+- **The server trusts the till about who did an action** (`byUserId`, any user of the shop) and when. A cashier with a modified client could record an action under an owner's name. A discount or a shift close sent by a cashier's token is flagged `cashierDiscount` or refused, and the log always keeps the real sender.
+- **The till file is plain JSON** (`till.json` in the app's support folder; `localStorage` on web). Anyone with access to the Windows account can read or edit it, including queued amounts. Use a separate Windows account for the till.
+- **A cashier can set the device clock** during an outage that includes an app restart. A clock behind the last seen time is flagged `clockSuspect`; a clock set forward is caught only by the 5-minute future limit at sync.
+- **Dynamic testing (Strix) is still not run.**

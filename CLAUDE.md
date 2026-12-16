@@ -17,7 +17,10 @@ Then make sure the tests run here (see Commands) before any new work, and tell t
 - Phase 2 (counter sales, QR ordering, order alerts, voids report) is done, reviewed and merged into `main`.
   Plan: `docs/superpowers/plans/2026-12-14-phase2-orders-qr.md`.
   Phase 2b (phone push) is blocked on the Firebase project and store accounts.
-- Next: **Phase 3 — offline-first cashier** (see the roadmap). Its plan is not written yet: brainstorm → spec update → plan first.
+- Phase 3 (offline-first cashier) is done and on `main`: the app's `lib/offline` holds the till (`TillApi` over the
+  last snapshot plus a command queue); the API applies each command once (`Features/Till`).
+  Plan: `docs/superpowers/plans/2026-12-16-phase3-offline-first.md`.
+- Next: **Phase 4 — vouchers, receipt printing, stock** (see the roadmap). Brainstorm → spec update → plan first.
 - Read before working:
   - Spec: `docs/superpowers/specs/2026-12-12-gamelounge-design.md`
   - Roadmap and working method: `docs/superpowers/plans/00-roadmap.md`

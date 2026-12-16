@@ -84,6 +84,17 @@ void main() {
     expect(find.byKey(bar), findsNothing);
   });
 
+  testWidgets('the_bar_is_read_out_not_hidden_behind_the_page', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final server = FakeTill();
+    final app = await pumpTill(tester, server);
+    server.down = true;
+    await startSession(tester, app);
+
+    expect(find.semantics.byLabel(ar.tillOffline(1)), findsOne);
+    semantics.dispose();
+  });
+
   testWidgets('logout_with_a_queue_shows_why', (tester) async {
     final server = FakeTill();
     final app = await pumpTill(tester, server);

@@ -83,7 +83,9 @@ dashboard, reports and staff. `qr-order.spec.ts` runs the QR flow: a player (a 3
 orders two items from `/o/<code>`, the till shows the badge within 2 s of the send click, the cashier
 accepts, the player's page shows "accepted" and the checkout total includes the items; and a second
 test where the cashier rejects an order, the player sees the reason and the owner finds it in the
-removed-items report. Everything runs once in Arabic and once in English. `happy-path` saves a
+removed-items report. `offline.spec.ts` cuts the
+browser's network after the shift is open, runs and bills a session, reconnects and checks that the
+server's drawer equals the till's. Everything runs once in Arabic and once in English. `happy-path` saves a
 screenshot of every screen to `e2e/screenshots/`; `qr-order` saves its screenshots to
 `$GL_E2E_SHOTS` (default `e2e/screenshots/` too).
 
