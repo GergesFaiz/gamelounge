@@ -24,7 +24,7 @@ public static class PublicOrderEndpoints
     public const string TillAway = "tillAway";
 
     /// <summary>How long after the till's last heartbeat ordering stays open.</summary>
-    public static readonly TimeSpan TillAwayAfter = TimeSpan.FromSeconds(90);
+    public static readonly TimeSpan TillAwayAfter = TimeSpan.FromSeconds(60);
 
     public const int MaxLines = 20;
     public const int MaxQuantityPerLine = 10;

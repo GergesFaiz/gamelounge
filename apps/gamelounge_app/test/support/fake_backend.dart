@@ -26,6 +26,8 @@ class FakeBackend implements HttpClientAdapter {
 
   void on(String method, String path, Handler h) => _routes['$method $path'] = h;
 
+  Handler? handlerFor(String method, String path) => _routes['$method $path'];
+
   int count(String method, String path) => requests.where((r) => r.method == method && r.path == path).length;
 
   Json? lastBody(String method, String path) {

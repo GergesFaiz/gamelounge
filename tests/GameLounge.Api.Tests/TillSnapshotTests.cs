@@ -54,7 +54,7 @@ public class TillSnapshotTests(ApiFactory factory) : IClassFixture<ApiFactory>
     }
 
     [Fact]
-    public async Task Menu_says_tillAway_after_90s_without_a_heartbeat()
+    public async Task Menu_says_tillAway_a_minute_after_the_last_heartbeat()
     {
         var s = await PublicOrderHelpers.SetupAsync(factory, shopName: "Away Shop");
 
@@ -66,7 +66,7 @@ public class TillSnapshotTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Null(await ClosedReason(s.Code));
 
         await Till(s.Owner, s.Branch, heartbeat: true);
-        factory.Clock.Advance(TimeSpan.FromSeconds(80));
+        factory.Clock.Advance(TimeSpan.FromSeconds(50));
         Assert.Null(await ClosedReason(s.Code));
         factory.Clock.Advance(TimeSpan.FromSeconds(20));
         Assert.Equal("tillAway", await ClosedReason(s.Code));
