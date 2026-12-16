@@ -688,4 +688,93 @@ class GlLocalizationsEn extends GlLocalizations {
 
   @override
   String get orderPageCurrency => 'EGP';
+
+  @override
+  String tillOffline(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Offline · $count actions waiting',
+      one: 'Offline · 1 action waiting',
+      zero: 'No connection to the server. Keep working.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tillSending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sending $count actions…',
+      one: 'Sending 1 action…',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tillFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'The server refused $count actions · tap for details',
+      one: 'The server refused 1 action · tap for details',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tillFailedTitle => 'Refused actions';
+
+  @override
+  String get tillFailedClear => 'OK, clear them';
+
+  @override
+  String get tillLogoutBlocked =>
+      'Some actions have not reached the server yet. Reconnect and wait a moment before signing out.';
+
+  @override
+  String tillAction(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'openShift': 'Open shift',
+      'expense': 'Expense',
+      'closeShift': 'Close shift',
+      'start': 'Start device',
+      'pause': 'Pause',
+      'resume': 'Resume',
+      'mode': 'Change mode',
+      'move': 'Move session',
+      'item': 'Change items',
+      'accept': 'Accept order',
+      'reject': 'Reject order',
+      'checkout': 'Checkout',
+      'sale': 'Counter sale',
+      'other': 'Action',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String tillFlag(String flag) {
+    String _temp0 = intl.Intl.selectLogic(flag, {
+      'priceChanged': 'Price changed',
+      'rateChanged': 'Hourly rate changed',
+      'clockSuspect': 'Device clock in doubt',
+      'futureTime': 'Time in the future',
+      'totalMismatch': 'Total differs from the server\'s',
+      'disabledDevice': 'Disabled device',
+      'disabledProduct': 'Disabled product',
+      'cashierDiscount': 'Discount by a cashier',
+      'cancelledByPlayer': 'Player had cancelled the order',
+      'autoRejectedOrders': 'Orders rejected automatically',
+      'other': 'Note',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get flagsTitle => 'Offline actions to review';
+
+  @override
+  String get flagRejected => 'Refused';
 }

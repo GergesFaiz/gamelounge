@@ -1348,6 +1348,66 @@ abstract class GlLocalizations {
   /// In ar, this message translates to:
   /// **'ج.م'**
   String get orderPageCurrency;
+
+  /// No description provided for @tillOffline.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{مفيش اتصال بالسيرفر، كمّل شغلك عادي} =1{مفيش اتصال · عملية واحدة مستنية} =2{مفيش اتصال · عمليتين مستنيين} few{مفيش اتصال · {count} عمليات مستنية} many{مفيش اتصال · {count} عملية مستنية} other{مفيش اتصال · {count} عملية مستنية}}'**
+  String tillOffline(int count);
+
+  /// No description provided for @tillSending.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{بنبعت عملية واحدة…} =2{بنبعت عمليتين…} few{بنبعت {count} عمليات…} many{بنبعت {count} عملية…} other{بنبعت {count} عملية…}}'**
+  String tillSending(int count);
+
+  /// No description provided for @tillFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{عملية اترفضت من السيرفر · اضغط للتفاصيل} =2{عمليتين اترفضوا من السيرفر · اضغط للتفاصيل} few{{count} عمليات اترفضت من السيرفر · اضغط للتفاصيل} many{{count} عملية اترفضت من السيرفر · اضغط للتفاصيل} other{{count} عملية اترفضت من السيرفر · اضغط للتفاصيل}}'**
+  String tillFailed(int count);
+
+  /// No description provided for @tillFailedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عمليات اترفضت'**
+  String get tillFailedTitle;
+
+  /// No description provided for @tillFailedClear.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمام، شيلهم'**
+  String get tillFailedClear;
+
+  /// No description provided for @tillLogoutBlocked.
+  ///
+  /// In ar, this message translates to:
+  /// **'في عمليات لسه ما وصلتش للسيرفر. وصّل النت واستنى شوية قبل ما تخرج.'**
+  String get tillLogoutBlocked;
+
+  /// No description provided for @tillAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'{type, select, openShift{فتح وردية} expense{مصروف} closeShift{قفل وردية} start{تشغيل جهاز} pause{إيقاف مؤقت} resume{استئناف} mode{تغيير الوضع} move{نقل جلسة} item{تعديل الطلبات} accept{قبول طلب} reject{رفض طلب} checkout{حساب} sale{بيع من الكاونتر} other{عملية}}'**
+  String tillAction(String type);
+
+  /// No description provided for @tillFlag.
+  ///
+  /// In ar, this message translates to:
+  /// **'{flag, select, priceChanged{السعر اتغير} rateChanged{سعر الساعة اتغير} clockSuspect{ساعة الجهاز مشكوك فيها} futureTime{وقت في المستقبل} totalMismatch{الإجمالي مختلف عن إجمالي السيرفر} disabledDevice{جهاز متوقف} disabledProduct{صنف متوقف} cashierDiscount{خصم من كاشير} cancelledByPlayer{اللاعب كان لغى الطلب} autoRejectedOrders{طلبات اترفضت تلقائي} other{ملاحظة}}'**
+  String tillFlag(String flag);
+
+  /// No description provided for @flagsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عمليات أوفلاين محتاجة مراجعة'**
+  String get flagsTitle;
+
+  /// No description provided for @flagRejected.
+  ///
+  /// In ar, this message translates to:
+  /// **'اترفضت'**
+  String get flagRejected;
 }
 
 class _GlLocalizationsDelegate extends LocalizationsDelegate<GlLocalizations> {

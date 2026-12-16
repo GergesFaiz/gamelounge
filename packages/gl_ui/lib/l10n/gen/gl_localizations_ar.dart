@@ -689,4 +689,102 @@ class GlLocalizationsAr extends GlLocalizations {
 
   @override
   String get orderPageCurrency => 'ج.م';
+
+  @override
+  String tillOffline(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'مفيش اتصال · $count عملية مستنية',
+      many: 'مفيش اتصال · $count عملية مستنية',
+      few: 'مفيش اتصال · $count عمليات مستنية',
+      two: 'مفيش اتصال · عمليتين مستنيين',
+      one: 'مفيش اتصال · عملية واحدة مستنية',
+      zero: 'مفيش اتصال بالسيرفر، كمّل شغلك عادي',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tillSending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'بنبعت $count عملية…',
+      many: 'بنبعت $count عملية…',
+      few: 'بنبعت $count عمليات…',
+      two: 'بنبعت عمليتين…',
+      one: 'بنبعت عملية واحدة…',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tillFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count عملية اترفضت من السيرفر · اضغط للتفاصيل',
+      many: '$count عملية اترفضت من السيرفر · اضغط للتفاصيل',
+      few: '$count عمليات اترفضت من السيرفر · اضغط للتفاصيل',
+      two: 'عمليتين اترفضوا من السيرفر · اضغط للتفاصيل',
+      one: 'عملية اترفضت من السيرفر · اضغط للتفاصيل',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tillFailedTitle => 'عمليات اترفضت';
+
+  @override
+  String get tillFailedClear => 'تمام، شيلهم';
+
+  @override
+  String get tillLogoutBlocked =>
+      'في عمليات لسه ما وصلتش للسيرفر. وصّل النت واستنى شوية قبل ما تخرج.';
+
+  @override
+  String tillAction(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'openShift': 'فتح وردية',
+      'expense': 'مصروف',
+      'closeShift': 'قفل وردية',
+      'start': 'تشغيل جهاز',
+      'pause': 'إيقاف مؤقت',
+      'resume': 'استئناف',
+      'mode': 'تغيير الوضع',
+      'move': 'نقل جلسة',
+      'item': 'تعديل الطلبات',
+      'accept': 'قبول طلب',
+      'reject': 'رفض طلب',
+      'checkout': 'حساب',
+      'sale': 'بيع من الكاونتر',
+      'other': 'عملية',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String tillFlag(String flag) {
+    String _temp0 = intl.Intl.selectLogic(flag, {
+      'priceChanged': 'السعر اتغير',
+      'rateChanged': 'سعر الساعة اتغير',
+      'clockSuspect': 'ساعة الجهاز مشكوك فيها',
+      'futureTime': 'وقت في المستقبل',
+      'totalMismatch': 'الإجمالي مختلف عن إجمالي السيرفر',
+      'disabledDevice': 'جهاز متوقف',
+      'disabledProduct': 'صنف متوقف',
+      'cashierDiscount': 'خصم من كاشير',
+      'cancelledByPlayer': 'اللاعب كان لغى الطلب',
+      'autoRejectedOrders': 'طلبات اترفضت تلقائي',
+      'other': 'ملاحظة',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get flagsTitle => 'عمليات أوفلاين محتاجة مراجعة';
+
+  @override
+  String get flagRejected => 'اترفضت';
 }

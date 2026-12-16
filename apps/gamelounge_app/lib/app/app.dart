@@ -3,6 +3,7 @@ import 'package:gl_ui/gl_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../features/orders/order_alerts_host.dart';
+import '../offline/till_status_bar.dart';
 import 'providers.dart';
 
 class GameLoungeApp extends ConsumerWidget {
@@ -17,6 +18,6 @@ class GameLoungeApp extends ConsumerWidget {
         localizationsDelegates: GlLocalizations.localizationsDelegates,
         supportedLocales: GlLocalizations.supportedLocales,
         routerConfig: ref.watch(routerProvider),
-        builder: (context, child) => OrderAlertsHost(child: child ?? const SizedBox.shrink()),
+        builder: (context, child) => OrderAlertsHost(child: TillHost(child: child ?? const SizedBox.shrink())),
       );
 }

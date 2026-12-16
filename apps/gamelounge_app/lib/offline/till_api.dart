@@ -11,6 +11,9 @@ typedef TillStatus = ({bool offline, int pending, int failed, int version});
 /// Signing out would strand actions the server has not seen.
 class TillBusy implements Exception {}
 
+/// A queued action the server refused when it was finally sent.
+typedef FailedAction = ({String type, DateTime atUtc, String code});
+
 /// A [GlApi] that keeps the cashier working with no server.
 ///
 /// Everything the cashier does becomes a command. Online it is sent at once; offline it is checked against
@@ -280,6 +283,25 @@ class TillApi extends GlApi {
 
   // ---- sync -------------------------------------------------------------------------------------
 
+  /// The refused actions of the signed-in shop, oldest first.
+  Future<List<FailedAction>> failedActions() => _locked(
+    () async => [
+      for (final f in _failedMine())
+        (
+          type: (f['command'] as Json)['type'] as String,
+          atUtc: DateTime.parse((f['command'] as Json)['atUtc'] as String),
+          code: f['code'] as String? ?? '',
+        ),
+    ],
+  );
+
+  /// The cashier has seen them. The server keeps its own record for the reports.
+  Future<void> clearFailed() => _locked(() async {
+    final s = await _load();
+    (s['failed'] as List<dynamic>).removeWhere((f) => (f as Json)['shopId'] == s['shopId']);
+    await _persist();
+  });
+
   /// Sends what is queued; with nothing queued, tells the server this till is here and refreshes.
   Future<void> tick() async {
     final s = await _load();
@@ -364,14 +386,11 @@ class TillApi extends GlApi {
   /// The queued commands of the signed-in shop; another shop's wait for its own sign-in.
   List<Json> _mine() => _queue.cast<Json>().where((q) => q['shopId'] == _state!['shopId']).toList();
 
+  List<Json> _failedMine() => (_state!['failed'] as List<dynamic>).cast<Json>().where((f) => f['shopId'] == _state!['shopId']).toList();
+
   void _publish() {
     if (_state == null) return;
-    status.value = (
-      offline: _offline,
-      pending: _mine().length,
-      failed: (_state!['failed'] as List<dynamic>).where((f) => (f as Json)['shopId'] == _state!['shopId']).length,
-      version: _version,
-    );
+    status.value = (offline: _offline, pending: _mine().length, failed: _failedMine().length, version: _version);
   }
 
   /// Runs a server call, noting whether the server answers. A server error counts as no answer.

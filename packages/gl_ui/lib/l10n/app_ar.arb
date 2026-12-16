@@ -299,5 +299,20 @@
   "orderPageRejectDuplicate": "الطلب ده اتبعت قبل كده",
   "orderPageRejectOther": "الكاشير مقدرش ينفّذ الطلب",
   "orderPageError": "حصلت مشكلة. جرّب تاني.",
-  "orderPageCurrency": "ج.م"
+  "orderPageCurrency": "ج.م",
+  "tillOffline": "{count, plural, =0{مفيش اتصال بالسيرفر، كمّل شغلك عادي} =1{مفيش اتصال · عملية واحدة مستنية} =2{مفيش اتصال · عمليتين مستنيين} few{مفيش اتصال · {count} عمليات مستنية} many{مفيش اتصال · {count} عملية مستنية} other{مفيش اتصال · {count} عملية مستنية}}",
+  "@tillOffline": {"placeholders": {"count": {"type": "int"}}},
+  "tillSending": "{count, plural, =1{بنبعت عملية واحدة…} =2{بنبعت عمليتين…} few{بنبعت {count} عمليات…} many{بنبعت {count} عملية…} other{بنبعت {count} عملية…}}",
+  "@tillSending": {"placeholders": {"count": {"type": "int"}}},
+  "tillFailed": "{count, plural, =1{عملية اترفضت من السيرفر · اضغط للتفاصيل} =2{عمليتين اترفضوا من السيرفر · اضغط للتفاصيل} few{{count} عمليات اترفضت من السيرفر · اضغط للتفاصيل} many{{count} عملية اترفضت من السيرفر · اضغط للتفاصيل} other{{count} عملية اترفضت من السيرفر · اضغط للتفاصيل}}",
+  "@tillFailed": {"placeholders": {"count": {"type": "int"}}},
+  "tillFailedTitle": "عمليات اترفضت",
+  "tillFailedClear": "تمام، شيلهم",
+  "tillLogoutBlocked": "في عمليات لسه ما وصلتش للسيرفر. وصّل النت واستنى شوية قبل ما تخرج.",
+  "tillAction": "{type, select, openShift{فتح وردية} expense{مصروف} closeShift{قفل وردية} start{تشغيل جهاز} pause{إيقاف مؤقت} resume{استئناف} mode{تغيير الوضع} move{نقل جلسة} item{تعديل الطلبات} accept{قبول طلب} reject{رفض طلب} checkout{حساب} sale{بيع من الكاونتر} other{عملية}}",
+  "@tillAction": {"placeholders": {"type": {"type": "String"}}},
+  "tillFlag": "{flag, select, priceChanged{السعر اتغير} rateChanged{سعر الساعة اتغير} clockSuspect{ساعة الجهاز مشكوك فيها} futureTime{وقت في المستقبل} totalMismatch{الإجمالي مختلف عن إجمالي السيرفر} disabledDevice{جهاز متوقف} disabledProduct{صنف متوقف} cashierDiscount{خصم من كاشير} cancelledByPlayer{اللاعب كان لغى الطلب} autoRejectedOrders{طلبات اترفضت تلقائي} other{ملاحظة}}",
+  "@tillFlag": {"placeholders": {"flag": {"type": "String"}}},
+  "flagsTitle": "عمليات أوفلاين محتاجة مراجعة",
+  "flagRejected": "اترفضت"
 }

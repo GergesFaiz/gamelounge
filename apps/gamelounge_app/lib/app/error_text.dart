@@ -15,6 +15,8 @@ String _apiErrorText(ApiError e, GlLocalizations t) {
   final known = server == null ? null : _known(t)[server];
   if (known != null) return known;
   if (server != null && t.localeName != 'ar') return server;
+  final coded = e.code == null ? null : _coded(t)[e.code];
+  if (coded != null) return coded;
   return switch (e.status) {
     409 => t.errorConflict,
     400 || 422 => t.errorInvalid,
@@ -24,6 +26,22 @@ String _apiErrorText(ApiError e, GlLocalizations t) {
     _ => t.errorGeneric,
   };
 }
+
+/// What a till command's refusal [code] means; used where there is no server message.
+String codeText(String code, GlLocalizations t) => _coded(t)[code] ?? t.errorConflict;
+
+Map<String, String> _coded(GlLocalizations t) => {
+      'deviceBusy': t.errorDeviceBusy,
+      'sessionClosed': t.errorSessionClosed,
+      'noShift': t.errorNoOpenShift,
+      'shiftOpen': t.errorShiftAlreadyOpen,
+      'activeSessions': t.closeShiftBlocked,
+      'pendingOrders': t.checkoutPendingOrders,
+      'unpriced': t.errorUnpriced,
+      'forbidden': t.errorForbidden,
+      'notFound': t.errorNotFound,
+      'invalid': t.errorInvalid,
+    };
 
 // Server messages (src/GameLounge.Api) that a cashier or owner can meet in this app.
 Map<String, String> _known(GlLocalizations t) => {

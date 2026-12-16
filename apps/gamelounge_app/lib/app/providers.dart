@@ -1,10 +1,13 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gl_api/gl_api.dart';
 import 'package:gl_core/gl_core.dart';
 import 'package:material_ui/material_ui.dart' show Locale;
 
 import '../features/auth/secure_token_store.dart';
+import '../offline/local_store.dart';
+import '../offline/till_api.dart';
 
 export '../features/auth/auth_controller.dart' show AuthState, authControllerProvider;
 export 'router.dart' show routerProvider;
@@ -25,7 +28,33 @@ final dioProvider = Provider<Dio>((ref) {
   return dio;
 });
 
-final apiProvider = Provider<GlApi>((ref) => GlApi(dio: ref.watch(dioProvider), tokens: ref.watch(tokenStoreProvider)));
+/// Where the offline till keeps its state; null (the default, and in tests) means no offline till.
+final localStoreProvider = Provider<LocalStore?>((ref) => null);
+
+final apiProvider = Provider<GlApi>((ref) {
+  final dio = ref.watch(dioProvider);
+  final tokens = ref.watch(tokenStoreProvider);
+  final store = ref.watch(localStoreProvider);
+  if (store == null) return GlApi(dio: dio, tokens: tokens);
+  return TillApi(
+    dio: dio,
+    tokens: tokens,
+    store: store,
+    deviceNow: ref.watch(deviceClockProvider),
+    monotonic: ref.watch(monotonicClockProvider),
+    alwaysTill: !kIsWeb && defaultTargetPlatform == TargetPlatform.windows,
+  );
+});
+
+/// Moves when an offline till sync may have changed what the screens show.
+final tillSyncProvider = NotifierProvider<TillSync, int>(TillSync.new);
+
+class TillSync extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void bump() => state++;
+}
 
 /// Device wall clock, for calendar dates only (the shop's "today"); overridden in tests. Timers use a ServerClock.
 final deviceClockProvider = Provider<DateTime Function()>((ref) => () => DateTime.now().toUtc());

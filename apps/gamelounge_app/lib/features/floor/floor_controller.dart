@@ -63,6 +63,9 @@ class FloorController extends AsyncNotifier<FloorState> {
       unawaited(rt.close());
     });
 
+    // A till sync changes the floor without a push.
+    ref.listen(tillSyncProvider, (_, _) => unawaited(reload()));
+
     final first = await _snapshot(rt.current);
     unawaited(rt.join(branchId));
     if (rt.current != ConnectionStatus.connected) _startPolling();
